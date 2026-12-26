@@ -22,7 +22,7 @@ import numpy as np
 from text_metrics import base
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen
-from text_metrics.tools import syllable_separator, pos_tagger
+from text_metrics.tools import syllable_separator
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBase
 from text_metrics.metrics.ambiguity import get_meanings_count
 
@@ -1321,6 +1321,7 @@ class RelativePronouns(base.Metric):
     column_name = 'relative_pronouns_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         flat = rp.palavras_flat(t)
         casos = re.findall('\[.*\].*<rel>', flat)
         if casos:

@@ -18,7 +18,7 @@
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
 from text_metrics.utils import ilen
-from text_metrics.tools import syllable_separator, pos_tagger
+from text_metrics.tools import syllable_separator
 from text_metrics.resource_pool import rp as default_rp
 from itertools import chain
 
@@ -64,7 +64,7 @@ class Flesch(base.Metric):
     column_name = 'flesch'
 
     def value_for_text(self, t, rp=default_rp):
-        mean_words_per_sentence = WordsPerSentence().value_for_text(t)
+        mean_words_per_sentence = WordsPerSentence().value_for_text(t, rp)
 
         syllables = chain.from_iterable(
             map(syllable_separator.separate, rp.all_words(t)))
@@ -245,7 +245,7 @@ class WordsPerSentence(base.Metric):
     column_name = 'words_per_sentence'
 
     def value_for_text(self, t, rp=default_rp):
-        return Words().value_for_text(t) / Sentences().value_for_text(t)
+        return Words().value_for_text(t, rp) / Sentences().value_for_text(t, rp)
 
 
 class SentencesPerParagraph(base.Metric):
@@ -318,7 +318,7 @@ class SentencesPerParagraph(base.Metric):
     column_name = 'sentences_per_paragraph'
 
     def value_for_text(self, t, rp=default_rp):
-        return Sentences().value_for_text(t) / Paragraphs().value_for_text(t)
+        return Sentences().value_for_text(t, rp) / Paragraphs().value_for_text(t, rp)
 
 
 class SyllablesPerContentWord(base.Metric):
@@ -362,6 +362,7 @@ class SyllablesPerContentWord(base.Metric):
     column_name = 'syllables_per_content_word'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word,
                                 rp.tagged_words(t))
         content_words = map(lambda t: t[0], content_tokens)
@@ -415,6 +416,7 @@ class VerbRatio(base.Metric):
     column_name = 'verbs'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         verbs = [t for t in rp.tagged_words(t)
                  if pos_tagger.tagset.is_verb(t)
                  or pos_tagger.tagset.is_auxiliary_verb(t)
@@ -457,6 +459,7 @@ class NounRatio(base.Metric):
     column_name = 'noun_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         nouns = filter(pos_tagger.tagset.is_noun, rp.tagged_words(t))
         return ilen(nouns) / ilen(rp.all_words(t))
 
@@ -502,6 +505,7 @@ class AdjectiveRatio(base.Metric):
     column_name = 'adjective_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         return ilen(adjectives) / ilen(rp.all_words(t))
 
@@ -570,6 +574,7 @@ class AdverbRatio(base.Metric):
     column_name = 'adverbs'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adverbs = [t for t in rp.tagged_words(t)
                    if pos_tagger.tagset.is_adverb(t)
                    or pos_tagger.tagset.is_denotative_word(t)]
@@ -617,6 +622,7 @@ class PronounRatio(base.Metric):
     column_name = 'pronoun_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
         return ilen(pronouns) / ilen(rp.all_words(t))
 
@@ -661,6 +667,7 @@ class ContentWordRatio(base.Metric):
     column_name = 'content_words'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_words = filter(pos_tagger.tagset.is_content_word,
                                rp.tagged_words(t))
         return ilen(content_words) / ilen(rp.all_words(t))
@@ -713,6 +720,7 @@ class FunctionWordRatio(base.Metric):
     column_name = 'function_words'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         function_words = filter(pos_tagger.tagset.is_function_word,
                                 rp.tagged_words(t))
         return ilen(function_words) / ilen(rp.all_words(t))

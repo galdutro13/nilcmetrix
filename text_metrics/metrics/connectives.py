@@ -22,9 +22,6 @@ from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import count_occurrences_for_all
 
 
-_all_connectives = None
-
-
 def convert(conn_list):
     """Converts a list of connectives into the format that is accepted by
     utils.count_occurrences and utils.count_occurrences_for_all.
@@ -37,68 +34,60 @@ def convert(conn_list):
 
 
 def load_connectives(rp):
-    global _all_connectives
-    if _all_connectives is None:
-        _all_connectives = rp.db_helper().get_all_connectives()
+    """Reuse the inventory only within the pool that supplied it."""
+    if hasattr(rp, 'connectives'):
+        return rp.connectives()
+    return rp.db_helper().get_all_connectives()
 
 
 def get_all_conn(rp):
-    load_connectives(rp)
-    return convert(_all_connectives)
+    return convert(load_connectives(rp))
 
 
 def get_add_pos_conn(rp):
-    load_connectives(rp)
-    add_pos_conn = [conn for conn in _all_connectives if conn.additive_pos]
+    add_pos_conn = [conn for conn in load_connectives(rp) if conn.additive_pos]
 
     return convert(add_pos_conn)
 
 
 def get_add_neg_conn(rp):
-    load_connectives(rp)
-    add_neg_conn = [conn for conn in _all_connectives if conn.additive_neg]
+    add_neg_conn = [conn for conn in load_connectives(rp) if conn.additive_neg]
 
     return convert(add_neg_conn)
 
 
 def get_tmp_pos_conn(rp):
-    load_connectives(rp)
-    tmp_pos_conn = [conn for conn in _all_connectives if conn.temporal_pos]
+    tmp_pos_conn = [conn for conn in load_connectives(rp) if conn.temporal_pos]
 
     return convert(tmp_pos_conn)
 
 
 def get_tmp_neg_conn(rp):
-    load_connectives(rp)
-    tmp_neg_conn = [conn for conn in _all_connectives if conn.temporal_neg]
+    tmp_neg_conn = [conn for conn in load_connectives(rp) if conn.temporal_neg]
 
     return convert(tmp_neg_conn)
 
 
 def get_cau_pos_conn(rp):
-    load_connectives(rp)
-    cau_pos_conn = [conn for conn in _all_connectives if conn.causal_pos]
+    cau_pos_conn = [conn for conn in load_connectives(rp) if conn.causal_pos]
 
     return convert(cau_pos_conn)
 
 
 def get_cau_neg_conn(rp):
-    load_connectives(rp)
-    cau_neg_conn = [conn for conn in _all_connectives if conn.causal_neg]
+    cau_neg_conn = [conn for conn in load_connectives(rp) if conn.causal_neg]
 
     return convert(cau_neg_conn)
 
 
 def get_log_pos_conn(rp):
-    load_connectives(rp)
-    log_pos_conn = [conn for conn in _all_connectives if conn.logic_pos]
+    log_pos_conn = [conn for conn in load_connectives(rp) if conn.logic_pos]
 
     return convert(log_pos_conn)
 
 
 def get_log_neg_conn(rp):
-    load_connectives(rp)
-    log_neg_conn = [conn for conn in _all_connectives if conn.logic_neg]
+    log_neg_conn = [conn for conn in load_connectives(rp) if conn.logic_neg]
 
     return convert(log_neg_conn)
 

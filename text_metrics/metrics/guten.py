@@ -22,7 +22,7 @@ import numpy as np
 from text_metrics import base
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen
-from text_metrics.tools import syllable_separator, pos_tagger
+from text_metrics.tools import syllable_separator
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBase
 from text_metrics.metrics.ambiguity import get_meanings_count
 
@@ -79,6 +79,7 @@ class ConcretudeMean(base.Metric):
     column_name = 'concretude_mean'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -129,6 +130,7 @@ class ConcretudeStd(base.Metric):
     column_name = 'concretude_std'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -206,6 +208,7 @@ class Concretude_1_25(base.Metric):
     column_name = 'concretude_1_25_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -288,6 +291,7 @@ class Concretude_25_4(base.Metric):
     column_name = 'concretude_25_4_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -425,6 +429,7 @@ class Concretude_4_55(base.Metric):
     column_name = 'concretude_4_55_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -508,6 +513,7 @@ class Concretude_55_7(base.Metric):
     column_name = 'concretude_55_7_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -613,6 +619,7 @@ class ImageabilidadeMean(base.Metric):
     column_name = 'imageabilidade_mean'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -662,6 +669,7 @@ class ImageabilidadeStd(base.Metric):
     column_name = 'imageabilidade_std'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -751,6 +759,7 @@ class Imageabilidade_1_25(base.Metric):
     column_name = 'imageabilidade_1_25_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -843,6 +852,7 @@ class Imageabilidade_25_4(base.Metric):
     column_name = 'imageabilidade_25_4_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -983,6 +993,7 @@ class Imageabilidade_4_55(base.Metric):
     column_name = 'imageabilidade_4_55_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1072,6 +1083,7 @@ class Imageabilidade_55_7(base.Metric):
     column_name = 'imageabilidade_55_7_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1176,6 +1188,7 @@ class FamiliaridadeMean(base.Metric):
     column_name = 'familiaridade_mean'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1224,6 +1237,7 @@ class FamiliaridadeStd(base.Metric):
     column_name = 'familiaridade_std'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1300,6 +1314,7 @@ class Familiaridade_1_25(base.Metric):
     column_name = 'familiaridade_1_25_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1379,6 +1394,7 @@ class Familiaridade_25_4(base.Metric):
     column_name = 'familiaridade_25_4_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1512,6 +1528,7 @@ class Familiaridade_4_55(base.Metric):
     column_name = 'familiaridade_4_55_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1593,6 +1610,7 @@ class Familiaridade_55_7(base.Metric):
     column_name = 'familiaridade_55_7_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1699,6 +1717,7 @@ class IdadeAquisicaoMean(base.Metric):
     column_name = 'idade_aquisicao_mean'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1749,6 +1768,7 @@ class IdadeAquisicaoStd(base.Metric):
     column_name = 'idade_aquisicao_std'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1827,6 +1847,7 @@ class IdadeAquisicao_1_25(base.Metric):
     column_name = 'idade_aquisicao_1_25_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1910,6 +1931,7 @@ class IdadeAquisicao_25_4(base.Metric):
     column_name = 'idade_aquisicao_25_4_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -2045,6 +2067,7 @@ regional (6,24),
     column_name = 'idade_aquisicao_4_55_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -2125,6 +2148,7 @@ class IdadeAquisicao_55_7(base.Metric):
     column_name = 'idade_aquisicao_55_7_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -2254,6 +2278,7 @@ class PrepositionDiversity(base.Metric):
     column_name = 'preposition_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         preps = filter(pos_tagger.tagset.is_preposition, words)
         preps = [p[0].lower() for p in preps]
@@ -2638,6 +2663,7 @@ class IndefinitePronounsDiversity(base.Metric):
     column_name = 'indefinite_pronouns_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         nouns = filter(pos_tagger.tagset.is_pronoun, words)
         nouns = [n[0].lower() for n in nouns]
@@ -2692,6 +2718,7 @@ class IndefinitePronouns(base.Metric):
     column_name = 'indefinite_pronoun_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         nouns = filter(pos_tagger.tagset.is_pronoun, words)
         nouns = [n[0].lower() for n in nouns]
@@ -2750,6 +2777,7 @@ class AbstractNouns(base.Metric):
     column_name = 'abstract_nouns_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         nouns = filter(pos_tagger.tagset.is_noun, words)
         sufixes = ['mento', 'ção', 'agem', 'ura', 'são', 'ncia', 'dela', 'ria']
@@ -2931,6 +2959,7 @@ class ObliquePronounsRatio(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
 
+        pos_tagger = rp.pos_tagger()
         ends = ['-me', '-te', '-o', '-no', '-lo', '-a', '-na', '-la', '-nos',
                 '-vos', '-os', '-nos', '-los', '-as', '-nas', '-las', '-lhe',
                 '-lhes']
@@ -3762,6 +3791,7 @@ class FunctionWordDiversity(base.Metric):
     column_name = 'function_word_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         function_words = filter(pos_tagger.tagset.is_function_word,
                                 rp.tagged_words(t))
         function_words = [i[0].lower() for i in function_words]
@@ -3989,6 +4019,7 @@ class ContentWordDiversity(base.Metric):
     column_name = 'content_word_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_words = filter(pos_tagger.tagset.is_content_word,
                                rp.tagged_words(t))
         content_words = [i[0].lower() for i in content_words]
@@ -4043,6 +4074,7 @@ class PronounsMin(base.Metric):
     column_name = 'pronouns_min'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4096,6 +4128,7 @@ class PronounsMax(base.Metric):
     column_name = 'pronouns_max'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4149,6 +4182,7 @@ class PronounsStandardDeviation(base.Metric):
     column_name = 'pronouns_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4204,6 +4238,7 @@ class PronounDiversity(base.Metric):
     column_name = 'pronoun_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
         pronouns = [i[0].lower() for i in pronouns]
         # unique = len(set(pronouns))
@@ -4214,15 +4249,14 @@ class PronounDiversity(base.Metric):
             return 0
 
 
-def _counts_as_adverb(token):
+def _counts_as_adverb(token, tagset):
     """Whether a tagged token counts as an adverb for the adverbs_* metrics.
 
     One definition shared by adverbs, adverbs_diversity_ratio, adverbs_min,
     adverbs_max and adverbs_standard_deviation: an ADV/PREP+ADV tag, or a PDEN
     denotative word (só, também, ainda, ...).
     """
-    return (pos_tagger.tagset.is_adverb(token)
-            or pos_tagger.tagset.is_denotative_word(token))
+    return tagset.is_adverb(token) or tagset.is_denotative_word(token)
 
 
 class AdverbsMin(base.Metric):
@@ -4268,10 +4302,11 @@ class AdverbsMin(base.Metric):
     column_name = 'adverbs_min'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
-        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok))
+        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok, pos_tagger.tagset))
                    for i in sents]
 
         result = [adverbs[i] / sents_count[i] for i in range(len(adverbs))]
@@ -4321,10 +4356,11 @@ class AdverbsMax(base.Metric):
     column_name = 'adverbs_max'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
-        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok))
+        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok, pos_tagger.tagset))
                    for i in sents]
 
         result = [adverbs[i] / sents_count[i] for i in range(len(adverbs))]
@@ -4374,10 +4410,11 @@ class AdverbsStandardDeviation(base.Metric):
     column_name = 'adverbs_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
-        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok))
+        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok, pos_tagger.tagset))
                    for i in sents]
 
         result = [adverbs[i] / sents_count[i] for i in range(len(adverbs))]
@@ -4426,8 +4463,9 @@ class AdverbDiversity(base.Metric):
     column_name = 'adverbs_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adverbs = [i[0].lower() for i in rp.tagged_words(t)
-                   if _counts_as_adverb(i)]
+                   if _counts_as_adverb(i, pos_tagger.tagset)]
         # unique = len(set(adverbs))
         try:
             return rp.mattr(adverbs)
@@ -4480,6 +4518,7 @@ class AdjectivesMin(base.Metric):
     column_name = 'adjectives_min'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4534,6 +4573,7 @@ class AdjectivesMax(base.Metric):
     column_name = 'adjectives_max'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4588,6 +4628,7 @@ class AdjectivesStandardDeviation(base.Metric):
     column_name = 'adjectives_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4640,6 +4681,7 @@ class AdjectiveDiversity(base.Metric):
     column_name = 'adjective_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         adjectives = [i[0].lower() for i in adjectives]
         # unique = len(set(adjectives))
@@ -4697,6 +4739,7 @@ class NounsMin(base.Metric):
     column_name = 'nouns_min'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4754,6 +4797,7 @@ class NounsMax(base.Metric):
     column_name = 'nouns_max'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4811,6 +4855,7 @@ class NounsStandardDeviation(base.Metric):
     column_name = 'nouns_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4864,6 +4909,7 @@ class NounDiversity(base.Metric):
     column_name = 'noun_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         nouns = filter(pos_tagger.tagset.is_noun, rp.tagged_words(t))
         nouns = [i[0].lower() for i in nouns]
         # unique = len(set(nouns))
@@ -4917,6 +4963,7 @@ class VerbsMin(base.Metric):
     column_name = 'verbs_min'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -4970,6 +5017,7 @@ class VerbsMax(base.Metric):
     column_name = 'verbs_max'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -5022,6 +5070,7 @@ class VerbsStandardDeviation(base.Metric):
     column_name = 'verbs_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
                                   i)) for i in rp.tagged_sentences(t)]
         sents_count = [len(i) for i in sents]
@@ -5071,6 +5120,7 @@ class VerbDiversity(base.Metric):
     column_name = 'verb_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         verbs = [i[0].lower() for i in rp.tagged_words(t)
                  if pos_tagger.tagset.is_verb(i) or
                  pos_tagger.tagset.is_auxiliary_verb(i) or
@@ -5260,6 +5310,7 @@ class ContentDensity(base.Metric):
     column_name = 'content_density'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_words = filter(pos_tagger.tagset.is_content_word,
                                rp.tagged_words(t))
         function_words = filter(pos_tagger.tagset.is_function_word,

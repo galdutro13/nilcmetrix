@@ -17,7 +17,6 @@
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
 from text_metrics.resource_pool import rp as default_rp
-from text_metrics.tools import pos_tagger
 import re
 
 
@@ -71,6 +70,7 @@ class SimpleWords(base.Metric):
     column_name = 'simple_word_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sw = rp.simple_words()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         content_words = list(map(lambda t: t[0], content_tokens))

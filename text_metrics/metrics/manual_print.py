@@ -19,7 +19,6 @@ import text_metrics
 from text_metrics import base
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen, count_occurrences_for_all
-from text_metrics.tools import pos_tagger
 from text_metrics.metrics.basic_counts import Sentences
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBase
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBaseList
@@ -252,6 +251,7 @@ class IndefinitePronounsDiversity(base.Metric):
     column_name = 'indefinite_pronouns_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         nouns = filter(pos_tagger.tagset.is_pronoun, words)
         nouns = [n[0].lower() for n in nouns]
@@ -484,6 +484,7 @@ class AdjectiveRatio(base.Metric):
     column_name = 'adjective_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         occur = []
         count = 0
@@ -578,6 +579,7 @@ class SimpleWords(base.Metric):
     column_name = 'simple_word_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sw = rp.simple_words()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         content_words = list(map(lambda t: t[0], content_tokens))
@@ -609,6 +611,7 @@ class SimpleVerbs(base.Metric):
     column_name = 'simple_verb_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         sw = rp.simple_words()
         verbs = [t for t in rp.tagged_words(t)
                  if pos_tagger.tagset.is_verb(t) or
@@ -654,7 +657,7 @@ class WordsPerSentence(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         # print('%d palavras e %d sentenças'%(Words().value_for_text(t), Sentences().value_for_text(t)))
-        return Words().value_for_text(t) / Sentences().value_for_text(t)
+        return Words().value_for_text(t, rp) / Sentences().value_for_text(t, rp)
 
 
 class NotSVO(base.Metric):
@@ -1258,6 +1261,7 @@ class AdverbDiversity(base.Metric):
     column_name = 'adverbs_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adverbs = [i[0].lower() for i in rp.tagged_words(t)
                    if pos_tagger.tagset.is_adverb(i)
                    or pos_tagger.tagset.is_denotative_word(i)]
@@ -1296,6 +1300,7 @@ class AdjectiveDiversity(base.Metric):
     column_name = 'adjective_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         adjectives = [i[0].lower() for i in adjectives]
         unique = len(set(adjectives))
@@ -1394,6 +1399,7 @@ class AdjectivesNlpNet(base.Metric):
     column_name = 'adjective_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         occur = []
         for i in adjectives:
@@ -1444,8 +1450,8 @@ class AdjectivesList(base.Metric):
     def value_for_text(self, t, rp=default_rp):
         result = []
 
-        resultA = Adjectives(t).value_for_text(t)
-        resultB = AdjectivesNlpNet2(t).value_for_text(t)
+        resultA = Adjectives(t).value_for_text(t, rp)
+        resultB = AdjectivesNlpNet2(t).value_for_text(t, rp)
 
         for a in resultA:
             result.append(a)
@@ -1629,8 +1635,8 @@ class AdverbsInTextList(base.Metric):
     def value_for_text(self, t, rp=default_rp):
         result = []
 
-        resultA = AdverbsInText(t).value_for_text(t)
-        resultB = AdverbsInTextNlpNet(t).value_for_text(t)
+        resultA = AdverbsInText(t).value_for_text(t, rp)
+        resultB = AdverbsInTextNlpNet(t).value_for_text(t, rp)
 
         for a in resultA:
             result.append(a)
@@ -2583,6 +2589,7 @@ class ObliquePronounsRatio(base.Metric):
         #     return sum(list(obliques)) / ilen(pronouns)
         # except ZeroDivisionError:
         #     return 0
+        pos_tagger = rp.pos_tagger()
         ends = ['-me', '-te', '-o', '-a', '-nos',
                 '-vos', '-os', '-as', '-lhe', '-lhes']
         atonos = ['me', 'te', 'o', 'a', 'nos', 'vos',

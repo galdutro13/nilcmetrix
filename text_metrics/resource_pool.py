@@ -20,7 +20,7 @@ from __future__ import unicode_literals, print_function, division
 import nltk
 
 from text_metrics.tools import senter, word_tokenize,\
-    pos_tagger, stemmer, parser, dep_parser, univ_pos_tagger, palavras_flat,\
+    pos_tagger, DelafStemmer, parser, MaltParser, univ_pos_tagger, palavras_flat,\
     positive_words, negative_words, simple_words, discourse_markers,\
     ambiguous_discourse_markers, getTemporalExpressions, pronomes_indefinidos,\
     palavras_dificeis, calc_log, conjuncoes_fund1, conjuncoes_fund2,\
@@ -65,6 +65,8 @@ class ResourcePool(object):
 
         # The resource hooks, in the form {<suffix> : <hook>}.
         self._hooks = {}
+        self._building = []
+        self._dependents = {}
 
         # Resources already asked for, in the form
         # [(<suffix>, <args>, <data>)].
@@ -91,12 +93,29 @@ class ResourcePool(object):
         if suffix in self._hooks:
             logger.warning("Resource \"%s\" already registered.", suffix)
 
+            self._invalidate(suffix)
+
         if pinned:
             self._pinned.add(suffix)
+        else:
+            self._pinned.discard(suffix)
 
         self._hooks[suffix] = hook
         if is_valid_id(suffix):
             setattr(self, suffix, lambda *args: self.get(suffix, *args))
+
+    def _invalidate(self, suffix):
+        """Drop cached values derived from a replaced hook, including pinned ones."""
+        pending, stale = [suffix], set()
+        while pending:
+            name = pending.pop()
+            if name not in stale:
+                stale.add(name)
+                pending.extend(self._dependents.pop(name, ()))
+        for users in self._dependents.values():
+            users.difference_update(stale)
+        for cache in (self._pinned_cache, self._unpinned_cache):
+            cache[:] = [entry for entry in cache if entry[0] not in stale]
 
     @staticmethod
     def _get_index(cache, suffix, args):
@@ -121,28 +140,25 @@ class ResourcePool(object):
         if suffix not in self._hooks:
             raise ValueError('Resource \"{0}\" not registered.'.format(suffix))
 
-        if suffix in self._pinned:
-            index = self._get_index(self._pinned_cache, suffix, args)
-            if index is None:
-                with timed_block("rp." + suffix):
-                    value = self._hooks[suffix](*args)
-                self._pinned_cache.append((suffix, args, value))
-                index = len(self._pinned_cache) - 1
+        if self._building:
+            self._dependents.setdefault(suffix, set()).add(self._building[-1])
+        pinned = suffix in self._pinned
+        cache = self._pinned_cache if pinned else self._unpinned_cache
+        index = self._get_index(cache, suffix, args)
+        if index is not None:
+            return cache[index][2]
 
-            return self._pinned_cache[index][2]
-        else:
-            index = self._get_index(self._unpinned_cache, suffix, args)
-            if index is None:
-                with timed_block("rp." + suffix):
-                    value = self._hooks[suffix](*args)
-                self._unpinned_cache.append((suffix, args, value))
-                index = len(self._unpinned_cache) - 1
-            value = self._unpinned_cache[index][2]
+        self._building.append(suffix)
+        try:
+            with timed_block("rp." + suffix):
+                value = self._hooks[suffix](*args)
+        finally:
+            self._building.pop()
 
-            if len(self._unpinned_cache) > self._cache_limit:
-                del self._unpinned_cache[0]
-
-            return value
+        cache.append((suffix, args, value))
+        if not pinned and len(cache) > self._cache_limit:
+            del cache[0]
+        return value
 
 
 class DefaultResourcePool(ResourcePool):
@@ -156,8 +172,9 @@ class DefaultResourcePool(ResourcePool):
         self.register('pos_tagger', lambda: pos_tagger, pinned=True)
         self.register('univ_pos_tagger', lambda: univ_pos_tagger, pinned=True)
         self.register('parser', lambda: parser, pinned=True)
-        self.register('dep_parser', lambda: dep_parser, pinned=True)
-        self.register('stemmer', lambda: stemmer, pinned=True)
+        self.register('dep_parser', lambda: MaltParser(self.univ_pos_tagger()), pinned=True)
+        self.register('stemmer', lambda: DelafStemmer(self.db_helper()), pinned=True)
+        self.register('connectives', lambda: self.db_helper().get_all_connectives(), pinned=True)
         self.register('db_helper', self._db_helper, pinned=True)
         self.register('idd3_engine', self._idd3_engine, pinned=True)
 
@@ -343,7 +360,7 @@ class DefaultResourcePool(ResourcePool):
             the sentences with tagged tokens.
         """
         tokens = self.get('tokens', text)
-        return pos_tagger.tag_sents(tokens)
+        return self.pos_tagger().tag_sents(tokens)
 
     def _tagged_tokens(self, text):
         """Return a list of pair (string, string), representing the tokens
@@ -389,10 +406,11 @@ class DefaultResourcePool(ResourcePool):
 
         """
         tagged_sents = self.get('tagged_sentences', text)
+        tagset = self.pos_tagger().tagset
         content_words = list(tagged_sents)
         for i in range(len(tagged_sents)):
             content_words[i] = [word for (word, tag) in tagged_sents[i]
-                                if pos_tagger.tagset.is_content_word(
+                                if tagset.is_content_word(
                                     (word, tag))]
         return content_words
 
@@ -446,10 +464,11 @@ class DefaultResourcePool(ResourcePool):
         :returns: @todo
         """
         tagged_sents = self.get('tagged_sentences', text)
+        tagset = self.pos_tagger().tagset
         content_words = list(tagged_sents)
         for i in range(len(tagged_sents)):
             content_words[i] = ['%s_%s'%(word,tag) for (word, tag) in tagged_sents[i]
-                                if pos_tagger.tagset.is_content_word(
+                                if tagset.is_content_word(
                                     (word, tag))]
         return content_words
 
@@ -648,7 +667,7 @@ class DefaultResourcePool(ResourcePool):
         """
         tokens = self.get('tokens', text)
         sentences = [' '.join(sent) for sent in tokens]
-        return parser.parse_sents(sentences)
+        return self.parser().parse_sents(sentences)
 
     def _dep_trees(self, text):
         """Return the dependency tree of each sentence in the text.
@@ -850,7 +869,7 @@ class DefaultResourcePool(ResourcePool):
 
         :returns: a list.
         """
-        tokens = rp._all_tokens(t)
+        tokens = self.all_tokens(t)
         chunks = (tokens[0 + i:100 + i] for i in range(0, len(tokens), 100))
         translation = [translate(' '.join(chunk), 'en', 'pt') for chunk in chunks]
         return reduce(lambda x, y: x + ' ' + y, translation)
