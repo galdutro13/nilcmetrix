@@ -26,6 +26,7 @@ from text_metrics.tools import senter, word_tokenize,\
     palavras_dificeis, calc_log, conjuncoes_fund1, conjuncoes_fund2,\
     translate, concreteness, load_psicolinguistico
 from text_metrics.tools.lsa import LsaSpace
+from text_metrics.tools.palavras_flat import flat_filename
 from text_metrics.tools.lm import KenLmLanguageModel
 from text_metrics.utils import is_valid_id, ilen
 from text_metrics.database import create_engine, create_session, Helper
@@ -751,13 +752,15 @@ class DefaultResourcePool(ResourcePool):
 
         :returns: a string.
         """
-        treepath = join(config['FLAT_TREES'], basename(text.filepath))
-        if text.filepath and isfile(treepath):
-            with open(treepath) as fp:
-                flat = fp.read()
-        else:
-            flat = palavras_flat(text)
-        return flat
+        directory = config['FLAT_TREES']
+        treepath = join(directory, flat_filename(text))
+        if isfile(treepath):
+            with open(treepath, encoding='utf-8') as fp:
+                return fp.read()
+        if text.filepath and isfile(join(directory, basename(text.filepath))):
+            raise ValueError("Unverified legacy FLAT file. Check the input and "
+                             "use the name " + flat_filename(text))
+        return palavras_flat(text)
 
     def _positive_words(self):
         """Return LIWC's list of positive words.

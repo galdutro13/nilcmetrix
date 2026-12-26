@@ -4,6 +4,7 @@ from text_metrics.conf import config
 # import tempfile
 # import os
 # import codecs
+from hashlib import sha256
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
@@ -29,13 +30,22 @@ from urllib.request import urlopen
 #     :param text: the text to be parsed, in unicode.
 #     :return: the response string from Palavras
 #     '''
-#     params = {'sentence': t.raw_content}
+#     params = {'sentence': analyzer_input(t)}
 #     data = urlencode(params).encode('utf-8')
 #     f = urlopen(config['CALL_PALAVRAS_FLAT'], data)
 #     response = f.read()
 #     f.close()
 #
 #     return str(response)
+
+def analyzer_input(t):
+    """The exact text used by both a FLAT request and its cache key."""
+    return t.raw_content
+
+
+def flat_filename(t):
+    return sha256(analyzer_input(t).encode('utf-8')).hexdigest() + '.flat'
+
 
 def palavras_flat(t):
     '''
@@ -44,7 +54,7 @@ def palavras_flat(t):
     :param text: the text to be parsed, in unicode.
     :return: the response string from Palavras
     '''
-    params = {'sentence': t.raw_content}
+    params = {'sentence': analyzer_input(t)}
     data = urlencode(params).encode('utf-8')
     f = urlopen(config['CALL_PALAVRAS_FLAT'], data)
     response = f.read()
