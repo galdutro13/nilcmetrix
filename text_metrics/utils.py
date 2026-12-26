@@ -165,6 +165,8 @@ def matches(candidate, operator, ignore_pos=False):
 
     :returns: True if candidate matches operator; False otherwise.
     """
+    if len(candidate) != len(operator):
+        return False
     if ignore_pos:
         return [w for w, _ in candidate] == [w for w, _ in operator]
     else:

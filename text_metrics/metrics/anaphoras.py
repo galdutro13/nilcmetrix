@@ -88,15 +88,14 @@ class AnaphoricReferencesBase(base.Metric):
                         attrs = rp.db_helper().get_delaf_noun(token[0].lower())
                         if not attrs:
                             continue
-                        if category == 'ap':
-                            if attrs.morf in ('mp', 'fp'):
-                                curr_candidates.append(token[0])
-                        elif category == 'as':
-                            if attrs.morf in ('ms', 'fs'):
-                                curr_candidates.append(token[0])
-                        else:
-                            if attrs.morf == category:
-                                curr_candidates.append(token[0])
+                        # DELAF prefixes diminutives and augmentatives with D or A.
+                        morph = attrs.morf
+                        if morph and len(morph) == 3 and morph[0] in ('D', 'A'):
+                            morph = morph[1:]
+                        if (morph == category
+                                or category == 'ap' and morph in ('mp', 'fp')
+                                or category == 'as' and morph in ('ms', 'fs')):
+                            curr_candidates.append(token[0])
 
                 self.computed_categories[(i, category)] = curr_candidates
 

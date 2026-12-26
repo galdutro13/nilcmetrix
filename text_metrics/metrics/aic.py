@@ -183,7 +183,7 @@ class SecondPersonPronouns(base.Metric):
         pessoais do texto.
 
         **Definição dos termos que aparecem na descrição da métrica**: pronomes pessoais são: eu, tu, você, ele, ela,
-        nós, vós, vocês, eles, elas. Pronomes pessoais de segunda pessoa são: tu e vós.
+        nós, vós, vocês, eles, elas. A segunda pessoa do discurso inclui tu, vós, você e vocês.
 
         **Forma de cálculo da métrica**: contam-se as ocorrências de pronomes pessoais de segunda pessoa e divide-se
         pelo total de pronomes pessoais.
@@ -192,13 +192,7 @@ class SecondPersonPronouns(base.Metric):
 
         **Limitações da métrica**:
 
-        **Crítica**:
-
-            1) Para identificar a segunda pessoa, é preciso incluir os pronomes pessoais “você” e “vocês”, que usam a
-            flexão verbal de terceira pessoa, mas são efetivamente segundas pessoas no discurso.
-
-            2) A métrica não está contando os pronomes pessoais “você” e “vocês” em nenhuma das pessoas, mas está
-            computando-os no total de pronomes.
+        “Você” e “vocês” designam o interlocutor e recebem flexão verbal de terceira pessoa.
 
         **Projeto**: AIC
 
@@ -224,6 +218,7 @@ class SecondPersonPronouns(base.Metric):
                 [
                     words.count('tu'),
                     words.count('você'),
+                    words.count('vocês'),
                     words.count('vós'),
                 ]
             ) / sum(
@@ -287,7 +282,6 @@ class ThirdPersonPronouns(base.Metric):
         try:
             return sum(
                 [
-                    words.count('vocês'),
                     words.count('ele'),
                     words.count('ela'),
                     words.count('eles'),

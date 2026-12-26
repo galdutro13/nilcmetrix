@@ -5325,12 +5325,12 @@ class ContentDensity(base.Metric):
 #     matched via the \s-flanked alternation above.
 # This is raw-character counting; it is unrelated to the tag-based
 # tagset.is_punctuation() path (POS tag == 'PU'/'PUNCT') used elsewhere.
-_PUNCTUATION = re.compile('''
-                          \\.\\.+|         # ponto final e reticências
-                          \\s+\\-|\\-\\s+| # travessão escrito como hífen
-                          [.!(),:;?—–]     # demais pontuações
-                          ''',
-                          re.VERBOSE)
+_PUNCTUATION = re.compile(r'''
+                          \.{2,}|                    # one ellipsis
+                          (?<=\s)-|-(?=\s)|          # whitespace is not part of a dash
+                          (?<!\d)[.,]|[.,](?!\d)|    # except separators between digits
+                          [!():;?—–]
+                          ''', re.VERBOSE)
 
 
 class PunctuationRatio(base.Metric):
