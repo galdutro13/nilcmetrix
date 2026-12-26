@@ -823,7 +823,7 @@ class DefaultResourcePool(ResourcePool):
 
         :returns: a string.
         """
-        return getTemporalExpressions(text.raw_content)
+        return getTemporalExpressions(text.analysis_content)
 
     def _pronomes_indefinidos(self):
         """Return a AIC's list of ambiguous discourse markers.

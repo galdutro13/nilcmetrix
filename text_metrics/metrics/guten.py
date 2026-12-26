@@ -5320,7 +5320,7 @@ class ContentDensity(base.Metric):
 
 # Single definition of "a punctuation sign", shared by PunctuationRatio and
 # PunctuationDiversity so the two metrics can never disagree on the same text.
-# Run with re.findall over t.raw_content; each match is one punctuation token.
+# Run with re.findall over t.analysis_content; each match is one punctuation token.
 #
 # Counted:   . , : ; ! ? ( )   reticências (..+)   travessão (—, –, or a hyphen
 #            flanked by whitespace, i.e. used as a dialogue dash).
@@ -5389,7 +5389,7 @@ class PunctuationRatio(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         try:
-            return len(re.findall(_PUNCTUATION, t.raw_content)) /\
+            return len(re.findall(_PUNCTUATION, t.analysis_content)) /\
                 len(rp._all_tokens(t))
         except ZeroDivisionError:
             return 0
@@ -5444,7 +5444,7 @@ class PunctuationDiversity(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         try:
-            puncts = re.findall(_PUNCTUATION, t.raw_content)
+            puncts = re.findall(_PUNCTUATION, t.analysis_content)
             return rp.mattr(puncts)
             # return len(set(puncts)) / len(puncts)
         except ZeroDivisionError:

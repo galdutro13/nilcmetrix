@@ -809,7 +809,7 @@ class AdverbialsLevel1(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -1041,7 +1041,7 @@ class AdverbialsLevel2(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -1143,7 +1143,7 @@ class DiscursivesMarks(base.Metric):
         result = set()
 
         for mark in marks:
-            if mark in t.raw_content:
+            if mark in t.analysis_content:
                 result.add(mark)
 
         return list(result)
@@ -2118,7 +2118,7 @@ class NumberOfWordsRegex(base.Metric):
         if isinstance(t, str):
             value = t
         else:
-            value = t.raw_content
+            value = t.analysis_content
 
         words = re.findall('\w+', value)
 
@@ -2394,7 +2394,7 @@ class AdverbialsLevel3(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -2765,7 +2765,7 @@ class DiscourseVoices(base.Metric):
     column_name = 'discourse_voices_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         flat = rp.palavras_flat(t)
         lines = flat.split('\n')
         ocorrencias = 0
@@ -3003,7 +3003,7 @@ class DiscourseMarkersEasy(base.Metric):
     column_name = 'discourse_markers_easy'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         casos = ['e', 'se', 'que', 'ou', 'para', 'como', 'ora', 'mas', 'tão',
                  'também', 'tal', 'antes', 'por exemplo', 'quando', 'ainda', 'mal',
                  'porque', 'nem', 'tanto', 'primeiro']
@@ -3033,7 +3033,7 @@ class DiscourseMarkersMedium(base.Metric):
     column_name = 'discourse_markers_medium'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         casos = ['logo', 'caso', 'assim', 'ou seja', 'então', 'por isso',
                  'para isso', 'após', 'porém', 'enquanto', 'antes de',
                  'já que', 'quer dizer']
@@ -3063,7 +3063,7 @@ class DiscourseMarkersHard(base.Metric):
     column_name = 'discourse_markers_hard'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         casos = ['embora', 'mas também', 'até que', 'na verdade', 'assim como',
                  'acima', 'daí', 'portanto', 'no entanto', 'não só',
                  'apesar de', 'mesmo que', 'em seguida', 'ao mesmo tempo',
@@ -3142,7 +3142,7 @@ class DiscourseMarkersVeryHard(base.Metric):
     column_name = 'discourse_markers_veryhard'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         casos = ['com efeito', 'daí que', 'em terceiro lugar', 'concluindo',
                  'paralelamente', 'ou antes', 'nesse contexto',
                  'em contrapartida', 'visto que', 'como se pode ver',

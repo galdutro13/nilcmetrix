@@ -136,18 +136,21 @@ class Text(object):
                 self.revised_content = revised_file.read()
             revised = True
 
-        _content = self.revised_content if revised else self.raw_content
+        if revised:
+            self.analysis_content = self._clean_content(self.revised_content)
+            self.subtitles = len(re.findall('<subtitle>.*?</subtitle>', self.revised_content, re.DOTALL))
+        else:
+            self.analysis_content = self.raw_content
 
-        self.paragraphs = [line.strip() for line in _content.split('\n')
+        self.paragraphs = [line.strip() for line in self.analysis_content.split('\n')
                            if line and not line.isspace()]
 
     @staticmethod
     def _clean_content(content):
         # Set raw content.
         expression = re.compile(r'''
-                  <(?P<name>.*)>.*?</(?P=name)>| # remove marcações <x>...</x>
-                  <.*?>|                   # remove marcações <x>
-                  \[...\]|                      # remove [...]
+                  <(?P<name>title|subtitle|url)>.*?</(?P=name)>|
+                  \[\.\.\.\]|                  # remove the literal omission marker
                   \(\)|                         # remove parêntese vazio ()
                   •|                            # remove o caracter •
                                 ''',

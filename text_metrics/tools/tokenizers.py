@@ -22,4 +22,7 @@ from nltk.data import load
 #senter = load(base_path + '/models/punkt/punkt-senter.pickle')
 senter = load('tokenizers/punkt/portuguese.pickle')
 
-word_tokenize = nltk.word_tokenize
+
+def word_tokenize(text, language="portuguese", preserve_line=True):
+    """The input is already one sentence from the Portuguese segmenter."""
+    return nltk.word_tokenize(text, language=language, preserve_line=preserve_line)

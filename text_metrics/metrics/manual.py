@@ -567,7 +567,7 @@ class AdverbialsLevel1(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -803,7 +803,7 @@ class AdverbialsLevel2(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -1058,7 +1058,7 @@ class AdverbialsLevel3(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -1171,7 +1171,7 @@ class DiscourseMarkersLevel3(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         ocorrencias = sum(
             [
                 lower.count('não bastasse'),
@@ -1296,7 +1296,7 @@ class DiscourseMarkersLevel4(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         ocorrencias = sum(
             [
                 lower.count('pois'),
@@ -1408,7 +1408,7 @@ class DiscourseVoices(base.Metric):
     column_name = 'discourse_voices_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         flat = rp.palavras_flat(t)
         lines = flat.split('\n')
         ocorrencias = 0
@@ -1569,7 +1569,7 @@ class DiscourseMarkersLevel5(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         ocorrencias = sum(
             [
                 lower.count('até então'),

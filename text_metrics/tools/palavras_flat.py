@@ -40,7 +40,7 @@ from urllib.request import urlopen
 
 def analyzer_input(t):
     """The exact text used by both a FLAT request and its cache key."""
-    return t.raw_content
+    return t.analysis_content
 
 
 def flat_filename(t):
