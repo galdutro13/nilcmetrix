@@ -20,6 +20,8 @@ from nltk import ngrams
 import numpy as np
 
 from text_metrics import base
+from text_metrics.tools.aic import in_biderman
+from text_metrics.tools.stemmers import contextual_lemma
 from text_metrics.tools.conjuncoes_fund import conjunction_matches
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen
@@ -522,7 +524,7 @@ class Concretude_55_7(base.Metric):
         for word in words:
             if word in rp.psicolinguistico():
                 total += 1
-                if rp.psicolinguistico()[word]['concretude'] >= 5.5 and rp.psicolinguistico()[word]['concretude'] < 7:
+                if rp.psicolinguistico()[word]['concretude'] >= 5.5 and rp.psicolinguistico()[word]['concretude'] <= 7:
                     count += 1
         try:
             return count / total
@@ -1092,7 +1094,7 @@ class Imageabilidade_55_7(base.Metric):
         for word in words:
             if word in rp.psicolinguistico():
                 total += 1
-                if rp.psicolinguistico()[word]['imageabilidade'] >= 5.5 and rp.psicolinguistico()[word]['imageabilidade'] < 7:
+                if rp.psicolinguistico()[word]['imageabilidade'] >= 5.5 and rp.psicolinguistico()[word]['imageabilidade'] <= 7:
                     count += 1
         try:
             return count / total
@@ -1619,7 +1621,7 @@ class Familiaridade_55_7(base.Metric):
         for word in words:
             if word in rp.psicolinguistico():
                 total += 1
-                if rp.psicolinguistico()[word]['familiaridade'] >= 5.5 and rp.psicolinguistico()[word]['familiaridade'] < 7:
+                if rp.psicolinguistico()[word]['familiaridade'] >= 5.5 and rp.psicolinguistico()[word]['familiaridade'] <= 7:
                     count += 1
         try:
             return count / total
@@ -2157,7 +2159,7 @@ class IdadeAquisicao_55_7(base.Metric):
         for word in words:
             if word in rp.psicolinguistico():
                 total += 1
-                if rp.psicolinguistico()[word]['idade_aquisicao'] >= 5.5 and rp.psicolinguistico()[word]['idade_aquisicao'] < 7:
+                if rp.psicolinguistico()[word]['idade_aquisicao'] >= 5.5 and rp.psicolinguistico()[word]['idade_aquisicao'] <= 7:
                     count += 1
         try:
             return count / total
@@ -3599,11 +3601,8 @@ class ContentWordsAmbiguity(base.Metric):
                                     rp.pos_tagger().tagset.is_noun)
         verbs = get_meanings_count(rp, t, 'V', 'Verbo',
                                     rp.pos_tagger().tagset.is_verb)
-        total_words = len(adjectives) + len (adverbs) + len(nouns) + len(verbs)
-        try:
-            return (sum(adjectives) + sum(adverbs) + sum(nouns) + sum(verbs)) / total_words
-        except:
-            return 0
+        covered = adjectives + adverbs + nouns + verbs
+        return sum(covered) / len(covered) if covered else 0
 
 
 class AdjacentPersonalPronounAnaphoricReferences(AnaphoricReferencesBase):
@@ -5062,10 +5061,14 @@ class DaleChall(base.Metric):
     column_name = 'dalechall_adapted'
 
     def value_for_text(self, t, rp=default_rp):
-        sw = rp.simple_words()
-        words = rp.lower_words(t)
-        word_lemmas = [rp.stemmer().get_lemma(word) for word in words]
-        count = sum(1 for word in word_lemmas if word not in sw)
+        inventory = set(rp.simple_words())
+        stemmer = rp.stemmer()
+        words = rp.tagged_words(t)
+        if not words:
+            return 0
+        count = sum(not in_biderman(inventory, word, contextual_lemma(stemmer, word, tag),
+                                    accept_form=True)
+                    for word, tag in words)
         unfamiliar_words = count / len(words) * 100
         sentences = rp.sentences(t)
         words_sentence = len(words) / len(sentences)

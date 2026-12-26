@@ -26,6 +26,7 @@ from text_metrics.tools import senter, word_tokenize,\
     palavras_dificeis, calc_log, conjuncoes_fund1, conjuncoes_fund2,\
     translate, concreteness, load_psicolinguistico
 from text_metrics.tools.lsa import LsaSpace
+from text_metrics.tools.stemmers import contextual_lemma
 from text_metrics.tools.palavras_flat import flat_filename
 from text_metrics.tools.lm import KenLmLanguageModel
 from text_metrics.utils import is_valid_id, ilen
@@ -432,17 +433,11 @@ class DefaultResourcePool(ResourcePool):
             curr_sentence = []
             for token in sentence:
                 if tagset.is_content_word(token):
-                    # TODO: add 'tag' to stemmer.get_lemma call after
-                    #   tag normalization.
-                    lemma = stemmer.get_lemma(token[0])
+                    lemma = contextual_lemma(stemmer, *token)
                     lemma = lemma if lemma else token[0]
                     curr_sentence.append(lemma)
 
             stemmed_content_words.append(curr_sentence)
-            # stemmed_content_words[i] = [stemmer.get_lemma(word)
-            #                             for (word, tag) in tagged_sents[i]
-            #                             if pos_tagger.tagset.is_content_word(
-            #                             (word, tag))]
         return stemmed_content_words
 
     def _words_with_tags_in_sents(self, text):

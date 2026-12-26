@@ -16,6 +16,8 @@
 
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
+from text_metrics.tools.aic import in_biderman
+from text_metrics.tools.stemmers import contextual_lemma
 from text_metrics.resource_pool import rp as default_rp
 import re
 
@@ -71,12 +73,12 @@ class SimpleWords(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         pos_tagger = rp.pos_tagger()
-        sw = rp.simple_words()
-        content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
-        content_words = list(map(lambda t: t[0], content_tokens))
-        word_lemmas = [rp.stemmer().get_lemma(word.lower()) for word in content_words]
-        count = sum(1 for word in word_lemmas if word in sw)
-        return count / len(content_words)
+        inventory = set(rp.simple_words())
+        stemmer = rp.stemmer()
+        tokens = [tok for tok in rp.tagged_words(t) if pos_tagger.tagset.is_content_word(tok)]
+        count = sum(in_biderman(inventory, word, contextual_lemma(stemmer, word, tag))
+                    for word, tag in tokens)
+        return count / len(tokens) if tokens else 0
 
 
 class FirstPersonPronouns(base.Metric):

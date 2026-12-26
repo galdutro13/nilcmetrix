@@ -1,0 +1,30 @@
+# Definições operacionais para comparação com 5416e43
+
+Os resultados dependem da versão do código, dos léxicos, das etiquetas emitidas e do texto de entrada. Para reproduzir a série histórica, use a revisão que a produziu. As regras abaixo identificam as decisões adotadas para esta série. A [migração de colunas](migracao.md) trata da leitura de arquivos antigos.
+
+## Entrada e unidade de observação
+
+Em texto simples, a limpeza de marcações remove os campos de metadados `title`, `subtitle` e `url` e o marcador literal `[...]`. Siglas entre colchetes e sinais relacionais integram o texto. O tratamento do XML de fala é explícito. Quando existe revisão, as medidas gerais usam essa versão. As medidas de fala que requerem a transcrição bruta usam a entrada bruta.
+
+O sentenciador português estabelece as fronteiras. O tokenizador recebe uma sentença por chamada, com `preserve_line=True`. Em proporções por sentença de conteúdo, substantivos, verbos, adjetivos, advérbios e pronomes, o denominador é o número de palavras da sentença, excluída a pontuação. Uma sentença com palavras e sem itens da classe contribui com zero. Uma sentença sem palavras fica de fora. Mínimo, máximo e desvio populacional valem zero se nenhuma sentença puder ser usada.
+
+## Consultas lexicais
+
+O desempate no DELAF segue a ordem binária de lema e classe, seguida de morfologia quando disponível ou de tempo e pessoa na tabela de verbos. A consulta por classe tenta primeiro a classe pedida. O lematizador recorre à busca geral quando ela não produz análise. O retorno continua ausente se a forma não estiver no léxico.
+
+| Etiqueta contextual | Classe preferida nas buscas antes sem filtro |
+| --- | --- |
+| N | N |
+| NPROP | N+Pr |
+| V, VAUX, PCP | V |
+| ADJ | A |
+| ADV, PREP+ADV | ADV |
+| Outras | Busca geral |
+
+A preferência se aplica a Dale-Chall, à proporção de palavras simples e à sobreposição de radicais. As métricas que já pediam uma classe específica continuam a fazê-lo. A classe não resolve toda homografia e o desempate lexical assegura reprodutibilidade, sem garantir a leitura correta em contexto.
+
+- **Biderman**. No Dale-Chall, uma ocorrência é familiar se a forma ou o lema consta da lista. O acréscimo de 3,6365 só se aplica acima de 5% de desconhecidas. Em `simple_word_ratio`, apenas o lema das palavras de conteúdo é elegível. Para entradas comuns, admite-se a consulta em minúsculas. Uma entrada com maiúscula exige a grafia da lista. No teste por lema, a própria forma também deve reproduzir esse lema, ignorando a caixa. Assim, “Natal” não torna “terra natal” uma correspondência.
+- **LIWC**. Contam-se palavras inteiras, no máximo uma vez por categoria e posição. Numerador e denominador usam todas as palavras sem pontuação, conforme a população descrita por [Leal e colaboradores, seção 3.12](https://arxiv.org/pdf/2201.03445#page=8). A caixa é ignorada. O curinga final admite zero ou mais letras, inclusive acentuadas. A soma de categorias diferentes não precisa ser uma partição.
+- **TeP**. A ambiguidade por classe divide o número de sentidos pela quantidade de tokens elegíveis da classe. Uma palavra sem lema ou sem sentido acrescenta zero ao numerador. A média agregada considera somente ocorrências com ao menos um sentido registrado. Em ambas as regras a saída sem denominador é zero.
+- **Predições psicolinguísticas**. Antes dos cálculos, valores abaixo de 1 recebem 1 e acima de 7 recebem 7. As quatro classes são [1, 2,5), [2,5, 4), [4, 5,5) e [5,5, 7]. A limitação é uma política desta versão para preservar a escala e a cobertura. [Santos e colaboradores, seção 3.1](https://arxiv.org/pdf/1705.07008#page=4) descrevem a escala de treinamento.
+- **Frequências**. No banco, vence o menor identificador para cada chave tanto no lote como na consulta individual. As contagens concorrentes não têm prova de disjunção. Na tabela brWaC, todas as linhas pertencem à massa documentada do corpus. As frequências de uma chave normalizada são somadas antes da transformação logarítmica.

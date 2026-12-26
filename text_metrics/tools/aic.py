@@ -8,6 +8,16 @@ def simple_words():
         return [line.split(',')[0].strip() for line in fp.readlines()]
 
 
+def in_biderman(inventory, form, lemma, accept_form=False):
+    """Test lower-case entries normally and preserve capitalized homographs."""
+    lower = form.lower()
+    if accept_form and (lower in inventory or form in inventory):
+        return True
+    if not lemma:
+        return False
+    return lemma.lower() in inventory or (form in inventory and lemma.lower() == lower)
+
+
 def discourse_markers():
     with codecs.open(config['DISCOURSE_MARKERS'], encoding='utf-8') as fp:
         return [line.strip() for line in fp.readlines()]

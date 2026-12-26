@@ -19,6 +19,18 @@ from __future__ import unicode_literals, print_function, division
 import text_metrics.resource_pool
 
 
+# Context is used only for consumers that formerly had no class filter.
+# Preserve explicit class filters requested by other metrics.
+_CONTEXT_POS = {
+    'V': 'V', 'VAUX': 'V', 'PCP': 'V', 'N': 'N', 'NPROP': 'N+Pr',
+    'ADJ': 'A', 'ADV': 'ADV', 'PREP+ADV': 'ADV',
+}
+
+
+def contextual_lemma(stemmer, word, tag):
+    return stemmer.get_lemma(word.lower(), _CONTEXT_POS.get(tag))
+
+
 class DelafStemmer(object):
 
     """Stemmer backed by the `delaf_words` Postgres table.
@@ -45,7 +57,7 @@ class DelafStemmer(object):
 
         helper = self._helper if self._helper is not None else text_metrics.resource_pool.rp.db_helper()
         delaf_word = helper.get_delaf_word(word, pos)
-        if delaf_word is None:
+        if pos is not None and delaf_word is None:
             delaf_word = helper.get_delaf_word(word)
 
         lemma = delaf_word.lemma if delaf_word is not None else None
