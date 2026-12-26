@@ -61,7 +61,7 @@ all_metrics,59,coreference,adj_cw_ovl,59,coreference,preservada,Ratio of adjacen
 all_metrics,60,lsa,lsa_adj_mean,60,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
 all_metrics,61,lsa,lsa_adj_std,61,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
 all_metrics,62,lsa,lsa_all_mean,62,lsa,preservada,LSA sentence all mean,LSA sentence all mean
-all_metrics,63,lsa,lsa_all_std,63,lsa,preservada,LSA sentence all (within paragraph) std,LSA sentence all (within paragraph) std
+all_metrics,63,lsa,lsa_all_std,63,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
 all_metrics,64,lsa,lsa_paragraph_mean,64,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
 all_metrics,65,lsa,lsa_paragraph_std,65,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
 all_metrics,66,lsa,lsa_givenness_mean,66,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean
@@ -262,7 +262,7 @@ nilc_metrics,60,coreference,adj_cw_ovl,60,coreference,preservada,Ratio of adjace
 nilc_metrics,61,lsa,lsa_adj_mean,61,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
 nilc_metrics,62,lsa,lsa_adj_std,62,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
 nilc_metrics,63,lsa,lsa_all_mean,63,lsa,preservada,LSA sentence all mean,LSA sentence all mean
-nilc_metrics,64,lsa,lsa_all_std,64,lsa,preservada,LSA sentence all (within paragraph) std,LSA sentence all (within paragraph) std
+nilc_metrics,64,lsa,lsa_all_std,64,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
 nilc_metrics,65,lsa,lsa_paragraph_mean,65,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
 nilc_metrics,66,lsa,lsa_paragraph_std,66,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
 nilc_metrics,67,lsa,lsa_givenness_mean,67,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean
@@ -462,7 +462,7 @@ no_palavras_metrics,59,coreference,adj_cw_ovl,59,coreference,preservada,Ratio of
 no_palavras_metrics,60,lsa,lsa_adj_mean,60,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
 no_palavras_metrics,61,lsa,lsa_adj_std,61,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
 no_palavras_metrics,62,lsa,lsa_all_mean,62,lsa,preservada,LSA sentence all mean,LSA sentence all mean
-no_palavras_metrics,63,lsa,lsa_all_std,63,lsa,preservada,LSA sentence all (within paragraph) std,LSA sentence all (within paragraph) std
+no_palavras_metrics,63,lsa,lsa_all_std,63,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
 no_palavras_metrics,64,lsa,lsa_paragraph_mean,64,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
 no_palavras_metrics,65,lsa,lsa_paragraph_std,65,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
 no_palavras_metrics,66,lsa,lsa_givenness_mean,66,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean
@@ -783,7 +783,7 @@ ALL_METRICS,60,coreference,adj_cw_ovl,60,coreference,preservada,Ratio of adjacen
 ALL_METRICS,61,lsa,lsa_adj_mean,61,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
 ALL_METRICS,62,lsa,lsa_adj_std,62,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
 ALL_METRICS,63,lsa,lsa_all_mean,63,lsa,preservada,LSA sentence all mean,LSA sentence all mean
-ALL_METRICS,64,lsa,lsa_all_std,64,lsa,preservada,LSA sentence all (within paragraph) std,LSA sentence all (within paragraph) std
+ALL_METRICS,64,lsa,lsa_all_std,64,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
 ALL_METRICS,65,lsa,lsa_paragraph_mean,65,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
 ALL_METRICS,66,lsa,lsa_paragraph_std,66,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
 ALL_METRICS,67,lsa,lsa_givenness_mean,67,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean
@@ -861,7 +861,7 @@ NEW_METRICS,7,semantic_density,content_density,7,semantic_density,preservada,Con
 NEW_METRICS,8,lsa,lsa_adj_mean,8,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
 NEW_METRICS,9,lsa,lsa_adj_std,9,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
 NEW_METRICS,10,lsa,lsa_all_mean,10,lsa,preservada,LSA sentence all mean,LSA sentence all mean
-NEW_METRICS,11,lsa,lsa_all_std,11,lsa,preservada,LSA sentence all (within paragraph) std,LSA sentence all (within paragraph) std
+NEW_METRICS,11,lsa,lsa_all_std,11,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
 NEW_METRICS,12,lsa,lsa_paragraph_mean,12,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
 NEW_METRICS,13,lsa,lsa_paragraph_std,13,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
 NEW_METRICS,14,lsa,lsa_givenness_mean,14,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean

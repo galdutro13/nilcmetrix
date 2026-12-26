@@ -166,7 +166,7 @@ class LsaSentenceAllMean(LsaBase):
         return sum(similarities) / len(similarities) if similarities else 0
 
 
-class LsaSentenceAllStd(LsaBase):
+class LsaSentenceAllStd(LsaSentenceAllMean):
     """
         ## LSA: desvio padrão entre sentenças todos os pares de sentenças
 
@@ -190,16 +190,8 @@ class LsaSentenceAllStd(LsaBase):
         O desvio padrão entre esses valores é 0,14.
     """
 
-    name = 'LSA sentence all (within paragraph) std'
+    name = 'LSA sentence all std'
     column_name = 'lsa_all_std'
-
-    def get_pairs(self, t, rp):
-        for paragraph in rp.paragraphs(t):
-            sentences = senter.tokenize(paragraph)
-            tokens = [word_tokenize(sent) for sent in sentences]
-
-            for s1, s2 in all_pairs(tokens):
-                yield s1, s2
 
     def get_value(self, similarities):
         return np.array(similarities).std()

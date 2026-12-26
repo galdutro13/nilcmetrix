@@ -103,6 +103,13 @@ class AnaphoricReferencesBase(base.Metric):
 
         return candidates
 
+    def _categories(self, sentence):
+        for word, _ in sentence:
+            for ref, pattern in self.compiled_referents.items():
+                if pattern.match(word.lower()):
+                    yield self.referents[ref]
+                    break
+
     def value_for_text(self, t, rp=default_rp):
         tokens = rp.tagged_sentences(t)
 
@@ -115,14 +122,10 @@ class AnaphoricReferencesBase(base.Metric):
         for isent in range(1, len(tokens)):
             iprev_sents = range(max(isent - self.nsentences, 0), isent)
 
-            for token in tokens[isent]:
-                for ref, category in self.referents.items():
-                    if self.compiled_referents[ref].match(token[0].lower()):
-                        candidates = self.find_candidates(tokens, iprev_sents,
-                                                          category, rp)
-                        ncandidates += len(candidates)
-                        npronouns += 1
-                        break  # each token is at most one pronoun
+            for category in self._categories(tokens[isent]):
+                candidates = self.find_candidates(tokens, iprev_sents, category, rp)
+                ncandidates += len(candidates)
+                npronouns += 1
         return ncandidates / npronouns if npronouns else 0.0
 
 

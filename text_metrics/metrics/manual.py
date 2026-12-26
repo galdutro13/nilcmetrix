@@ -16,6 +16,7 @@
 
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
+from text_metrics.metrics import guten as _guten
 from text_metrics.tools.conjuncoes_fund import conjunction_matches
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen, count_occurrences_for_all
@@ -864,82 +865,8 @@ class AdverbialsLevel2(base.Metric):
             return 0
 
 
-class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
-    """
-        ## Referência Anafórica de Pronomes Demonstrativos em Sentenças
-        Adjacentes:
-
-        Proporção de referências anafóricas de pronomes demonstrativos entre
-        sentenças adjacentes.
-
-        ### Exemplo:
-
-        *"Dentro do lago, existem peixes, como a traíra e o dourado. Nele,
-        também existe a palometa, um tipo de piranha. Ela é uma espécie
-        carnívora que se alimenta de peixes."*
-    """
-    referents = {r'^este$': 'ms',
-                 r'^estes$': 'mp',
-                 r'^esta$': 'fs',
-                 r'^estas$': 'fp',
-                 r'^isto$': 'ms',
-                 r'^esse$': 'ms',
-                 r'^esses$': 'mp',
-                 r'^essa$': 'fs',
-                 r'^essas$': 'fp',
-                 r'^nesse$': 'ms',
-                 r'^nesses$': 'mp',
-                 r'^nessa$': 'fs',
-                 r'^nessas$': 'fp',
-                 r'^neste$': 'ms',
-                 r'^nestes$': 'mp',
-                 r'^nesta$': 'fs',
-                 r'^nestas$': 'fp',
-                 r'^isso$': 'ms',
-                 r'^nisso$': 'ms',
-                 r'^nisto$': 'ms',
-                 r'^aquele$': 'ms',
-                 r'^aqueles$': 'mp',
-                 r'^aquela$': 'fs',
-                 r'^aquelas$': 'fp',
-                 r'^aquilo$': 'ms',
-                 r'^naquele$': 'ms',
-                 r'^naqueles$': 'mp',
-                 r'^naquela$': 'fs',
-                 r'^naquelas$': 'fp',
-                 r'^naquilo$': 'sm',
-                 r'^deste$': 'ms',
-                 r'^destes$': 'mp',
-                 r'^desta$': 'fs',
-                 r'^destas$': 'fp',
-                 r'^desse$': 'ms',
-                 r'^desses$': 'mp',
-                 r'^dessa$': 'fs',
-                 r'^dessas$': 'fp',
-                 r'^daquele$': 'ms',
-                 r'^daqueles$': 'mp',
-                 r'^daquela$': 'fs',
-                 r'^daquelas$': 'fp',
-                 r'^disto$': 'ms',
-                 r'^disso$': 'ms',
-                 r'^daquilo$': 'ms',
-                 r'^o mesmo$': 'ms',
-                 r'^a mesma$': 'fs',
-                 r'^os mesmos$': 'mp',
-                 r'^as mesmas$': 'fp',
-                 r'^o próprio$': 'ms',
-                 r'^a própria$': 'fs',
-                 r'^os próprios$': 'mp',
-                 r'^as próprias$': 'fp',
-                 r'^tal$': 'sm',
-                 r'^tais$': 'sp',
-                 }
-    name = '''Ratio of candidates of demonstrative pronouns to anaphoric
-            reference in adjacente sentences'''
-    column_name = 'demonstrative_pronoun_ratio'
-
-    def __init__(self):
-        super(AdjacentDemonstrativePronounAnaphoricReferences, self).__init__(nsentences=1)
+class AdjacentDemonstrativePronounAnaphoricReferences(_guten.AdjacentDemonstrativePronounAnaphoricReferences):
+    """Use the same demonstrative inventory and agreement as GUTEN."""
 
 
 class AdverbDiversity(base.Metric):
@@ -1201,62 +1128,9 @@ class ObliquePronounsRatio(base.Metric):
     column_name = 'oblique_pronouns_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        # obliques_list = [
-        #     # Casos Tônicos
-        #     ('mim', 'PROPESS'), ('comigo', 'PREP+PROPESS'), ('ti', 'PROPESS'),
-        #     ('contigo', 'ADJ'), ('contigo', 'N'), ('contigo', 'PROPESS'),
-        #     ('si', 'PROPESS'), ('consigo', 'PROPESS'),
-        #     ('nós', 'PROPESS'), ('conosco', 'PROPOSS'), ('conosco', 'ADV'),
-        #     ('vós', 'PROPESS'), ('vós', 'N'), ('vós', 'ADJ'),
-        #     ('convosco', 'PROPESS'), ('convosco', 'N'), ('convosco', 'ADJ'),
-        #     ('eles', 'PROPESS'), ('elas', 'PROPESS'),
-        #     # Casos Átonos
-        #     ('me', 'PROPESS'), ('te', 'PROPESS'), ('lhe', 'PROPESS'),
-        #     ('se', 'PROPESS'), ('o', 'PROPESS'), ('a', 'PROPESS'),
-        #     ('nos', 'PROPESS'), ('vos', 'PROPESS'), ('os', 'PROPESS'),
-        #     ('as', 'PROPESS'), ('lhes', 'PROPESS')
-        # ]
-        # tagged_words = [(i[0].lower(), i[1]) for i in rp.tagged_words(t)]
-        # pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        # try:
-        #     obliques = map(tagged_words.count, obliques_list)
-        #     return sum(list(obliques)) / ilen(pronouns)
-        # except ZeroDivisionError:
-        #     return 0
-        pos_tagger = rp.pos_tagger()
-        ends = ['-me', '-te', '-o', '-a', '-nos',
-                '-vos', '-os', '-as', '-lhe', '-lhes']
-        atonos = ['me', 'te', 'o', 'a', 'nos', 'vos',
-                        'os', 'as', 'lhe', 'lhes']
-        pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        tagged = rp.tagged_words(t)
-        occurances = 0
-        occur = []
-        for i in range(len(tagged) - 1):
-            # VERBO + "-me, -te, -o, -a, -nos, -vos, -os, -as, -lhe, -lhes"
-            if True in [tagged[i][0].endswith(e) for e in ends]:
-                print(tagged[i])
-                occurances += 1
-                if occurances <= 12:
-                    occur += [tagged[i][0]]
-            # "me, te, o, a, nos, vos, os, as, lhe, lhes" + VERBO FLEXIONADO
-            elif tagged[i][0] in atonos:
-                if tagged[i+1][1] == 'V' and not tagged[i+1][0].endswith('r'):
-                    print(tagged[i], print(tagged[i+1]))
-                    occurances += 1
-                    if occurances <= 12:
-                        occur += [tagged[i][0]]
-            # PREP + "ela, ele, nós, vós, eles, elas"
-            elif tagged[i][1] == 'PREP' and tagged[i+1][1] == 'PROPESS':
-                print(tagged[i], print(tagged[i+1]))
-                occurances += 1
-                if occurances <= 12:
-                    occur += [tagged[i][0]]
-        print(occur)
-        try:
-            return occurances / ilen(pronouns)
-        except ZeroDivisionError:
-            return 0
+        found, total = _guten.ObliquePronounsRatio.occurrences(t, rp)
+        print([sentence[i][0] for sentence, i in found[:12]])
+        return len(found) / total if total else 0
 
 
 class DiscourseMarkersLevel4(base.Metric):

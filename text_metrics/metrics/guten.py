@@ -2913,69 +2913,57 @@ class ObliquePronounsRatio(base.Metric):
         lhes, me, mim, te, ti, se, si, ele, ela, eles, elas, nós, vós, conosco, convosco, comigo, contigo, consigo).
         Os pronomes oblíquos precedidos da preposição “com”, contraídos (comigo, contigo, etc.) ou não contraídos (com
         ele, com eles, etc.) podem ser também adjuntos adverbiais de companhia (ex: viajar conosco, viajar com eles).
-        Os pronomes oblíquos precedidos de preposição podem ser complemento nominal (ex: saudade de mim). A ambiguidade
-        funcional das formas: ele, ela, eles, elas, nós e vós é resolvida pela etiqueta PROPESS, pois os pronomes
-        pessoais do caso reto têm etiqueta específica (PROSUB). A ambiguidade funcional das formas o, a, os, as também
-        é tratada (elas podem ser artigos – ART e, no caso de “a”, até preposição – PREP). O “se” (que pode ser
-        conjunção – KC ou KS) também é desambiguizado, porém as funções do “se” pronome (índice de apassivação, de
-        indeterminação do sujeito, recíproco, reflexivo) não são discriminadas.
+        A etiqueta PROPESS não distingue sozinha todas as funções sintáticas.
 
-        **Forma de cálculo da métrica**: contam-se todas as ocorrências de pronomes que estejam na lista de pronomes
-        oblíquos e tenham a etiqueta “PROPESS”.
+        **Forma de cálculo da métrica**: entre os pronomes identificados, contam-se os oblíquos separados
+        com etiqueta PROPESS. Para ele, ela, eles, elas, nós e vós também se exige uma preposição imediatamente
+        anterior na mesma sentença. Clíticos ligados por hífen a um verbo acrescentam uma ocorrência tanto
+        ao numerador quanto ao denominador. A evidência verbal é a etiqueta V, VAUX ou PCP do token ou uma
+        análise verbal no DELAF para a parte anterior ao último hífen.
 
-        **Recursos de PLN utilizados durante o cálculo**: POS tagger nlpnet
-
-        **Limitações da métrica**: A etiqueta “PROPESS” não pega as formas contraídas dos pronomes oblíquos, mesmo que
-        essas formas estejam no léxico da métrica. As formas contraídas dos pronomes oblíquos são: dele, dela, deles,
-        delas, nele, nela, neles, nelas, comigo, contigo, consigo, conosco, convosco. Para capturar as formas contraídas
-        seria necessário usar o léxico e a etiqueta PREP+PROPESS.
-
-        **Crítica**:
+        **Limitações da métrica**: a análise local não resolve a função de “se”, a mesóclise ou toda
+        homografia. Formas contraídas com outras etiquetas não entram como oblíquos separados.
 
         **Projeto**: GUTEN
 
-        **Teste**: Ele não queria os créditos só para si: queria nos reconhecer como colaboradores valiosos. Nós ficamos
-        motivados com a atitude que ele teve conosco. Ao que tudo indica, ele se preocupa conosco.
-
-        **Contagens**: 10 pronomes (ele, si, nos, nós, ele, conosco, tudo, ele, se, conosco), 1 do caso oblíquo (nos),
-        sem considerar o “conosco”, que tagger não reconhece.
-
-        **Resultado Esperado**: 1/10 = 0,10
-
-        **Resultado Obtido**: 0,10
-
-        **Status**: correto
+        **Teste**: “Ela viu-o e chamou-o.” tem dois oblíquos em três pronomes.
     """
 
     name = 'Ratio of Oblique Pronouns to All Pronouns'
     column_name = 'oblique_pronouns_ratio'
 
-    def value_for_text(self, t, rp=default_rp):
+    _separate = frozenset("me te o a nos vos os as lhe lhes mim ti si se comigo contigo consigo "
+                          "conosco convosco".split())
+    _after_preposition = frozenset("ela ele elas eles nós vós".split())
+    _clitics = frozenset("me te o a os as no na nos nas lo la los las lhe lhes se vos".split())
 
-        pos_tagger = rp.pos_tagger()
-        ends = ['-me', '-te', '-o', '-no', '-lo', '-a', '-na', '-la', '-nos',
-                '-vos', '-os', '-nos', '-los', '-as', '-nas', '-las', '-lhe',
-                '-lhes']
-        atonos = ['me', 'te', 'o', 'a', 'nos', 'vos',
-                        'os', 'as', 'lhe', 'lhes']
-        pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        tagged = rp.tagged_words(t)
-        occurances = 0
-        for i in range(len(tagged) - 1):
-            # VERBO + "-me, -te, -o, -a, -na, -no, -la, -lo, -nos, -vos, -os, -nas, -nos, -las, -los, -as, -lhe, -lhes"
-            if True in [tagged[i][0].endswith(e) for e in ends]:
-                occurances += 1
-            # "me, te, o, a, nos, vos, os, as, lhe, lhes" + VERBO FLEXIONADO
-            elif tagged[i][0] in atonos:
-                if tagged[i+1][1] == 'V' and not tagged[i+1][0].endswith('r'):
-                    occurances += 1
-            # PREP + "ela, ele, nós, vós, eles, elas"
-            elif tagged[i][1] == 'PREP' and tagged[i+1][1] == 'PROPESS':
-                occurances += 1
-        try:
-            return occurances / ilen(pronouns)
-        except ZeroDivisionError:
-            return 0
+    @classmethod
+    def occurrences(cls, t, rp):
+        """Return (sentence, index) pairs for obliques and the pronoun count."""
+        tags = rp.pos_tagger().tagset
+        found = []
+        total = 0
+        for sentence in rp.tagged_sentences(t):
+            previous = None
+            for i, token in enumerate(sentence):
+                word, tag = token[0].lower(), token[1]
+                if tags.is_pronoun(token):
+                    total += 1
+                    if tag == 'PROPESS' and (word in cls._separate or
+                            (previous == 'PREP' and word in cls._after_preposition)):
+                        found.append((sentence, i))
+                elif '-' in word:
+                    verb, _, suffix = word.rpartition('-')
+                    if verb and suffix in cls._clitics and (
+                            tag in ('V', 'VAUX', 'PCP') or rp.db_helper().get_delaf_word(verb, 'V')):
+                        found.append((sentence, i))
+                        total += 1
+                previous = tag
+        return found, total
+
+    def value_for_text(self, t, rp=default_rp):
+        found, total = self.occurrences(t, rp)
+        return len(found) / total if total else 0
 
 
 class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
@@ -3006,7 +2994,9 @@ class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
         **Recursos de PLN utilizados durante o cálculo**: DELAF
 
         **Limitações da métrica**: se os candidatos a referente não estiverem no léxico DELAF ou se não tiverem o mesmo
-        número e grau do pronome demonstrativo, eles não serão reconhecidos, como é visto no primeiro teste.
+        número e gênero do pronome demonstrativo, eles não serão reconhecidos. “Tal” e “tais” admitem os dois
+        gêneros. “Naquilo” segue “aquilo”. As oito expressões com “mesmo” ou “próprio” são literais e incluem
+        o uso adjetivo em “a mesma rua”. Não se exige que a expressão substitua um nome.
 
         **Crítica**:
 
@@ -3065,7 +3055,7 @@ class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
                  r'^naqueles$': 'mp',
                  r'^naquela$': 'fs',
                  r'^naquelas$': 'fp',
-                 r'^naquilo$': 'sm',
+                 r'^naquilo$': 'ms',
                  r'^deste$': 'ms',
                  r'^destes$': 'mp',
                  r'^desta$': 'fs',
@@ -3089,8 +3079,8 @@ class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
                  r'^a própria$': 'fs',
                  r'^os próprios$': 'mp',
                  r'^as próprias$': 'fp',
-                 r'^tal$': 'sm',
-                 r'^tais$': 'sp',
+                 r'^tal$': 'as',
+                 r'^tais$': 'ap',
                  }
     name = '''Ratio of candidates of demonstrative pronouns to anaphoric
             reference in adjacente sentences'''
@@ -3098,6 +3088,17 @@ class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
 
     def __init__(self):
         super(AdjacentDemonstrativePronounAnaphoricReferences, self).__init__(nsentences=1)
+        # The demonstrative inventory consists only of anchored literals.
+        self._forms = {key[1:-1]: category for key, category in self.referents.items()}
+
+    def _categories(self, sentence):
+        previous = ''
+        for word, _ in sentence:
+            current = word.lower()
+            category = self._forms.get(current) or self._forms.get(previous + ' ' + current)
+            if category:
+                yield category
+            previous = current
 
 
 class ShortSentencesRate(base.Metric):

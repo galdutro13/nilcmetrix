@@ -17,6 +17,7 @@
 from __future__ import unicode_literals, print_function, division
 import text_metrics
 from text_metrics import base
+from text_metrics.metrics import guten as _guten
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen, count_occurrences_for_all
 from text_metrics.metrics.basic_counts import Sentences
@@ -2242,65 +2243,14 @@ class ObliquePronounsCount(base.Metric):
     column_name = 'oblique_pronouns_count'
 
     def value_for_text(self, t, rp=default_rp):
-        # obliques_list = [
-        #     # Casos Tônicos
-        #     ('mim', 'PROPESS'), ('comigo', 'PREP+PROPESS'), ('ti', 'PROPESS'),
-        #     ('contigo', 'ADJ'), ('contigo', 'N'), ('contigo', 'PROPESS'),
-        #     ('si', 'PROPESS'), ('consigo', 'PROPESS'),
-        #     ('nós', 'PROPESS'), ('conosco', 'PROPOSS'), ('conosco', 'ADV'),
-        #     ('vós', 'PROPESS'), ('vós', 'N'), ('vós', 'ADJ'),
-        #     ('convosco', 'PROPESS'), ('convosco', 'N'), ('convosco', 'ADJ'),
-        #     ('eles', 'PROPESS'), ('elas', 'PROPESS'),
-        #     # Casos Átonos
-        #     ('me', 'PROPESS'), ('te', 'PROPESS'), ('lhe', 'PROPESS'),
-        #     ('se', 'PROPESS'), ('o', 'PROPESS'), ('a', 'PROPESS'),
-        #     ('nos', 'PROPESS'), ('vos', 'PROPESS'), ('os', 'PROPESS'),
-        #     ('as', 'PROPESS'), ('lhes', 'PROPESS')
-        # ]
-        # tagged_words = [(i[0].lower(), i[1]) for i in rp.tagged_words(t)]
-        # pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        # try:
-        #     obliques = map(tagged_words.count, obliques_list)
-        #     return sum(list(obliques)) / ilen(pronouns)
-        # except ZeroDivisionError:
-        #     return 0
-        ends = ['-me', '-te', '-o', '-no', '-lo', '-a', '-na', '-la', '-nos',
-                '-vos', '-os', '-nos', '-as', '-nas', '-las', '-lhe',
-                '-lhes', '-los', '-ei', '-eis']
-        atonos = ['me', 'te', 'o', 'a', 'nos', 'vos',
-                  'os', 'as', 'lhe', 'lhes']
-        tagged = rp.tagged_words(t)
-        occurances = []
-        prefix = ''
-        sufix = ' '
-
-        for i in range(len(tagged) - 1):
-            if i - 1 >= 0:
-                prefix = tagged[i - 1][0]
-            if i + 1 < len(tagged):
-                sufix = tagged[i + 1][0]
-
-            if sufix[0].isupper():
-                sufix = ''
-            if tagged[i][0][0].isupper():
-                prefix = ''
-
-            # VERBO + "-me, -te, -o, -a, -na, -no, -la, -lo, -nos, -vos, -os, -nas, -nos, -las, -los, -as, -lhe, -lhes"
-            if True in [tagged[i][0].endswith(e) for e in ends]:
-                occurances.append(prefix + ' ' + tagged[i][0] + ' ' + sufix)
-            # "me, te, o, a, nos, vos, os, as, lhe, lhes" + VERBO FLEXIONADO
-            elif tagged[i][0] in atonos:
-                if tagged[i + 1][1] == 'V' and not tagged[i + 1][0].endswith('r'):
-                    occurances.append(prefix + ' ' + tagged[i][0] + ' ' + sufix)
-            # PREP + "ela, ele, nós, vós, eles, elas"
-            elif tagged[i][1] == 'PREP' and tagged[i + 1][1] == 'PROPESS':
-                if i + 2 < len(tagged):
-                    sufix = tagged[i + 2][0]
-                if tagged[i][0][0].isupper():
-                    prefix = ''
-                occurances.append(prefix + ' ' + tagged[i][0] + ' ' + tagged[i + 1][0] + ' ' + sufix)
-
-        return occurances
+        found, _ = _guten.ObliquePronounsRatio.occurrences(t, rp)
+        contexts = []
+        for sentence, i in found:
+            start = i - 1 if i and sentence[i - 1][1] == 'PREP' else i
+            words = [word for word, tag in sentence[max(start - 1, 0):i + 2]
+                     if tag != 'PU']
+            contexts.append(' '.join(words))
+        return contexts
 
 
 class RelativePronounsCount(base.Metric):
@@ -2567,59 +2517,8 @@ class ObliquePronounsRatio(base.Metric):
     column_name = 'oblique_pronouns_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        # obliques_list = [
-        #     # Casos Tônicos
-        #     ('mim', 'PROPESS'), ('comigo', 'PREP+PROPESS'), ('ti', 'PROPESS'),
-        #     ('contigo', 'ADJ'), ('contigo', 'N'), ('contigo', 'PROPESS'),
-        #     ('si', 'PROPESS'), ('consigo', 'PROPESS'),
-        #     ('nós', 'PROPESS'), ('conosco', 'PROPOSS'), ('conosco', 'ADV'),
-        #     ('vós', 'PROPESS'), ('vós', 'N'), ('vós', 'ADJ'),
-        #     ('convosco', 'PROPESS'), ('convosco', 'N'), ('convosco', 'ADJ'),
-        #     ('eles', 'PROPESS'), ('elas', 'PROPESS'),
-        #     # Casos Átonos
-        #     ('me', 'PROPESS'), ('te', 'PROPESS'), ('lhe', 'PROPESS'),
-        #     ('se', 'PROPESS'), ('o', 'PROPESS'), ('a', 'PROPESS'),
-        #     ('nos', 'PROPESS'), ('vos', 'PROPESS'), ('os', 'PROPESS'),
-        #     ('as', 'PROPESS'), ('lhes', 'PROPESS')
-        # ]
-        # tagged_words = [(i[0].lower(), i[1]) for i in rp.tagged_words(t)]
-        # pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        # try:
-        #     obliques = map(tagged_words.count, obliques_list)
-        #     return sum(list(obliques)) / ilen(pronouns)
-        # except ZeroDivisionError:
-        #     return 0
-        pos_tagger = rp.pos_tagger()
-        ends = ['-me', '-te', '-o', '-a', '-nos',
-                '-vos', '-os', '-as', '-lhe', '-lhes']
-        atonos = ['me', 'te', 'o', 'a', 'nos', 'vos',
-                  'os', 'as', 'lhe', 'lhes']
-        pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        tagged = rp.tagged_words(t)
-        occurances = 0
-        occur = []
-        for i in range(len(tagged) - 1):
-            # VERBO + "-me, -te, -o, -a, -nos, -vos, -os, -as, -lhe, -lhes"
-            if True in [tagged[i][0].endswith(e) for e in ends]:
-                # print(tagged[i])
-                occurances += 1
-                if occurances <= 12:
-                    occur += [tagged[i][0]]
-            # "me, te, o, a, nos, vos, os, as, lhe, lhes" + VERBO FLEXIONADO
-            elif tagged[i][0] in atonos:
-                if tagged[i + 1][1] == 'V' and not tagged[i + 1][0].endswith('r'):
-                    # print(tagged[i], #print(tagged[i+1]))
-                    occurances += 1
-                    if occurances <= 12:
-                        occur += [tagged[i][0]]
-            # PREP + "ela, ele, nós, vós, eles, elas"
-            elif tagged[i][1] == 'PREP' and tagged[i + 1][1] == 'PROPESS':
-                # print(tagged[i], #print(tagged[i+1]))
-                occurances += 1
-                if occurances <= 12:
-                    occur += [tagged[i + 1][0]]
-        # print(occur)
-        return occur
+        found, _ = _guten.ObliquePronounsRatio.occurrences(t, rp)
+        return [sentence[i][0] for sentence, i in found[:12]]
 
 
 # class DiscourseMarkersLevel4(base.Metric):
