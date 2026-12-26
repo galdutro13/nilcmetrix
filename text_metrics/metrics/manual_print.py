@@ -17,6 +17,7 @@
 from __future__ import unicode_literals, print_function, division
 import text_metrics
 from text_metrics import base
+from text_metrics.tools import flat as _flat
 from text_metrics.metrics import guten as _guten
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen, count_occurrences_for_all
@@ -50,12 +51,8 @@ class SubjunctiveFutureVerbRatio(base.Metric):
     column_name = 'subjunctive_future_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*FUT.*SUBJ', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('FUT', 'SUBJ')][:12]
 
 
 class SubjunctivePresentVerbRatio(base.Metric):
@@ -79,12 +76,8 @@ class SubjunctivePresentVerbRatio(base.Metric):
     column_name = 'subjunctive_present_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*PR.*SUBJ', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('PR', 'SUBJ')][:12]
 
 
 class SubjunctiveImperfectVerbRatio(base.Metric):
@@ -108,12 +101,8 @@ class SubjunctiveImperfectVerbRatio(base.Metric):
     column_name = 'subjunctive_imperfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*IMPF.*SUBJ', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('IMPF', 'SUBJ')][:12]
 
 
 class IndicativeFutureMoodRatio(base.Metric):
@@ -137,12 +126,8 @@ class IndicativeFutureMoodRatio(base.Metric):
     column_name = 'indicative_future_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*FUT.*IND', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('FUT', 'IND')][:12]
 
 
 class IndicativeConditionVerbRatio(base.Metric):
@@ -166,12 +151,8 @@ class IndicativeConditionVerbRatio(base.Metric):
     column_name = 'indicative_condition_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*COND', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('COND')][:12]
 
 
 class IndicativePresentMoodRatio(base.Metric):
@@ -196,12 +177,8 @@ class IndicativePresentMoodRatio(base.Metric):
     column_name = 'indicative_present_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*PR.*IND', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('PR', 'IND')][:12]
 
 
 class IndicativeImperfectMoodRatio(base.Metric):
@@ -225,12 +202,8 @@ class IndicativeImperfectMoodRatio(base.Metric):
     column_name = 'indicative_imperfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*IMPF.*IND', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('IMPF', 'IND')][:12]
 
 
 class IndefinitePronounsDiversity(base.Metric):
@@ -417,41 +390,8 @@ class RatioOfPresentVerbs(base.Metric):
     column_name = 'present_to_tenses_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present = len(re.findall('V.*PR', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present = 0
-        try:
-            imperfect = len(re.findall('V.*IMPF', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect = 0
-        try:
-            perfect = len(re.findall('V.*PS', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect = 0
-        try:
-            pluperfect = len(re.findall('V MQP', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect = 0
-        try:
-            future = len(re.findall('V.*FUT', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future = 0
-        try:
-            conditional = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional = 0
-        tenses = [present, imperfect, perfect, pluperfect, future, conditional]
-        # return tenses.index(max(tenses))
-        occur = []
-        count = 0
-        for i in re.findall('\[(.*)\].*V.*PR', flat):
-            # print(i)
-            count += 1
-            if count <= 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('PR')][:12]
 
 
 class AdjectiveRatio(base.Metric):
@@ -682,22 +622,8 @@ class NotSVO(base.Metric):
     column_name = 'non_svo_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        lines = flat.split('\n')
-        count = 0
-        found = False
-        for line in lines:
-            if ('@ADVL>' in line or 'APP' in line or '<SUBJ' in line) and not found:
-                found = True
-                count += 1
-            if ' V ' in line and '<aux>' not in line:
-                found = False
-        nverbs = flat.count(' V ') - flat.count('<aux>')
-        try:
-            # print('%d não SVO de um total de %d orações'%(count, nverbs))
-            return count / nverbs
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(data.directed_clauses('ACC>', '<SUBJ'), data.clauses)
 
 
 class CoordinateClausesPredominance(base.Metric):
@@ -971,16 +897,7 @@ class TemporalAdjunctRatio(base.Metric):
     column_name = 'temporal_adjunct_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        adjuncts = re.findall('ADVL', flat)
-        temporals = rp.temporal_expressions(t)
-        for i in temporals:
-            # print(i)
-            pass
-        try:
-            return len(temporals) / len(adjuncts)
-        except ZeroDivisionError:
-            return 0
+        return _flat.temporal_ratio(t.analysis_content, rp.palavras_flat(t), rp.temporal_expressions(t))
 
 
 class RelativePronounsDiversity(base.Metric):
@@ -2819,11 +2736,8 @@ class AppositionPerClause(base.Metric):
     column_name = 'apposition_per_clause'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*APP', flat):
-            occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.words if 'APP' in w.roles]
 
 
 # class DiscourseMarkersLevel5(base.Metric):

@@ -27,6 +27,7 @@ from text_metrics.tools import senter, word_tokenize,\
     translate, concreteness, load_psicolinguistico
 from text_metrics.tools.lsa import LsaSpace
 from text_metrics.tools.stemmers import contextual_lemma
+from text_metrics.tools import flat as _flat
 from text_metrics.tools.palavras_flat import flat_filename
 from text_metrics.tools.lm import KenLmLanguageModel
 from text_metrics.utils import is_valid_id, ilen
@@ -315,7 +316,7 @@ class DefaultResourcePool(ResourcePool):
         Requires the Palavras parser (via `palavras_flat`).
         """
         flat = self.get('palavras_flat', text)
-        return flat.count(' V ') - flat.count('<aux>')
+        return _flat.read(flat).clauses
 
     def _tokens(self, text):
         """Return a list of lists of strings, where each list of strings

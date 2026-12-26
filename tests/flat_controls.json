@@ -1,0 +1,366 @@
+[
+  {
+    "name": "oito_tamanhos",
+    "sentences": [
+      "Paz [paz] N F S @NPHR",
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "sentences_with_zero_clause": 0.125,
+      "sentences_with_one_clause": 0.125,
+      "sentences_with_two_clauses": 0.125,
+      "sentences_with_three_clauses": 0.125,
+      "sentences_with_four_clauses": 0.125,
+      "sentences_with_five_clauses": 0.125,
+      "sentences_with_six_clauses": 0.125,
+      "sentences_with_seven_more_clauses": 0.125,
+      "clauses_per_sentence": 3.5,
+      "coordinate_conjunctions_per_clauses": 0.75
+    }
+  },
+  {
+    "name": "coordenacao_e_subordinacao",
+    "sentences": [
+      "Ela [ela] PERS F 3S NOM @SUBJ>\ndiz [dizer] <mv> V PR 3S IND VFIN @FS-STA\nque [que] KS @SUB\nAna [Ana] PROP F S @SUBJ>\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\ne [e] KC @CO\ndança [dançar] <mv> V PR 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "ratio_coordinate_conjunctions": 0.5,
+      "ratio_subordinate_conjunctions": 0.5,
+      "subordinate_clauses": 0.3333333333333333,
+      "coordinate_conjunctions_per_clauses": 0.3333333333333333
+    }
+  },
+  {
+    "name": "nomes",
+    "sentences": [
+      "Ana [Ana] PROP F S @SUBJ>\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "Ana [Ana] PROP F S @SUBJ>\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\nem [em] PRP @<ADVL\ncasa [casa] N F S @P<"
+    ],
+    "expected": {
+      "named_entity_ratio_text": 0.3333333333333333,
+      "named_entity_ratio_sentence": 0.375,
+      "prepositions_per_sentence": 0.5,
+      "prepositions_per_clause": 0.5,
+      "words_before_main_verb": 1
+    }
+  },
+  {
+    "name": "previas_distintas",
+    "sentences": [
+      "Ana [Ana] PROP F S @SUBJ>\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "Hoje [hoje] ADV @ADVL>\nAna [Ana] PROP F S @SUBJ>\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "words_before_main_verb": 1.5
+    }
+  },
+  {
+    "name": "possessivos",
+    "sentences": [
+      "meu [meu] <poss 1S> DET M S @>N\nnosso [nosso] <poss 1P> DET M S @>N\nteu [teu] <poss 2S> DET M S @>N\nvosso [vosso] <poss 2P> DET M S @>N\nseu [seu] <poss 3S> DET M S @>N\nseus [seus] <poss 3P> DET M S @>N"
+    ],
+    "expected": {
+      "first_person_possessive_pronouns": 0.3333333333333333,
+      "second_person_possessive_pronouns": 0.3333333333333333,
+      "third_person_possessive_pronouns": 0.3333333333333333
+    }
+  },
+  {
+    "name": "relativa",
+    "sentences": [
+      "Ele [ele] PERS M 3S NOM @SUBJ>\nviu [ver] <mv> V PS 3S IND VFIN @FS-STA\no [o] DET M S @>N\nrapaz [rapaz] N M S @<ACC\nque [que] <rel> SPEC M S @SUBJ>\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "relative_pronouns_ratio": 0.5,
+      "relative_pronouns_diversity_ratio": 1,
+      "relative_clauses": 0.5,
+      "subordinate_clauses": 0.5
+    },
+    "tags": [
+      [
+        "Ele",
+        "PROPESS"
+      ],
+      [
+        "viu",
+        "V"
+      ],
+      [
+        "o",
+        "ART"
+      ],
+      [
+        "rapaz",
+        "N"
+      ],
+      [
+        "que",
+        "PRO-KS-REL"
+      ],
+      [
+        "canta",
+        "V"
+      ]
+    ]
+  },
+  {
+    "name": "adjuntos_aposto",
+    "sentences": [
+      "Ana [Ana] PROP F S @SUBJ>\nprofessora [professora] N F S @APP\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA\nem [em] PRP @<ADVL\ncasa [casa] N F S @P<",
+      "Hoje [hoje] ADV @ADVL>\nchegaram [chegar] <mv> V PS 3P IND VFIN @FS-STA\nalunos [aluno] N M P @<SUBJ"
+    ],
+    "expected": {
+      "adjunct_per_clause": 1,
+      "apposition_per_clause": 0.5,
+      "adverbs_before_main_verb_ratio": 0.5,
+      "postponed_subject_ratio": 0.5,
+      "temporal_adjunct_ratio": 0.5
+    }
+  },
+  {
+    "name": "inversao",
+    "sentences": [
+      "chegaram [chegar] <mv> V PS 3P IND VFIN @FS-STA\nalunos [aluno] N M P @<SUBJ",
+      "Ana [Ana] PROP F S @SUBJ>\ncanta [cantar] <mv> V PR 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "non_svo_ratio": 0.5,
+      "postponed_subject_ratio": 0.5
+    }
+  },
+  {
+    "name": "nominais",
+    "sentences": [
+      "Ana [Ana] PROP F S @SUBJ>\nfoi [ser] <aux> V PS 3S IND VFIN @FS-STA\nvista [ver] <mv> V PCP F S @ICL-AUX<",
+      "Ana [Ana] PROP F S @SUBJ>\nsaiu [sair] <mv> V PS 3S IND VFIN @FS-STA\ncantando [cantar] <mv> V GER @ICL-ADVL",
+      "Ana [Ana] PROP F S @SUBJ>\nsaiu [sair] <mv> V PS 3S IND VFIN @FS-STA\npara [para] PRP @<ADVL\ncantar [cantar] <mv> V INF @ICL-P<"
+    ],
+    "expected": {
+      "passive_ratio": 0.2,
+      "aux_plus_PCP_per_sentence": 0.3333333333333333,
+      "gerund_verbs": 0.16666666666666666,
+      "participle_verbs": 0.16666666666666666,
+      "infinitive_verbs": 0.16666666666666666,
+      "inflected_verbs": 0.5,
+      "non-inflected_verbs": 0.5,
+      "infinite_subordinate_clauses": 0.4,
+      "subordinate_clauses": 0.4,
+      "clauses_per_sentence": 1.6666666666666667
+    }
+  },
+  {
+    "name": "tempo_00",
+    "sentences": [
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 1,
+      "indicative_imperfect_ratio": 0,
+      "indicative_preterite_perfect_ratio": 0,
+      "indicative_pluperfect_ratio": 0,
+      "indicative_future_ratio": 0,
+      "indicative_condition_ratio": 0,
+      "subjunctive_present_ratio": 0,
+      "subjunctive_imperfect_ratio": 0,
+      "subjunctive_future_ratio": 0,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempo_01",
+    "sentences": [
+      "cantava [cantar] <mv> V IMPF 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0,
+      "indicative_imperfect_ratio": 1,
+      "indicative_preterite_perfect_ratio": 0,
+      "indicative_pluperfect_ratio": 0,
+      "indicative_future_ratio": 0,
+      "indicative_condition_ratio": 0,
+      "subjunctive_present_ratio": 0,
+      "subjunctive_imperfect_ratio": 0,
+      "subjunctive_future_ratio": 0,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempo_02",
+    "sentences": [
+      "cantou [cantar] <mv> V PS 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0,
+      "indicative_imperfect_ratio": 0,
+      "indicative_preterite_perfect_ratio": 1,
+      "indicative_pluperfect_ratio": 0,
+      "indicative_future_ratio": 0,
+      "indicative_condition_ratio": 0,
+      "subjunctive_present_ratio": 0,
+      "subjunctive_imperfect_ratio": 0,
+      "subjunctive_future_ratio": 0,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempo_03",
+    "sentences": [
+      "cantara [cantar] <mv> V MQP 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0,
+      "indicative_imperfect_ratio": 0,
+      "indicative_preterite_perfect_ratio": 0,
+      "indicative_pluperfect_ratio": 1,
+      "indicative_future_ratio": 0,
+      "indicative_condition_ratio": 0,
+      "subjunctive_present_ratio": 0,
+      "subjunctive_imperfect_ratio": 0,
+      "subjunctive_future_ratio": 0,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempo_04",
+    "sentences": [
+      "cantará [cantar] <mv> V FUT 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0,
+      "indicative_imperfect_ratio": 0,
+      "indicative_preterite_perfect_ratio": 0,
+      "indicative_pluperfect_ratio": 0,
+      "indicative_future_ratio": 1,
+      "indicative_condition_ratio": 0,
+      "subjunctive_present_ratio": 0,
+      "subjunctive_imperfect_ratio": 0,
+      "subjunctive_future_ratio": 0,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempo_05",
+    "sentences": [
+      "cantaria [cantar] <mv> V COND 3S VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0,
+      "indicative_imperfect_ratio": 0,
+      "indicative_preterite_perfect_ratio": 0,
+      "indicative_pluperfect_ratio": 0,
+      "indicative_future_ratio": 0,
+      "indicative_condition_ratio": 1,
+      "subjunctive_present_ratio": 0,
+      "subjunctive_imperfect_ratio": 0,
+      "subjunctive_future_ratio": 0,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempo_06",
+    "sentences": [
+      "cante [cantar] <mv> V PR 3S SUBJ VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0,
+      "indicative_imperfect_ratio": 0,
+      "indicative_preterite_perfect_ratio": 0,
+      "indicative_pluperfect_ratio": 0,
+      "indicative_future_ratio": 0,
+      "indicative_condition_ratio": 0,
+      "subjunctive_present_ratio": 1,
+      "subjunctive_imperfect_ratio": 0,
+      "subjunctive_future_ratio": 0,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempo_07",
+    "sentences": [
+      "cantasse [cantar] <mv> V IMPF 3S SUBJ VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0,
+      "indicative_imperfect_ratio": 0,
+      "indicative_preterite_perfect_ratio": 0,
+      "indicative_pluperfect_ratio": 0,
+      "indicative_future_ratio": 0,
+      "indicative_condition_ratio": 0,
+      "subjunctive_present_ratio": 0,
+      "subjunctive_imperfect_ratio": 1,
+      "subjunctive_future_ratio": 0,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempo_08",
+    "sentences": [
+      "cantar [cantar] <mv> V FUT 3S SUBJ VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0,
+      "indicative_imperfect_ratio": 0,
+      "indicative_preterite_perfect_ratio": 0,
+      "indicative_pluperfect_ratio": 0,
+      "indicative_future_ratio": 0,
+      "indicative_condition_ratio": 0,
+      "subjunctive_present_ratio": 0,
+      "subjunctive_imperfect_ratio": 0,
+      "subjunctive_future_ratio": 1,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempo_09",
+    "sentences": [
+      "canta [cantar] <mv> V IMP 2S VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0,
+      "indicative_imperfect_ratio": 0,
+      "indicative_preterite_perfect_ratio": 0,
+      "indicative_pluperfect_ratio": 0,
+      "indicative_future_ratio": 0,
+      "indicative_condition_ratio": 0,
+      "subjunctive_present_ratio": 0,
+      "subjunctive_imperfect_ratio": 0,
+      "subjunctive_future_ratio": 0,
+      "verbal_time_moods_diversity": 1
+    }
+  },
+  {
+    "name": "tempos_combinados",
+    "sentences": [
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "cantava [cantar] <mv> V IMPF 3S IND VFIN @FS-STA",
+      "cantou [cantar] <mv> V PS 3S IND VFIN @FS-STA",
+      "cantara [cantar] <mv> V MQP 3S IND VFIN @FS-STA",
+      "cantará [cantar] <mv> V FUT 3S IND VFIN @FS-STA",
+      "cantaria [cantar] <mv> V COND 3S VFIN @FS-STA",
+      "cante [cantar] <mv> V PR 3S SUBJ VFIN @FS-STA",
+      "cantasse [cantar] <mv> V IMPF 3S SUBJ VFIN @FS-STA",
+      "cantar [cantar] <mv> V FUT 3S SUBJ VFIN @FS-STA",
+      "canta [cantar] <mv> V IMP 2S VFIN @FS-STA",
+      "canta [cantar] <mv> V PR 3S IND VFIN @FS-STA",
+      "cantava [cantar] <mv> V IMPF 3S IND VFIN @FS-STA"
+    ],
+    "expected": {
+      "indicative_present_ratio": 0.16666666666666666,
+      "indicative_imperfect_ratio": 0.16666666666666666,
+      "indicative_preterite_perfect_ratio": 0.08333333333333333,
+      "indicative_pluperfect_ratio": 0.08333333333333333,
+      "indicative_future_ratio": 0.08333333333333333,
+      "indicative_condition_ratio": 0.08333333333333333,
+      "subjunctive_present_ratio": 0.08333333333333333,
+      "subjunctive_imperfect_ratio": 0.08333333333333333,
+      "subjunctive_future_ratio": 0.08333333333333333,
+      "verbal_time_moods_diversity": 10
+    }
+  }
+]

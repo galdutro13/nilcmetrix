@@ -16,6 +16,7 @@
 
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
+from text_metrics.tools import flat as _flat
 from text_metrics.metrics import guten as _guten
 from text_metrics.tools.conjuncoes_fund import conjunction_matches
 from text_metrics.resource_pool import rp as default_rp
@@ -426,22 +427,10 @@ class NotSVO(base.Metric):
     column_name = 'non_svo_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        lines = flat.split('\n')
-        count = 0
-        found = False
-        for line in lines:
-            if ('@ADVL>' in line or 'APP' in line or '<SUBJ' in line) and not found:
-                found = True
-                count += 1
-            if ' V ' in line and '<aux>' not in line:
-                found = False
-        nverbs = flat.count(' V ') - flat.count('<aux>')
-        try:
-            print('%d não SVO de um total de %d orações'%(count, nverbs))
-            return count / nverbs
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        count = data.directed_clauses('ACC>', '<SUBJ')
+        print('%d não SVO de um total de %d orações' % (count, data.clauses))
+        return _flat.ratio(count, data.clauses)
 
 
 class CoordinateClausesPredominance(base.Metric):
@@ -712,15 +701,10 @@ class TemporalAdjunctRatio(base.Metric):
     column_name = 'temporal_adjunct_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        adjuncts = re.findall('ADVL', flat)
-        temporals = rp.temporal_expressions(t)
-        for i in temporals:
-            print(i)
-        try:
-            return len(temporals) / len(adjuncts)
-        except ZeroDivisionError:
-            return 0
+        expressions = rp.temporal_expressions(t)
+        for expression in expressions:
+            print(expression)
+        return _flat.temporal_ratio(t.analysis_content, rp.palavras_flat(t), expressions)
 
 
 class RelativePronounsDiversity(base.Metric):
@@ -1479,11 +1463,8 @@ class IndicativePerfectMoodRatio(base.Metric):
     column_name = 'indicative_preterite_perfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(w.has_form('PS', 'IND') for w in data.verbs), len(data.verbs))
 
 
 class Manual(base.Category):

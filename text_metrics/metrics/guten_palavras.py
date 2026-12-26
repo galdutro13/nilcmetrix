@@ -20,6 +20,7 @@ from nltk import ngrams
 import numpy as np
 
 from text_metrics import base
+from text_metrics.tools import flat as _flat
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen
 from text_metrics.tools import syllable_separator
@@ -968,21 +969,8 @@ class NotSVO(base.Metric):
     column_name = 'non_svo_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        lines = flat.split('\n')
-        count = 0
-        found = False
-        for line in lines:
-            if ('@ADVL>' in line or 'APP' in line or '<SUBJ' in line) and not found:
-                found = True
-                count += 1
-            if ' V ' in line and '<aux>' not in line:
-                found = False
-        nverbs = flat.count(' V ') - flat.count('<aux>')
-        try:
-            return count / nverbs
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(data.directed_clauses('ACC>', '<SUBJ'), data.clauses)
 
 
 # class DiscourseVoices(base.Metric):
@@ -1102,21 +1090,8 @@ class TopicalizedClausesRatio(base.Metric):
     column_name = 'adverbs_before_main_verb_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        lines = flat.split('\n')
-        count = 0
-        advl = False
-        for line in lines:
-            if '@ADVL>' in line and not advl:
-                advl = True
-                count += 1
-            if ' V ' in line and '<aux>' not in line:
-                advl = False
-        nverbs = flat.count(' V ') - flat.count('<aux>')
-        try:
-            return count / nverbs
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(data.directed_clauses('ADVL>', None), data.clauses)
 
 
 # class AdverbsBeforeMainVerb(base.Metric):
@@ -1211,13 +1186,10 @@ class PostponedSubject(base.Metric):
     column_name = 'postponed_subject_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        pospostos = re.findall('<SUBJ', flat)
-        sujeitos = re.findall('SUBJ', flat)
-        try:
-            return len(pospostos) / len(sujeitos)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        positions = [w.roles for w in data.words
+                     if w.roles.intersection(('<SUBJ', 'SUBJ>', 'SUBJ', 'SUBJ>>'))]
+        return _flat.ratio(sum('<SUBJ' in r for r in positions), len(positions))
 
 
 class TemporalAdjunctRatio(base.Metric):
@@ -1234,14 +1206,15 @@ class TemporalAdjunctRatio(base.Metric):
         18 de novembro, etc.). Para identificá-las, utilizam-se as expressões regulares criadas por Baptista
         et. Al. (2008).
 
-        **Forma de cálculo da métrica**: identificam-se todos os adjuntos adverbiais (etiqueta ADVL do nlpnet).
+        **Forma de cálculo da métrica**: identificam-se os núcleos de adjuntos com função ADVL no PALAVRAS.
         Filtram-se os adjuntos adverbiais de tempo, utilizando o léxico e as expressões regulares do
         rp.temporal_expressions. Divide-se a quantidade de adjuntos adverbiais de tempo pela quantidade total de
         adjuntos adverbiais.
 
-        **Recursos de PLN utilizados durante o cálculo**: POS tagger nlpnet
+        **Recursos de PLN utilizados durante o cálculo**: PALAVRAS e extrator de expressões temporais
 
-        **Limitações da métrica**: a precisão da métrica depende do desempenho do tagger nlpnet.
+        **Limitações da métrica**: um núcleo requer alinhamento inequívoco a uma expressão temporal.
+        Núcleos sem alinhamento contribuem somente para o denominador e geram aviso.
 
         **Crítica**:
 
@@ -1262,13 +1235,7 @@ class TemporalAdjunctRatio(base.Metric):
     column_name = 'temporal_adjunct_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        adjuncts = re.findall('ADVL', flat)
-        temporals = rp.temporal_expressions(t)
-        try:
-            return len(temporals) / len(adjuncts)
-        except ZeroDivisionError:
-            return 0
+        return _flat.temporal_ratio(t.analysis_content, rp.palavras_flat(t), rp.temporal_expressions(t))
 
 
 class RelativePronouns(base.Metric):
@@ -1321,18 +1288,9 @@ class RelativePronouns(base.Metric):
     column_name = 'relative_pronouns_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        flat = rp.palavras_flat(t)
-        casos = re.findall('\[.*\].*<rel>', flat)
-        if casos:
-            relativos = [re.search('\[(.*)\].*<rel>', i).group(1) for i in casos]
-            pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-            try:
-                return len(relativos) / len(list(pronouns))
-            except ZeroDivisionError:
-                return 0
-        else:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        pronouns = filter(rp.pos_tagger().tagset.is_pronoun, rp.tagged_words(t))
+        return _flat.ratio(sum('rel' in w.secondary for w in data.words), ilen(pronouns))
 
 
 class RelativePronounsDiversity(base.Metric):
@@ -1379,18 +1337,9 @@ class RelativePronounsDiversity(base.Metric):
     column_name = 'relative_pronouns_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        casos = re.findall('\[.*\].*<rel>', flat)
-        if casos:
-            relativos = [re.search('\[(.*)\].*<rel>', i).group(1) for i in casos]
-            # unique = len(set(relativos))
-            try:
-                return rp.mattr(relativos)
-                # return unique / len(relativos)
-            except ZeroDivisionError:
-                return 0
-        else:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        relatives = [w.lemma for w in data.words if 'rel' in w.secondary]
+        return rp.mattr(relatives) if relatives else 0
 
 
 # class RelativeSubordinateClauses(base.Metric):
@@ -1624,14 +1573,8 @@ class NamedEntitiesRatioText(base.Metric):
     column_name = 'named_entity_ratio_text'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            occurances = re.findall(' PROP ', flat)
-            repeated = re.findall(' PROP .* PROP ', flat)  # Palavras bug
-            elements = [i for i in flat.split('\n') if len(i) > 10]
-            return (len(occurances) - len(repeated)) / len(elements)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(w.pos == 'PROP' for w in data.words), len(data.words))
 
 
 class NamedEntitiesRatioSentence(base.Metric):
@@ -1679,21 +1622,11 @@ class NamedEntitiesRatioSentence(base.Metric):
     column_name = 'named_entity_ratio_sentence'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        results = []
-        for sentence in sentences:
-            occurances = re.findall(' PROP ', sentence)
-            repeated = re.findall(' PROP .* PROP ', sentence)   # Palavras bug
-            elements = [i for i in sentence.split('\n') if len(i) > 10]
-            try:
-                results.append((len(occurances) - len(repeated)) / len(elements))
-            except ZeroDivisionError:
-                results.append(0)
-        try:
-            return sum(results) / len(results)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        ratios = [_flat.ratio(sum(w.pos == 'PROP' for w in sentence),
+                               sum(bool(w.pos) for w in sentence))
+                  for sentence in data.sentences]
+        return _flat.ratio(sum(ratios), len(ratios))
 
 
 # class HumanNamedEntitiesRatioText(base.Metric):
@@ -2470,51 +2403,8 @@ class IndicativePresentMoodRatio(base.Metric):
     column_name = 'indicative_present_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-        return tenses[0] / sum(tenses)
+        data = _flat.read(rp.palavras_flat(t))
+        return data.tense_ratio(0)
 
 
 class IndicativePerfectMoodRatio(base.Metric):
@@ -2561,51 +2451,8 @@ class IndicativePerfectMoodRatio(base.Metric):
     column_name = 'indicative_preterite_perfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-        return tenses[2] / sum(tenses)
+        data = _flat.read(rp.palavras_flat(t))
+        return data.tense_ratio(2)
 
 
 class IndicativeImperfectMoodRatio(base.Metric):
@@ -2647,51 +2494,8 @@ class IndicativeImperfectMoodRatio(base.Metric):
     column_name = 'indicative_imperfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-        return tenses[1] / sum(tenses)
+        data = _flat.read(rp.palavras_flat(t))
+        return data.tense_ratio(1)
 
 
 class IndicativePluperfectMoodRatio(base.Metric):
@@ -2739,51 +2543,8 @@ class IndicativePluperfectMoodRatio(base.Metric):
     column_name = 'indicative_pluperfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-        return tenses[3] / sum(tenses)
+        data = _flat.read(rp.palavras_flat(t))
+        return data.tense_ratio(3)
 
 
 class IndicativeFutureMoodRatio(base.Metric):
@@ -2825,51 +2586,8 @@ class IndicativeFutureMoodRatio(base.Metric):
     column_name = 'indicative_future_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-        return tenses[4] / sum(tenses)
+        data = _flat.read(rp.palavras_flat(t))
+        return data.tense_ratio(4)
 
 
 class IndicativeConditionMoodRatio(base.Metric):
@@ -2913,51 +2631,8 @@ class IndicativeConditionMoodRatio(base.Metric):
     column_name = 'indicative_condition_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-        return tenses[5] / sum(tenses)
+        data = _flat.read(rp.palavras_flat(t))
+        return data.tense_ratio(5)
 
 
 class SubjunctivePresentMoodRatio(base.Metric):
@@ -3001,51 +2676,8 @@ class SubjunctivePresentMoodRatio(base.Metric):
     column_name = 'subjunctive_present_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-        return tenses[6] / sum(tenses)
+        data = _flat.read(rp.palavras_flat(t))
+        return data.tense_ratio(6)
 
 
 class SubjunctiveImperfectMoodRatio(base.Metric):
@@ -3088,51 +2720,8 @@ class SubjunctiveImperfectMoodRatio(base.Metric):
     column_name = 'subjunctive_imperfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-        return tenses[7] / sum(tenses)
+        data = _flat.read(rp.palavras_flat(t))
+        return data.tense_ratio(7)
 
 
 class SubjunctiveFutureMoodRatio(base.Metric):
@@ -3173,51 +2762,8 @@ class SubjunctiveFutureMoodRatio(base.Metric):
     column_name = 'subjunctive_future_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-        return tenses[8] / sum(tenses)
+        data = _flat.read(rp.palavras_flat(t))
+        return data.tense_ratio(8)
 
 
 # class ImperativeMoodRatio(base.Metric):
@@ -3356,52 +2902,8 @@ class VerbalMoodsTimeDiversity(base.Metric):
     column_name = 'verbal_time_moods_diversity'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present_ind = len(re.findall('V.*PR.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present_ind = 0
-        try:
-            imperfect_ind = len(re.findall('V.*IMPF.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect_ind = 0
-        try:
-            perfect_ind = len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect_ind = 0
-        try:
-            pluperfect_ind = len(re.findall('V.*MQP.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect_ind = 0
-        try:
-            future_ind = len(re.findall('V.*FUT.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future_ind = 0
-        try:
-            conditional_ind = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional_ind = 0
-        try:
-            present_subj = len(re.findall('V.*PR.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            present_subj = 0
-        try:
-            imperfect_subj = len(re.findall('V.*IMPF.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            imperfect_subj = 0
-        try:
-            future_subj = len(re.findall('V.*FUT.*SUBJ', flat)) / flat.count(' V ')
-        except:
-            future_subj = 0
-        try:
-            imperative = len(re.findall('V.*IMP ', flat)) / flat.count(' V ')
-        except:
-            imperative = 0
-        tenses = [present_ind, imperfect_ind, perfect_ind, pluperfect_ind,
-                  future_ind, conditional_ind, present_subj, imperfect_subj,
-                  future_subj, imperative]
-
-        return sum([1 for i in tenses if i > 0])
+        data = _flat.read(rp.palavras_flat(t))
+        return sum(n > 0 for n in data.tenses())
 
 
 
@@ -3444,9 +2946,8 @@ class InfiniteSubordinateClauses(base.Metric):
     column_name = 'infinite_subordinate_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        infinite_subordinate = re.findall(r"<mv>.*V (INF|PCP|GER)(?!.*ICL-AUX)", flat)
-        return len(infinite_subordinate) / rp.num_clauses(t)
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(w.nonfinite_clause for w in data.verbs), rp.num_clauses(t))
 
 
 class SubordinateClauses(base.Metric):
@@ -3492,9 +2993,10 @@ class SubordinateClauses(base.Metric):
     column_name = 'subordinate_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        num_subordinate = re.findall(r"<mv>.*V (INF|PCP|GER)(?!.*ICL-AUX)| KS |<rel>", flat)
-        return len(num_subordinate) / rp.num_clauses(t)
+        data = _flat.read(rp.palavras_flat(t))
+        count = sum(w.nonfinite_clause or w.pos == 'KS' or 'rel' in w.secondary
+                    for w in data.words)
+        return _flat.ratio(count, rp.num_clauses(t))
 
 
 class GUTEN_Palavras(base.Category):
