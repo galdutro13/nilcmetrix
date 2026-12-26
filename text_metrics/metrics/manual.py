@@ -16,6 +16,7 @@
 
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
+from text_metrics.tools.conjuncoes_fund import conjunction_matches
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen, count_occurrences_for_all
 from text_metrics.metrics.basic_counts import Sentences
@@ -47,20 +48,11 @@ class EasyConjunctions(base.Metric):
     column_name = 'easy_conjunctions_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        conj = rp._conjuncoes_fund1()
-        lower = ' '.join([' '] + [i.lower() for i in rp.all_words(t)] + [' '])
-        count = 0
-        occur = []
-        for c in conj:
-            count += lower.count(' ' + c + ' ') * len(c.split())
-            if lower.count(' ' + c + ' ') * len(c.split()) > 0:
-                if len(occur) < 12:
-                    occur += [c]
-        print(occur)
-        try:
-            return count / len(rp.all_words(t))
-        except ZeroDivisionError:
-            return 0
+        sentences = rp.words_in_sents(t)
+        matches = list(conjunction_matches(sentences, rp.conjuncoes_fund1()))
+        print(list(dict.fromkeys(' '.join(m) for m in matches))[:12])
+        total = sum(map(len, sentences))
+        return sum(map(len, matches)) / total if total else 0
 
 
 class HardConjunctions(base.Metric):
@@ -84,19 +76,11 @@ class HardConjunctions(base.Metric):
     column_name = 'hard_conjunctions_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        conj = rp._conjuncoes_fund2()
-        lower = ' '.join([' '] + [i.lower() for i in rp.all_words(t)] + [' '])
-        count = 0
-        occur = []
-        for c in conj:
-            count += lower.count(' ' + c + ' ') * len(c.split())
-            if len(occur) < 12:
-                occur += [c]
-        print(occur)
-        try:
-            return count / len(rp.all_words(t))
-        except ZeroDivisionError:
-            return 0
+        sentences = rp.words_in_sents(t)
+        matches = list(conjunction_matches(sentences, rp.conjuncoes_fund2()))
+        print(list(dict.fromkeys(' '.join(m) for m in matches))[:12])
+        total = sum(map(len, sentences))
+        return sum(map(len, matches)) / total if total else 0
 
 
 class DifficultWords25(base.Metric):

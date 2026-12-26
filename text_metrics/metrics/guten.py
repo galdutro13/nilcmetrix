@@ -20,6 +20,7 @@ from nltk import ngrams
 import numpy as np
 
 from text_metrics import base
+from text_metrics.tools.conjuncoes_fund import conjunction_matches
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen
 from text_metrics.tools import syllable_separator
@@ -2288,6 +2289,13 @@ class PrepositionDiversity(base.Metric):
             return 0
 
 
+def _conjunction_ratio(t, rp, inventory):
+    sentences = rp.words_in_sents(t)
+    count = sum(1 for _ in conjunction_matches(sentences, inventory))
+    total = sum(map(len, sentences))
+    return count / total if total else 0
+
+
 class HardConjunctions(base.Metric):
     """
         **Nome da Métrica**: hard_conjunctions_ratio
@@ -2352,15 +2360,7 @@ class HardConjunctions(base.Metric):
     column_name = 'hard_conjunctions_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        conj = rp._conjuncoes_fund2()
-        lower = ' '.join([' '] + rp.lower_words(t) + [' '])
-        count = 0
-        for c in conj:
-            count += lower.count(' ' + c + ' ') #* len(c.split())
-        try:
-            return count / len(rp.all_words(t))
-        except ZeroDivisionError:
-            return 0
+        return _conjunction_ratio(t, rp, rp.conjuncoes_fund2())
 
 
 class EasyConjunctions(base.Metric):
@@ -2419,15 +2419,7 @@ class EasyConjunctions(base.Metric):
     column_name = 'easy_conjunctions_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        conj = rp._conjuncoes_fund1()
-        lower = ' '.join([' '] + rp.lower_words(t) + [' '])
-        count = 0
-        for c in conj:
-            count += lower.count(' ' + c + ' ') #* len(c.split())
-        try:
-            return count / len(rp.all_words(t))
-        except ZeroDivisionError:
-            return 0
+        return _conjunction_ratio(t, rp, rp.conjuncoes_fund1())
 
 
 # class DifficultWords25(base.Metric):
@@ -2781,7 +2773,7 @@ class AbstractNouns(base.Metric):
         words = rp.tagged_words(t)
         nouns = filter(pos_tagger.tagset.is_noun, words)
         sufixes = ['mento', 'ção', 'agem', 'ura', 'são', 'ncia', 'dela', 'ria']
-        match = [n for n in nouns for s in sufixes if n[0].endswith(s)]
+        match = [n for n in nouns for s in sufixes if n[0].lower().endswith(s)]
         return len(match) / len(words)
 
 
