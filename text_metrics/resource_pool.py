@@ -164,6 +164,7 @@ class DefaultResourcePool(ResourcePool):
         # Basic text info.
         # TODO: these methods need renaming for better readability.
         self.register('raw_content', lambda t: t.raw_content)
+        self.register('speech_words', self._speech_words)
         self.register('raw_words', self._raw_words)
         self.register('paragraphs', lambda t: t.paragraphs)
         self.register('sentences', self._sentences)
@@ -255,27 +256,22 @@ class DefaultResourcePool(ResourcePool):
 
         return engine
 
+    @staticmethod
+    def speech_tokens(content):
+        """Split spoken words after pauses, metadata and vowel stretching."""
+        content = re.sub(r'\(\([\w\s]*\)\)|\.\.\.|::+', ' ', content)
+        return content.split()
+
+    def _speech_words(self, text):
+        fragments = getattr(text, 'speech_fragments', [(text.raw_content, None, None)])
+        return [(word, empty, disf)
+                for fragment, empty, disf in fragments
+                for word in self.speech_tokens(fragment)]
+
     def _raw_words(self, text):
-        """TODO: Docstring for raw_words.
-
-        :text: TODO
-        :returns: TODO
-
-        """
-
-        clean_patterns = [re.compile(r'\(\([\w\d\s]*\)\)'),  # Metainfo
-                          re.compile(r'\.\.\.'),  # Short pauses
-                          re.compile(r'::+'),  # Vowel stretching
-                          ]
-        split_pattern = re.compile('\s+')
-
-        content = text.raw_content
-        for clean_pattern in clean_patterns:
-            content = re.sub(clean_pattern, ' ', content)
-
-        content = re.sub(split_pattern, ' ', content)
-
-        return [word for word in content.split(' ') if word]
+        if not hasattr(text, 'speech_fragments'):
+            return self.speech_tokens(text.raw_content)
+        return [word for word, _, _ in self.get('speech_words', text)]
 
     def _sentences(self, text):
         """Return a list of strings, each one being a sentence of the text.

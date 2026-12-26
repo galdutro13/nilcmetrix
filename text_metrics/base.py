@@ -102,6 +102,9 @@ class Text(object):
         #         content = ' '.join(content_tokens[:1000 + index + 1])
         #     content = ' '.join(content_tokens)
 
+        xml_root = None
+        if raw_as_xml and isinstance(content, etree._Element):
+            xml_root, content = content, ''
         # Set title.
         title = re.search('<title>.*?</title>', content)
         if title:
@@ -117,8 +120,31 @@ class Text(object):
             self.url = url.group(0)
         else:
             self.url = ''
+        if raw_as_xml:
+            if xml_root is None:
+                xml_root = etree.fromstring("<raw-content>{}</raw-content>".format(content))
+            self._read_speech(xml_root)
+        else:
+            self.raw_content = self._clean_content(content)
+        # Set revised content.
+        revised = False
+        if revised_content:
+            self.revised_content = revised_content
+            revised = True
+        elif revised_filepath:
+            with codecs.open(revised_filepath, mode='r', encoding=encoding) as revised_file:
+                self.revised_content = revised_file.read()
+            revised = True
+
+        _content = self.revised_content if revised else self.raw_content
+
+        self.paragraphs = [line.strip() for line in _content.split('\n')
+                           if line and not line.isspace()]
+
+    @staticmethod
+    def _clean_content(content):
         # Set raw content.
-        expression = re.compile('''
+        expression = re.compile(r'''
                   <(?P<name>.*)>.*?</(?P=name)>| # remove marcações <x>...</x>
                   <.*?>|                   # remove marcações <x>
                   \[...\]|                      # remove [...]
@@ -127,7 +153,7 @@ class Text(object):
                                 ''',
                                 re.VERBOSE | re.DOTALL)
 
-        self.raw_content = re.sub(expression, '', content)
+        content = re.sub(expression, '', content)
         replace_list = [
             #  ('“', '"'),
             ('“', ' “ '),
@@ -207,40 +233,31 @@ class Text(object):
             ('\xc2\xa0', '')    # remove BOM marks
         ]
         for old, new in replace_list:
-            self.raw_content = self.raw_content.replace(old, new)
-        while '\n\n' in self.raw_content:
-            self.raw_content = self.raw_content.replace('\n\n', '\n')
-        # Set revised content.
-        revised = False
-        if revised_content:
-            self.revised_content = revised_content
-            revised = True
-        elif revised_filepath:
-            with codecs.open(filepath, mode='r', encoding=encoding)\
-                    as revised_file:
-                self.revised_content = revised_file.read()
-            revised = True
+            content = content.replace(old, new)
+        while '\n\n' in content:
+            content = content.replace('\n\n', '\n')
+        return content
 
-        if revised and raw_as_xml:
-            # We need to reinterpret the raw content as XML.
-            tree = etree.fromstring("<raw-content>{}</raw-content>"
-                                    .format(self.raw_content))
+    def _read_speech(self, raw):
+        """Preserve the origin of each fragment, including text after a tag."""
+        self.meta['empty'] = list(raw.iter('empty'))
+        self.meta['disf'] = list(raw.iter('disf'))
 
-            empty_utterances = tree.findall('empty')
-            disf_utterances = tree.findall('disf')
+        def fragments(node, empty=None, disf=None):
+            if node.tag == 'empty':
+                empty = node
+            if node.tag == 'disf':
+                disf = node
+            if node.text:
+                yield self._clean_content(node.text.strip()), empty, disf
+            for child in node:
+                if isinstance(child.tag, str):
+                    yield from fragments(child, empty, disf)
+                if child.tail:
+                    yield self._clean_content(child.tail.strip()), empty, disf
 
-            self.meta['empty'] = empty_utterances
-            self.meta['disf'] = disf_utterances
-
-            raw_content = ' '.join([phrase.strip()
-                                    for phrase in tree.itertext()]).strip()
-
-            self.raw_content = raw_content
-
-        _content = self.revised_content if revised else self.raw_content
-
-        self.paragraphs = [line.strip() for line in _content.split('\n')
-                           if line and not line.isspace()]
+        self.speech_fragments = list(fragments(raw))
+        self.raw_content = ' '.join(s for s, _, _ in self.speech_fragments).strip()
 
     @staticmethod
     def load_xml(filepath):
@@ -254,23 +271,13 @@ class Text(object):
             for metadatum in xml_metadata:
                 metadata[metadatum.get('type')] = metadatum.text
 
-            empty_utterances = etext.find('raw-content').findall('empty')
-            disf_utterances = etext.find('raw-content').findall('disf')
-
-            metadata['empty'] = empty_utterances
-            metadata['disf'] = disf_utterances
-
-            raw = etext.find('raw-content')
-            raw_content = ' '.join([phrase.strip()
-                                    for phrase in raw.itertext()]).strip()
-
             revised = etext.find('revised-content')
             revised_content = '\n'.join(
                 [phrase.strip() for phrase in revised.itertext()]).strip()
 
-            text = Text(content=raw_content,
-                        revised_content=revised_content,
-                        **metadata)
+            raw = etext.find('raw-content')
+            text = Text(content=raw, revised_content=revised_content,
+                        raw_as_xml=True, **metadata)
             texts.append(text)
 
         return texts
@@ -351,7 +358,7 @@ class Category(object):
             try:
                 logger.info('Calculating metric %s.', m.name)
                 with timed_block("metric." + m.column_name):
-                    values.append((m, round(m.value_for_text(text), 5)))
+                    values.append((m, round(m.value_for_text(text, rp), 5)))
             except ZeroDivisionError:
                 values.append((m, 0))
 

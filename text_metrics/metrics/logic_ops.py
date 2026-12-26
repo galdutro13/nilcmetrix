@@ -293,6 +293,6 @@ class LogicOperators(base.Category):
         self.metrics.sort(key=lambda m: m.name)
 
     def values_for_text(self, t, rp=default_rp, ignore_pos=False):
-        metrics_values = base.ResultSet([(m, round(m.value_for_text(t), 5))
+        metrics_values = base.ResultSet([(m, round(m.value_for_text(t, rp, ignore_pos=ignore_pos), 5))
                                          for m in self.metrics])
         return metrics_values
