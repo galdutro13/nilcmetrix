@@ -185,7 +185,7 @@ class WordsFrequencyBrWaC(base.Metric):
 
 class MinimumWordsFrequencyBrWaC(base.Metric):
     """"""
-    name = 'Mean minimum among content words frequencies in brWaC'
+    name = 'Mean minimum among all words frequencies in brWaC'
     column_name = 'min_freq_brwac'
 
     def value_for_text(self, t, rp=default_rp):
@@ -231,7 +231,7 @@ class WordsFrequencyBrasileiro(base.Metric):
 
 class MinimumWordsFrequencyBrasileiro(base.Metric):
     """"""
-    name = 'Mean minimum among content words frequencies in corpus Brasileiro'
+    name = 'Mean minimum among all words frequencies in corpus Brasileiro'
     column_name = 'min_freq_bra'
 
     def value_for_text(self, t, rp=default_rp):
@@ -250,7 +250,11 @@ class Frequencies(base.Category):
     def __init__(self):
         super(Frequencies, self).__init__()
         self._set_metrics_from_module(__name__)
-        self.metrics.sort(key=lambda m: m.name)
+        # Keep the numerical schema independent of edits to display names.
+        order = ('cw_freq', 'cw_freq_brwac', 'cw_freq_bra', 'min_cw_freq',
+                 'min_cw_freq_brwac', 'min_freq_brwac', 'min_cw_freq_bra',
+                 'min_freq_bra', 'freq_brwac', 'freq_bra')
+        self.metrics.sort(key=lambda m: order.index(m.column_name))
 
     def values_for_text(self, t, rp=default_rp):
         return super(Frequencies, self).values_for_text(t, rp)

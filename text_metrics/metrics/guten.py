@@ -5658,7 +5658,9 @@ class GUTEN(base.Category):
     name = 'GUTEN'
     table_name = 'guten'
 
-    def __init__(self):
+    def __init__(self, *, include_content_density=True):
         super(GUTEN, self).__init__()
         self._set_metrics_from_module(__name__)
         self.metrics = [m for m in self.metrics if m.name != 'AnaphoricReferencesBase']
+        if not include_content_density:
+            self.metrics = [m for m in self.metrics if not isinstance(m, ContentDensity)]
