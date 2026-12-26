@@ -374,7 +374,8 @@ def compute_lsa_spans(t, rp):
         past_sentences = tokens[:i]
         span_dim = len(past_sentences)
 
-        if span_dim > num_topics - 1:
+        # At equality the prefix would be empty and erase the first vector.
+        if span_dim > num_topics:
             # It's not clear, from the papers I read, what should be done
             # in this case. I did what seemed to not imply in loosing
             # information.

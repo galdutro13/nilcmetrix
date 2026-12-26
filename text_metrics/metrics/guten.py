@@ -27,7 +27,6 @@ from text_metrics.tools import syllable_separator
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBase
 from text_metrics.metrics.ambiguity import get_meanings_count
 
-from itertools import filterfalse
 from itertools import chain
 import re
 
@@ -3795,6 +3794,19 @@ class FunctionWordDiversity(base.Metric):
             return 0
 
 
+def _sentence_statistic(t, rp, category, statistic):
+    """Measure each word proportion on the nonempty, nonpunctuation sentences."""
+    tagset = rp.pos_tagger().tagset
+    if category == 'adverb':
+        def belongs(token):
+            return _counts_as_adverb(token, tagset)
+    else:
+        belongs = getattr(tagset, 'is_' + category)
+    ratios = [sum(1 for word in sentence if belongs(word)) / len(sentence)
+              for sentence in rp.tagged_words_in_sents(t) if sentence]
+    return statistic(ratios) if ratios else 0
+
+
 class ContentWordsMin(base.Metric):
     """
         **Nome da Métrica**: content_word min
@@ -3846,10 +3858,7 @@ class ContentWordsMin(base.Metric):
     column_name = 'content_word_min'
 
     def value_for_text(self, t, rp=default_rp):
-        cw = [len(i) for i in rp.content_words(t)]
-        words = [len(i) for i in rp.tagged_sentences(t)]
-        result = [cw[i] / words[i] for i in range(len(cw))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'content_word', min)
 
 
 class ContentWordsMax(base.Metric):
@@ -3902,10 +3911,7 @@ class ContentWordsMax(base.Metric):
     column_name = 'content_word_max'
 
     def value_for_text(self, t, rp=default_rp):
-        cw = [len(i) for i in rp.content_words(t)]
-        words = [len(i) for i in rp.tagged_sentences(t)]
-        result = [cw[i] / words[i] for i in range(len(cw))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'content_word', max)
 
 
 class ContentWordsStandardDeviation(base.Metric):
@@ -3959,10 +3965,7 @@ class ContentWordsStandardDeviation(base.Metric):
     column_name = 'content_word_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        cw = [len(i) for i in rp.content_words(t)]
-        words = [len(i) for i in rp.tagged_sentences(t)]
-        result = [cw[i] / words[i] for i in range(len(cw))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'content_word', np.std)
 
 
 class ContentWordDiversity(base.Metric):
@@ -4066,15 +4069,7 @@ class PronounsMin(base.Metric):
     column_name = 'pronouns_min'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        pronouns = [filter(pos_tagger.tagset.is_pronoun, i) for i in sents]
-        pronouns = [len(list(i)) for i in pronouns]
-
-        result = [pronouns[i] / sents_count[i] for i in range(len(pronouns))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'pronoun', min)
 
 
 class PronounsMax(base.Metric):
@@ -4120,15 +4115,7 @@ class PronounsMax(base.Metric):
     column_name = 'pronouns_max'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        pronouns = [filter(pos_tagger.tagset.is_pronoun, i) for i in sents]
-        pronouns = [len(list(i)) for i in pronouns]
-
-        result = [pronouns[i] / sents_count[i] for i in range(len(pronouns))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'pronoun', max)
 
 
 class PronounsStandardDeviation(base.Metric):
@@ -4174,15 +4161,7 @@ class PronounsStandardDeviation(base.Metric):
     column_name = 'pronouns_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        pronouns = [filter(pos_tagger.tagset.is_pronoun, i) for i in sents]
-        pronouns = [len(list(i)) for i in pronouns]
-
-        result = [pronouns[i] / sents_count[i] for i in range(len(pronouns))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'pronoun', np.std)
 
 
 class PronounDiversity(base.Metric):
@@ -4294,15 +4273,7 @@ class AdverbsMin(base.Metric):
     column_name = 'adverbs_min'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok, pos_tagger.tagset))
-                   for i in sents]
-
-        result = [adverbs[i] / sents_count[i] for i in range(len(adverbs))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'adverb', min)
 
 
 class AdverbsMax(base.Metric):
@@ -4348,15 +4319,7 @@ class AdverbsMax(base.Metric):
     column_name = 'adverbs_max'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok, pos_tagger.tagset))
-                   for i in sents]
-
-        result = [adverbs[i] / sents_count[i] for i in range(len(adverbs))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'adverb', max)
 
 
 class AdverbsStandardDeviation(base.Metric):
@@ -4402,15 +4365,7 @@ class AdverbsStandardDeviation(base.Metric):
     column_name = 'adverbs_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok, pos_tagger.tagset))
-                   for i in sents]
-
-        result = [adverbs[i] / sents_count[i] for i in range(len(adverbs))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'adverb', np.std)
 
 
 class AdverbDiversity(base.Metric):
@@ -4510,15 +4465,7 @@ class AdjectivesMin(base.Metric):
     column_name = 'adjectives_min'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adjectives = [filter(pos_tagger.tagset.is_adjective, i) for i in sents]
-        adjectives = [len(list(i)) for i in adjectives]
-
-        result = [adjectives[i] / sents_count[i] for i in range(len(adjectives))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'adjective', min)
 
 
 class AdjectivesMax(base.Metric):
@@ -4565,15 +4512,7 @@ class AdjectivesMax(base.Metric):
     column_name = 'adjectives_max'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adjectives = [filter(pos_tagger.tagset.is_adjective, i) for i in sents]
-        adjectives = [len(list(i)) for i in adjectives]
-
-        result = [adjectives[i] / sents_count[i] for i in range(len(adjectives))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'adjective', max)
 
 
 class AdjectivesStandardDeviation(base.Metric):
@@ -4620,15 +4559,7 @@ class AdjectivesStandardDeviation(base.Metric):
     column_name = 'adjectives_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adjectives = [filter(pos_tagger.tagset.is_adjective, i) for i in sents]
-        adjectives = [len(list(i)) for i in adjectives]
-
-        result = [adjectives[i] / sents_count[i] for i in range(len(adjectives))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'adjective', np.std)
 
 
 class AdjectiveDiversity(base.Metric):
@@ -4731,15 +4662,7 @@ class NounsMin(base.Metric):
     column_name = 'nouns_min'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        nouns = [filter(pos_tagger.tagset.is_noun, i) for i in sents]
-        nouns = [len(list(i)) for i in nouns]
-
-        result = [nouns[i] / sents_count[i] for i in range(len(nouns))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'noun', min)
 
 
 class NounsMax(base.Metric):
@@ -4789,15 +4712,7 @@ class NounsMax(base.Metric):
     column_name = 'nouns_max'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        nouns = [filter(pos_tagger.tagset.is_noun, i) for i in sents]
-        nouns = [len(list(i)) for i in nouns]
-
-        result = [nouns[i] / sents_count[i] for i in range(len(nouns))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'noun', max)
 
 
 class NounsStandardDeviation(base.Metric):
@@ -4847,15 +4762,7 @@ class NounsStandardDeviation(base.Metric):
     column_name = 'nouns_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        nouns = [filter(pos_tagger.tagset.is_noun, i) for i in sents]
-        nouns = [len(list(i)) for i in nouns]
-
-        result = [nouns[i] / sents_count[i] for i in range(len(nouns))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'noun', np.std)
 
 
 class NounDiversity(base.Metric):
@@ -4955,15 +4862,7 @@ class VerbsMin(base.Metric):
     column_name = 'verbs_min'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        verbs = [filter(pos_tagger.tagset.is_verb, i) for i in sents]
-        verbs = [len(list(i)) for i in verbs]
-
-        result = [verbs[i] / sents_count[i] for i in range(len(verbs))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'verb', min)
 
 
 class VerbsMax(base.Metric):
@@ -5009,15 +4908,7 @@ class VerbsMax(base.Metric):
     column_name = 'verbs_max'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        verbs = [filter(pos_tagger.tagset.is_verb, i) for i in sents]
-        verbs = [len(list(i)) for i in verbs]
-
-        result = [verbs[i] / sents_count[i] for i in range(len(verbs))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'verb', max)
 
 
 class VerbsStandardDeviation(base.Metric):
@@ -5062,15 +4953,7 @@ class VerbsStandardDeviation(base.Metric):
     column_name = 'verbs_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        verbs = [filter(pos_tagger.tagset.is_verb, i) for i in sents]
-        verbs = [len(list(i)) for i in verbs]
-
-        result = [verbs[i] / sents_count[i] for i in range(len(verbs))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'verb', np.std)
 
 
 class VerbDiversity(base.Metric):

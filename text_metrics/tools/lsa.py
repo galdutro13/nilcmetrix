@@ -61,7 +61,7 @@ class LsaSpace(object):
         if cached is not None:
             return cached
 
-        word_vec = [self.word2vec(w) for w in tokens if len(w) > 2]
+        word_vec = [self.word2vec(w) for w in key if len(w) > 2]
         if not word_vec:
             dense = np.zeros(self.num_topics)
         else:
