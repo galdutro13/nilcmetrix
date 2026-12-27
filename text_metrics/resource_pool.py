@@ -267,8 +267,11 @@ class DefaultResourcePool(ResourcePool):
     def _idd3_engine(self):
         """Create an IDD3 Engine, configure it, and return it.
         """
-        import idd3
-        from idd3.rules import pt
+        try:
+            import idd3
+            from idd3.rules import pt
+        except ImportError as err:
+            raise ImportError("Install Portuguese IDD3 with python3 patches/install_idd3.py") from err
 
         idd3.use_language(pt)
 

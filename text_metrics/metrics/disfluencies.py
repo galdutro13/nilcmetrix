@@ -17,7 +17,7 @@
 
 from __future__ import unicode_literals, print_function, division
 import re
-import idd3
+from text_metrics.tools.dependency.ideas import proposition_counts
 from text_metrics import base
 from text_metrics.resource_pool import rp as default_rp
 
@@ -262,37 +262,16 @@ class TotalIdeaDensity(base.Metric):
         5. ficou brava, ela
 
         Portanto, há 5 proposições para 20 palavras, totalizando um valor
-        de densidade de ideias de 4 / 20 * 10 = 2,0.
+        de densidade de ideias de 5 / 20 * 10 = 2,5.
     """
 
     name = 'Total Idea Density'
     column_name = 'total_id'
 
     def value_for_text(self, t, rp=default_rp):
-        engine = rp.idd3_engine()
-        graphs = rp.dep_trees(t)
-        raw_words = rp.raw_words(t)
-
-        total_nprops = 0
-        for index in range(len(graphs)):
-            relations = []
-            for relation in graphs[index].nodes.values():
-                relations.append(idd3.Relation(**relation))
-
-            # print('Propositions:')
-            try:
-                engine.analyze(relations)
-                # for i, prop in enumerate(engine.props):
-                #     print(str(i + 1) + ' ' + str(prop))
-
-                n_props = len(engine.props)
-            except Exception as e:
-                n_props = 0
-
-            # print(len(sents[index]), n_props / len(sents[index]) )
-            total_nprops += n_props
-
-        return total_nprops / len(raw_words) if raw_words else 0
+        counts = proposition_counts(t, rp)
+        words = sum(size for _, size in counts)
+        return 10 * sum(n for n, _ in counts) / words if words else 0
 
 
 class Disfluencies(base.Category):

@@ -71,3 +71,14 @@ assert s.separate_with_status("design").syllables == ["de", "sign"]
 Uma falha durante a execução das regras continua a lançar exceção. As fronteiras avançam além das vogais já consumidas e deixam as consoantes finais na última sílaba. O separador padrão do catálogo continua sendo CECI.
 
 Os programas auxiliares aceitam uma palavra ou dois arquivos de linhas alinhadas. Por exemplo, use `python -m text_metrics.tools.syllable.ceci casa` ou `python -m text_metrics.tools.syllable.silva2011 palavras.txt divisoes.txt`. O segundo arquivo contém sílabas separadas por hífen, uma palavra por linha.
+
+## Densidade de ideias
+
+O catálogo de 200 métricas não inclui `total_id` nem `idea_density`. A primeira faz parte dos conjuntos adicionais em maiúsculas `ALL_METRICS` e `NEW_METRICS`. As duas usam as regras portuguesas do [IDD3 na revisão d83d4d7](https://github.com/andrecunha/idd3/tree/d83d4d7b0cd9121968c3d02afe7c9a7bbb2c166d). Para instalação local, após as dependências do projeto, execute `python3 patches/install_idd3.py` no ambiente virtual. A imagem Docker usa o mesmo procedimento. O instalador confere o SHA-256 do pacote e adapta a declaração de dependências opcionais. O rótulo de versão 0.1.0 também identifica o pacote antigo sem regras de português.
+
+A análise ordena os nós do NLTK por endereço, reconstrói os filhos numa cópia e distingue a raiz artificial `TOP` da relação `ROOT`. Uma falha do motor interrompe o cálculo. O código não reutiliza a contagem da sentença anterior. A qualidade depende da árvore e da cobertura das regras portuguesas do IDD3.
+
+- `total_id` é dez vezes a razão entre proposições e palavras sem pontuação do texto revisado, ou do original se não houver revisão. A unidade segue [Cunha, nota 10](https://teses.usp.br/teses/disponiveis/55/55134/tde-31082016-095132/publico/AndreLuizVeruccidaCunha_revisada.pdf#page=73). Para expressar o resultado por palavra, como na descrição de [Leal et al.](https://arxiv.org/pdf/2201.03445#page=22), divida-o por dez.
+- `idea_density` permanece a média das razões por sentença, com peso unitário por sentença e contribuição zero quando não há palavras. Um documento vazio retorna zero nas duas métricas.
+
+Com uma e duas proposições em sentenças de duas e cinco palavras, respectivamente, `total_id` vale 30/7 e `idea_density` vale (1/2 + 2/5)/2 = 0,45.

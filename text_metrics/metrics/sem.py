@@ -16,13 +16,9 @@
 # this program.  If not, see <http://www.gnu.org/licenses/>.
 
 from __future__ import unicode_literals, print_function, division
-import idd3
-import logging
+from text_metrics.tools.dependency.ideas import proposition_counts
 from text_metrics import base
 from text_metrics.resource_pool import rp as default_rp
-
-
-LOGGER = logging.getLogger(__name__)
 
 
 class IdeaDensity(base.Metric):
@@ -30,31 +26,10 @@ class IdeaDensity(base.Metric):
     column_name = 'idea_density'
 
     def value_for_text(self, t, rp=default_rp):
-        engine = rp.idd3_engine()
-        graphs = rp.dep_trees(t)
-        sents = rp.tagged_words_in_sents(t)
-
-        id_values = []
-        for index in range(len(graphs)):
-            relations = []
-            for relation in graphs[index].nodes.values():
-                relations.append(idd3.Relation(**relation))
-
-            # print('Propositions:')
-            try:
-                engine.analyze(relations)
-                # for i, prop in enumerate(engine.props):
-                #     print(str(i + 1) + ' ' + str(prop))
-            except Exception as e:
-                LOGGER.error('{0} in engine.analyze: {1}'.format(
-                    e.__class__.__name__, e))
-
-            n_props = len(engine.props) if hasattr(engine, 'props') else 0
-
-            # print(len(sents[index]), n_props / len(sents[index]) )
-            id_values.append(n_props / len(sents[index]) if sents[index] else 0)
-
-        return sum(id_values) / len(id_values) if id_values else 0
+        counts = proposition_counts(t, rp)
+        if not counts:
+            return 0
+        return sum(n / size if size else 0 for n, size in counts) / len(counts)
 
 
 class ContentDensity(base.Metric):
