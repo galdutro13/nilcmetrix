@@ -18,6 +18,7 @@ from __future__ import unicode_literals, print_function, division
 import text_metrics
 from text_metrics import base
 from text_metrics.tools import flat as _flat
+from text_metrics.tools.aic import simple_occurrences as _simple_occurrences
 from text_metrics.metrics import guten as _guten
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen, count_occurrences_for_all
@@ -418,7 +419,7 @@ class AdjectiveRatio(base.Metric):
 
         Com 6 adjetivos (__polêmico__, __municipais__, __estaduais__,
         __federais__, __solares__ e __anuais__) e 95 palavras, a Taxa de
-        adjetivos é 63,157 (número de adjetivos/número de palavras).
+        adjetivos é 6/95, aproximadamente 0,06316.
     """
 
     name = 'Adjective Ratio'
@@ -507,31 +508,21 @@ class SimpleWords(base.Metric):
 
         Calcula-se a taxa de palavras simples sobre o total de palavras de
         conteúdo do texto.
-        É utilizada a lista de palavras simples da XXXXXXX
+        É utilizada a lista de palavras simples da Biderman
 
         ### Exemplo:
 
         *"O menino colou na prova, embora soubesse que poderia ser pego."*
 
-        VALIDAR LISTA
+        Cada ocorrência é consultada pelo lema contextual.
     """
 
     name = 'Ratio of Simple Words'
     column_name = 'simple_word_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sw = rp.simple_words()
-        content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
-        content_words = list(map(lambda t: t[0], content_tokens))
-        count = 0
-        occur = []
-        for word in sw:
-            if word in content_words:
-                count += 1
-                if count <= 12:
-                    occur += [word]
-        return occur
+        matches, total = _simple_occurrences(t, rp)
+        return matches[:12]
 
 
 class SimpleVerbs(base.Metric):
@@ -539,35 +530,21 @@ class SimpleVerbs(base.Metric):
     ## Taxa de verbos simples.
 
     Calcula-se a razão de verbos simples sobre os verbos do texto.
-    É utilizada a lista de palavras simples da XXXXXXX
+    É utilizada a lista de palavras simples da Biderman
 
     ### Exemplo:
 
     *"O menino colou na prova, embora soubesse que poderia ser pego."*
 
-    VALIDAR LISTA
+    Cada ocorrência é consultada pelo lema contextual.
     """
 
     name = 'Ratio of Simple Verbs'
     column_name = 'simple_verb_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        pos_tagger = rp.pos_tagger()
-        sw = rp.simple_words()
-        verbs = [t for t in rp.tagged_words(t)
-                 if pos_tagger.tagset.is_verb(t) or
-                 pos_tagger.tagset.is_auxiliary_verb(t) or
-                 pos_tagger.tagset.is_participle(t)]
-        verbs = list(map(lambda t: t[0], verbs))
-        count = 0
-        occur = []
-        for word in sw:
-            if word in verbs:
-                # print(word)
-                count += 1
-                if count <= 12:
-                    occur += [word]
-        return occur
+        matches, total = _simple_occurrences(t, rp, verbs_only=True)
+        return matches[:12]
 
 
 class WordsPerSentence(base.Metric):
@@ -1311,7 +1288,7 @@ class AdjectivesNlpNet(base.Metric):
             calça e camiseta."*
         Com 6 adjetivos (__polêmico__, __municipais__, __estaduais__,
         __federais__, __solares__ e __anuais__) e 95 palavras, a Taxa de
-        adjetivos é 63,157 (número de adjetivos/número de palavras).
+        adjetivos é 6/95, aproximadamente 0,06316.
     """
     name = 'Adjective Ratio'
     column_name = 'adjective_ratio'
@@ -1405,7 +1382,7 @@ class Adjectives(base.Metric):
 
         Com 6 adjetivos (__polêmico__, __municipais__, __estaduais__,
         __federais__, __solares__ e __anuais__) e 95 palavras, a Taxa de
-        adjetivos é 63,157 (número de adjetivos/número de palavras).
+        adjetivos é 6/95, aproximadamente 0,06316.
     """
 
     name = 'Adjective Ratio'

@@ -82,3 +82,7 @@ A análise ordena os nós do NLTK por endereço, reconstrói os filhos numa cóp
 - `idea_density` permanece a média das razões por sentença, com peso unitário por sentença e contribuição zero quando não há palavras. Um documento vazio retorna zero nas duas métricas.
 
 Com uma e duas proposições em sentenças de duas e cinco palavras, respectivamente, `total_id` vale 30/7 e `idea_density` vale (1/2 + 2/5)/2 = 0,45.
+
+## Contagens no Manual
+
+A proporção de adjetivos usa todas as ocorrências, inclusive as que excedem o limite de exibição. Nas consultas a Biderman, `SimpleWords` considera palavras de conteúdo e `SimpleVerbs` considera verbos, auxiliares e particípios. Cada posição contribui no máximo uma vez, mesmo se o léxico repetir uma entrada. Ambas procuram o lema contextual com a mesma regra de caixa do catálogo. Uma população vazia retorna zero. As listas de `ManualPrint` mostram as 12 primeiras formas correspondentes na ordem do texto.
