@@ -61,17 +61,28 @@ def test_flat_uses_exact_analyzer_input_even_with_identical_basenames(tmp_path, 
     monkeypatch.setattr("text_metrics.resource_pool.palavras_flat", remote)
     (cache / "doc.txt").write_text("legacy")
     p = DefaultResourcePool()
-    for i, body in enumerate(["Vim.", "Saí e voltei."], 1):
+    examples = [
+        ("Vim.", "Vim [vir] <mv> V PS 1S IND VFIN @FS-STA"),
+        ("Saí e voltei.", "Saí [sair] <mv> V PS 1S IND VFIN @FS-STA\n"
+                          "e [e] KC @CO\nvoltei [voltar] <mv> V PS 1S IND VFIN @FS-STA"),
+    ]
+    for i, (body, annotations) in enumerate(examples, 1):
         src = tmp_path / str(i) / "doc.txt"
         src.parent.mkdir()
         src.write_text(body, encoding="utf8")
         t = Text(filepath=str(src))
-        flat = " V  " * i
-        analysis_file(cache, body).write_text(flat)
+        flat = "<s>\n" + annotations + "\n$.\n</s>\n"
+        analysis_file(cache, body).write_text(flat, encoding="utf8")
         assert p.palavras_flat(t) == flat
         assert p.num_clauses(t) == i
         assert p.palavras_flat(Text(body)) == flat
     remote.assert_not_called()
+
+
+def test_bare_v_in_cache_is_not_a_palavras_word(tmp_path, monkeypatch):
+    monkeypatch.setitem(tm.config, "FLAT_TREES", str(tmp_path))
+    analysis_file(tmp_path, "Vim.").write_text(" V  ", encoding="utf8")
+    assert DefaultResourcePool().num_clauses(Text("Vim.")) == 0
 
 
 def test_unverified_legacy_cache_cannot_be_silently_used_or_sent(tmp_path, monkeypatch):
