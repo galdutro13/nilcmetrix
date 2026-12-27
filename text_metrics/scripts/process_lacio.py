@@ -56,7 +56,7 @@ def process_file(args):
     sentences = chain.from_iterable(
         [senter.tokenize(p) for p in t.paragraphs])
 
-    tokens = [[word.lower() for word in word_tokenize(sent)
+    tokens = [[word.lower() for word in word_tokenize(sent, preserve_line=True)
                if word.lower() not in stopwords and word.isalpha()]
               for sent in sentences]
 

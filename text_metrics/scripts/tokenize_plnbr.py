@@ -60,7 +60,7 @@ def process_file(args):
     sentences = chain.from_iterable(
         [senter.tokenize(p) for p in t.paragraphs])
 
-    tokens = [[word.lower() for word in word_tokenize(sent)]
+    tokens = [[word.lower() for word in word_tokenize(sent, preserve_line=True)]
               for sent in sentences]
 
     joined_sentences = '\n'.join([' '.join(sentence)

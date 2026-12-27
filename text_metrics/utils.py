@@ -88,8 +88,7 @@ class CorpusIterator(object):
 
             with codecs.open(self._file_list[self._current],
                              encoding=self._encoding, mode='r') as infile:
-                content_lines = [line.strip().split(' ')
-                                 for line in infile.readlines()]
+                content_lines = [line.split() for line in infile]
                 content = list(chain.from_iterable(content_lines))\
                     if self._chain else content_lines
 
