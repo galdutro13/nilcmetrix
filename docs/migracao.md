@@ -37,3 +37,18 @@ O diretório `FLAT_TREES` aceita árvores UTF-8 com o nome retornado por `text_m
 | 15 | ObliquePronounsList | oblique_pronouns_count | oblique_pronouns_list |
 
 `AdjectiveRatio` e `ObliquePronounsCount` conservam seus identificadores. No JSON, conjuntos são listas ordenadas. No CSV e no ARFF, células com estruturas compostas usam JSON. O ARFF declara as colunas textuais como `STRING`. Use `as_array` apenas em catálogos inteiramente numéricos.
+
+## Busca explícita por coluna
+
+As classes já importadas da raiz mantêm seus significados. Por exemplo, `text_metrics.AdjectiveRatio` continua sendo um extrator de inspeção. Para obter uma métrica numérica, consulte o catálogo pelo identificador exato, com distinção de maiúsculas e minúsculas.
+
+```python
+import text_metrics as tm
+
+texto = tm.Text("O gato preto dorme.")
+metrica = tm.nilc_metrics.metric_by_column("adjective_ratio")
+razao = metrica.value_for_text(texto)             # 0.25
+formas = tm.AdjectiveRatio().value_for_text(texto)  # ["preto"]
+```
+
+`metric_by_column` retorna a própria instância registrada em cada conjunto. O método lança `KeyError` se a coluna está ausente e `ValueError` se um catálogo personalizado contém várias ocorrências. O catálogo de 152 colunas, `no_palavras_metrics`, por exemplo, não contém `relative_clauses`. Para distinguir explicitamente as interfaces de inspeção, use os módulos `text_metrics.metrics.manual` e `text_metrics.metrics.manual_print`.

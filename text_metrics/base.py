@@ -483,6 +483,20 @@ class MetricsSet(object):
                                      _metric.column_name,
                                      _metric.desc))
 
+    def metric_by_column(self, column_name):
+        """Return the registered instance for this exact column, independent of imports.
+
+        Raise KeyError for an unknown column and ValueError for an ambiguous
+        column in a custom set. Display names are not identifiers.
+        """
+        matches = [metric for category in self.categories for metric in category.metrics
+                   if metric.column_name == column_name]
+        if not matches:
+            raise KeyError(column_name)
+        if len(matches) != 1:
+            raise ValueError('ambiguous metric column: %s' % column_name)
+        return matches[0]
+
     def _set_categories_from_module(self, module):
         """Set self.categories as the list of Category subclasses
             declared in a module.
