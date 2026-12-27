@@ -5014,10 +5014,10 @@ class DaleChall(base.Metric):
 
         **Interpretação**: quanto maior o valor da métrica, maior a complexidade textual
 
-        **Descrição da métrica**: a fórmula de leiturabilidade de Dalechall adaptada combina a quantidade de palavras
-        não familiares com a quantidade média de palavras por sentença. A métrica tem uma equivalência com os níveis
-        escolares, conforme segue (Chall, Jeanne Sternlicht; Dale, Edgar (May 1, 1995). Readability revisited. ISBN 
-        1571290087):
+        A adaptação de Dale-Chall combina o percentual de palavras não familiares e a média de palavras por
+        sentença. As faixas abaixo são as da referência histórica de Chall e Dale (Readability Revisited, 1995,
+        ISBN 1571290087). Sua aplicação ao português brasileiro requer validação com leitores da população de
+        interesse.
 
         4,9 ou menos => nível 4 ou abaixo
         5,0 a 5,9 => níveis 5 – 6
@@ -5027,17 +5027,12 @@ class DaleChall(base.Metric):
         9,0 a 9,9 => níveis 13 – 15 (universitários)
         10 ou mais => nível 16 ou acima (graduados)
 
-        **Definição dos termos que aparecem na descrição da métrica**: palavras não familiares são aquelas que não
-        constam do vocabulário básico conhecido por alunos do quarto ano. Para fins desta métrica, foram utilizadas as
-        entradas do dicionário Biderman de palavras simples.
+        Cada palavra é familiar se a forma ou o lema contextual consta da lista de Biderman. As entradas com
+        maiúscula exigem a grafia da lista. Cada ocorrência é contada uma vez. A pontuação fica de fora.
 
-        **Forma de cálculo da métrica**: primeiro conta-se a quantidade de palavras de cada sentença, somam se as
-        quantidades e divide-se o resultado pela quantidade de sentenças do texto, para encontrar a média de palavras
-        por sentença; depois buscam-se todas as palavras do texto na lista de palavras simples e conta-se 1 a cada
-        palavra não encontrada na lista (o contador representa as palavras não familiares). Finalmente, usa-se a fórmula
-        a seguir para calcular a métrica:
-
-        (0.1579 * percentual de palavras não familiares) + (0.0496 * quantidade média de palavras por sentença) + 3.6365
+        Para N palavras, U desconhecidas e S sentenças, o percentual é P = 100 × U / N.
+        O índice é 0,1579 × P + 0,0496 × N / S, com acréscimo de 3,6365 somente se P > 5.
+        Sem palavras, o valor devolvido é zero.
 
         **Projeto**: GUTEN
 
@@ -5045,16 +5040,9 @@ class DaleChall(base.Metric):
         para a manutenção das escolas, por exemplo, e também precisamos valorizar o magistério - justifica a diretora do
         Departamento Pedagógico da SEC, Sonia Balzano.
 
-        **Contagens**: 38 palavras, 2 sentenças, média de 19 palavras por sentença, 19 palavras não contidas na lista de
-        palavras simples.
-
-        Temos 50% de palavras fora da lista de palavras simples
-
-        **Resultado Esperado**: (0.1579 * 0,5) + (0.0496 * 19) + 3.6365 = 4,658 (0,079+0,94+3,6365)
-
-        **Resultado Obtido**: 4,658
-
-        **Status**: correto
+        Com os recursos do projeto e a regra de forma ou lema, o texto tem 38 palavras em 2 sentenças.
+        Dez palavras são desconhecidas. O cálculo dá 0,1579 × (100 × 10 / 38) + 0,0496 × 19 + 3,6365 = 8,73416
+        após arredondamento. As 19 desconhecidas do exemplo histórico dariam P = 50 e índice 12,4739.
 
     """
 

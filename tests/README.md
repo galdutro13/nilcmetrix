@@ -75,7 +75,7 @@ The suite's regression tolerances above have not changed.
 
 Four `hypernyms_verbs` cells changed at two steps, giving 340 step
 changes and 336 distinct changes. None of the other steps, through
-`372633f`, changed the fixture scores. The unpaired
+`a60531f`, changed the fixture scores. The unpaired
 `goldens/juridico_abstrato.json` is preserved as received. It cannot
 be validated without the missing input.
 
@@ -83,3 +83,9 @@ The separate [controlled FLAT cases](flat_controls.json) cover the other
 48 columns. Their expected counts are independent of the current parser
 response. The suite exercises three field separators and both forms of
 sentence termination. It does not need access to PALAVRAS.
+
+The numerical tests in [test_lsa_precision.py](test_lsa_precision.py)
+cover two near-dependent sentence vectors whose exact span is a plane.
+They check the cosine for a vector in that plane and for a vector outside
+it, using both single- and double-precision inputs. The history-length
+boundary is covered separately in [test_lsa_boundaries.py](test_lsa_boundaries.py).
