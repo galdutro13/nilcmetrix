@@ -25,8 +25,7 @@
 
 from __future__ import unicode_literals, print_function, division
 
-from .api import SyllableSeparator
-from sys import argv
+from .api import SyllableSeparator, run_cli
 
 
 class CECISyllableSeparator(SyllableSeparator):
@@ -224,8 +223,4 @@ class CECISyllableSeparator(SyllableSeparator):
 
 
 if __name__ == '__main__':
-    separator = CECISyllableSeparator()
-    if len(argv) == 1:
-        separator._test()
-    else:
-        print(separator.separate_syllables(argv[1]))
+    run_cli(CECISyllableSeparator())

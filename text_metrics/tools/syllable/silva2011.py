@@ -22,10 +22,9 @@
 from __future__ import unicode_literals, print_function, division
 from .cases import case1, case2, case3, case4, case5, case6, case7, case8
 from .tonic import tonic_vowel
-from .api import SyllableSeparator
+from .api import SyllableSeparator, run_cli
 
 import re
-from sys import argv
 
 
 # Vowels
@@ -588,14 +587,19 @@ class Silva2011SyllableSeparator(SyllableSeparator):
             lines = content.split('\n')
             for line in lines:
                 word = line.split(',')[0]
+                if not word:
+                    continue
                 print('Testing word ' + word)
-                result = self.separate_syllables(word)
+                result = self.separate(word)
                 output_file.write(' '.join(result) + ' - '
                                   + str(len(result)) + ' silabas\n')
 
+
 if __name__ == '__main__':
+    import sys
+    from pathlib import Path
     separator = Silva2011SyllableSeparator()
-    if len(argv) == 1:
+    if len(sys.argv) == 1 and Path("test/biderman-UTF-8.txt").is_file():
         separator._test()
     else:
-        print(separator.separate(argv[1]))
+        run_cli(separator)
