@@ -23,6 +23,7 @@ import numpy as np
 import codecs
 import csv
 import io
+import json
 import collections
 import logging
 from lxml import etree
@@ -346,6 +347,10 @@ class Category(object):
                         in inspect.getmembers(sys.modules[module])
                         if inspect.isclass(obj) and issubclass(obj, Metric)]
 
+    @staticmethod
+    def _result_value(value):
+        return round(value, 5)
+
     def values_for_text(self, text, rp=default_rp):
         """Calculate the value of each metric in a text and return it in a
         ResultSet.
@@ -361,7 +366,7 @@ class Category(object):
             try:
                 logger.info('Calculating metric %s.', m.name)
                 with timed_block("metric." + m.column_name):
-                    values.append((m, round(m.value_for_text(text, rp), 5)))
+                    values.append((m, self._result_value(m.value_for_text(text, rp))))
             except ZeroDivisionError:
                 values.append((m, 0))
 
@@ -551,8 +556,13 @@ class ResultSet(collections.OrderedDict):
     def as_json(self, use_names=True, text_key='title'):
         """Return a JSON representation of this ResultSet."""
 
-        import json
-        return json.dumps(self.as_dict(use_names, text_key))
+        return json.dumps(self.as_dict(use_names, text_key), default=self._json_default)
+
+    @staticmethod
+    def _json_default(value):
+        if isinstance(value, set):
+            return sorted(value)
+        raise TypeError(f"Cannot serialize {type(value).__name__}")
 
     @staticmethod
     def _put(mapping, key, value, field):
@@ -662,6 +672,10 @@ class ResultSet(collections.OrderedDict):
 
     def _labeled_rows(self, text_key, class_attr):
         columns, rows = self._matrix()
+        for row in rows:
+            for i, value in enumerate(row):
+                if isinstance(value, (list, tuple, set, dict)):
+                    row[i] = json.dumps(value, ensure_ascii=False, default=self._json_default)
         if self._is_batch():
             columns = [text_key, *columns, class_attr]
             rows = [[doc.meta[text_key], *values, doc.meta[class_attr]]
@@ -680,6 +694,13 @@ class ResultSet(collections.OrderedDict):
         quote = self._arff_string
         columns, rows = self._labeled_rows(text_key, class_attr)
         types = ['NUMERIC'] * len(columns)
+        for i in range(len(columns)):
+            if self._is_batch() and i in (0, len(columns) - 1):
+                continue
+            if any(isinstance(row[i], str) for row in rows):
+                types[i] = 'STRING'
+                for row in rows:
+                    row[i] = quote(row[i])
         if self._is_batch():
             labels = dict.fromkeys(quote(row[-1]) for row in rows)
             types[0] = 'STRING'

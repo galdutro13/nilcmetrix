@@ -31,6 +31,34 @@ from itertools import chain
 import re
 
 
+def _contexts(items):
+    """Return one neighbour per side, grouping pairs of adjacent hits."""
+    result = []
+    i = 0
+    while i < len(items):
+        form, hit = items[i]
+        if not hit:
+            i += 1
+            continue
+        left = items[i - 1][0] if i else ''
+        end = i + 1
+        if end < len(items) and items[end][1]:
+            form += ' ' + items[end][0]
+            end += 1
+        right = items[end][0] if end < len(items) else ''
+        suffix = right + ' ' if right in (',', '.', '!', '?', ':', ';') else ' ' + right
+        result.append(left + ' ' + form + suffix)
+        i = end
+    return result
+
+
+def _flat_contexts(text, pool, match):
+    result = []
+    for sentence in _flat.read(pool.palavras_flat(text)).sentences:
+        result.extend(_contexts([(w.form, match(w)) for w in sentence]))
+    return result
+
+
 class SubjunctiveFutureVerbRatio(base.Metric):
     """
     ## Taxa de Verbos no Futuro do Subjuntivo.
@@ -1064,71 +1092,7 @@ class AdjacentDemonstrativePronounList(base.Metric):
     column_name = 'demonstrative_pronoun_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count('<dem>') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                iterator = iter(range(len(content)))
-                for i in iterator:
-                    if content[i].strip() != '' and '<dem>' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-
-                        if i - 1 >= 0:
-                            prefix = content[i - 1].replace("b\'", "")
-                            prefix = self.treat_fix(prefix)
-                            if '=' in prefix:
-                                prefix = prefix.replace('=', ' ').split(' ')[1] + ' '
-
-                        if i + 1 < len(content):
-                            sufix = content[i + 1].replace("b\'", "")
-                            sufix = self.treat_fix(sufix)
-                            if '<dem>' in content[i + 1].replace("b\'", ""):
-                                sufix = ' ' + sufix + self.treat_fix(content[i + 2].replace("b\'", "")).strip()
-                                next(iterator, None)
-                            else:
-                                sufix = ' ' + sufix
-
-                            if '=' in sufix:
-                                sufix = ' ' + sufix.replace('=', ' ').split(' ')[1]
-
-                            for point in points:
-                                if point in sufix:
-                                    if len(sufix.strip()) == 1:
-                                        sufix = sufix.strip() + ' '
-                                    else:
-                                        sufix = sufix + ' '
-                                    break
-
-                        if len(sufix) > 2:
-                            sufix = sufix.rstrip()
-
-                        value = prefix + line.split('\t')[0].strip() + sufix
-
-                        if '--' in value:
-                            value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                        result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _flat_contexts(t, rp, lambda w: 'dem' in w.secondary)
 
 
 class AdverbDiversity(base.Metric):
@@ -1215,58 +1179,7 @@ class AdjectivesNlpNet2(base.Metric):
     column_name = "teste"
 
     def value_for_text(self, text, rp=default_rp):
-        # tagged = rp.tagged_words(text) #return only words outside of sentences, no pontuation.
-        tagged = rp.tagged_tokens(text)  # same above + pontuation
-        # tagged3 = rp.tagged_sentences(text) #return sentences with words tagged inside + pontuation.
-
-        iterator = iter(range(len(tagged)))
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for i in iterator:
-            if tagged[i][1] == 'ADJ':
-                if i - 1 >= 0:
-                    prefix = tagged[i - 1][0]
-                    prefix = self.treat_fix(prefix)
-
-                if i + 1 < len(tagged):
-                    sufix = tagged[i + 1][0]
-                    sufix = self.treat_fix(sufix).strip()
-                    if 'ADJ' in tagged[i + 1][1]:
-                        sufix = ' ' + sufix + self.treat_fix(tagged[i + 2][0]).strip()
-                        next(iterator, None)
-                    else:
-                        sufix = ' ' + sufix
-
-                    for point in points:
-                        if point in sufix:
-                            if len(sufix.strip()) == 1:
-                                sufix = sufix.strip() + ' '
-                            else:
-                                sufix = sufix + ' '
-                            break
-
-                value = prefix + tagged[i][0].strip() + sufix
-
-                if '--' in value:
-                    value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _contexts([(word, tag == 'ADJ') for word, tag in rp.tagged_tokens(text)])
 
 
 class AdjectivesNlpNet(base.Metric):
@@ -1290,8 +1203,8 @@ class AdjectivesNlpNet(base.Metric):
         __federais__, __solares__ e __anuais__) e 95 palavras, a Taxa de
         adjetivos é 6/95, aproximadamente 0,06316.
     """
-    name = 'Adjective Ratio'
-    column_name = 'adjective_ratio'
+    name = 'Adjective Ratio (nlpnet list)'
+    column_name = 'adjectives_nlpnet'
 
     def value_for_text(self, t, rp=default_rp):
         pos_tagger = rp.pos_tagger()
@@ -1314,28 +1227,11 @@ class PalavrasResult(base.Metric):
 
 
 class AdjectivesPalavras(base.Metric):
-    name = 'Adjective Ratio'
-    column_name = 'adjective_ratio'
+    name = 'Adjective Ratio (palavras list)'
+    column_name = 'adjectives_palavras'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count(' ADJ ') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                for i in range(len(content) - 1):
-                    if content[i].strip() != '' and ' ADJ ' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-
-                        result.append(line.split('\t')[0].strip())
-
-        return result
+        return [w.form for w in _flat.read(rp.palavras_flat(t)).words if w.pos == 'ADJ']
 
 
 class AdjectivesList(base.Metric):
@@ -1345,8 +1241,8 @@ class AdjectivesList(base.Metric):
     def value_for_text(self, t, rp=default_rp):
         result = []
 
-        resultA = Adjectives(t).value_for_text(t, rp)
-        resultB = AdjectivesNlpNet2(t).value_for_text(t, rp)
+        resultA = Adjectives().value_for_text(t, rp)
+        resultB = AdjectivesNlpNet2().value_for_text(t, rp)
 
         for a in resultA:
             result.append(a)
@@ -1385,67 +1281,11 @@ class Adjectives(base.Metric):
         adjetivos é 6/95, aproximadamente 0,06316.
     """
 
-    name = 'Adjective Ratio'
-    column_name = 'adjective_ratio'
+    name = 'Adjective Ratio (contexts from PALAVRAS)'
+    column_name = 'adjectives_palavras_context'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count(' ADJ ') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                iterator = iter(range(len(content)))
-                for i in iterator:
-                    if content[i].strip() != '' and ' ADJ ' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-
-                        if i - 1 >= 0:
-                            prefix = content[i - 1].replace("b\'", "")
-                            prefix = self.treat_fix(prefix)
-
-                        if i + 1 < len(content):
-                            sufix = content[i + 1].replace("b\'", "")
-                            sufix = self.treat_fix(sufix).strip()
-                            if ' ADJ ' in content[i + 1].replace("b\'", ""):
-                                sufix = ' ' + sufix + self.treat_fix(content[i + 2].replace("b\'", "")).strip()
-                                next(iterator, None)
-                            else:
-                                sufix = ' ' + sufix
-
-                            for point in points:
-                                if point in sufix:
-                                    if len(sufix.strip()) == 1:
-                                        sufix = sufix.strip() + ' '
-                                    else:
-                                        sufix = sufix + ' '
-                                    break
-
-                        value = prefix + line.split('\t')[0].strip() + sufix
-
-                        if '--' in value:
-                            value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                        result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _flat_contexts(t, rp, lambda w: w.pos == 'ADJ')
 
 
 class WordsBeforeMainVerbs(base.Metric):
@@ -1530,8 +1370,8 @@ class AdverbsInTextList(base.Metric):
     def value_for_text(self, t, rp=default_rp):
         result = []
 
-        resultA = AdverbsInText(t).value_for_text(t, rp)
-        resultB = AdverbsInTextNlpNet(t).value_for_text(t, rp)
+        resultA = AdverbsInText().value_for_text(t, rp)
+        resultB = AdverbsInTextNlpNet().value_for_text(t, rp)
 
         for a in resultA:
             result.append(a)
@@ -1568,68 +1408,7 @@ class AdverbsInText(base.Metric):
     column_name = 'adverbs'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count(' ADV ') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                iterator = iter(range(len(content)))
-                for i in iterator:
-                    if content[i].strip() != '' and ' ADV ' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-                        line = line.split('\t')[0]
-
-                        if i - 1 >= 0:
-                            prefix = content[i - 1].replace("b\'", "")
-                            prefix = self.treat_fix(prefix)
-
-                        if i + 1 < len(content):
-                            sufix = content[i + 1].replace("b\'", "")
-                            sufix = self.treat_fix(sufix).strip()
-                            if i + 2 < len(content):
-                                if ' ADV ' in content[i + 1]:
-                                    sufix = sufix + ' ' + self.treat_fix(content[i + 2]).strip()
-                                    next(iterator, None)
-                                    next(iterator, None)
-
-                            for point in points:
-                                if point in sufix:
-                                    line = line.strip()
-                                    if len(sufix.strip()) == 1:
-                                        sufix = sufix.strip() + ' '
-                                    else:
-                                        sufix = sufix.lstrip() + ' '
-                                    break
-
-                        if len(sufix) > 2:
-                            sufix = sufix.rstrip()
-
-                        value = prefix + line + sufix
-
-                        if '--' in value:
-                            value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                        result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _flat_contexts(t, rp, lambda w: w.pos == 'ADV')
 
 
 class AdverbsInTextNlpNet(base.Metric):
@@ -1637,61 +1416,7 @@ class AdverbsInTextNlpNet(base.Metric):
     column_name = "Adverbs NLPNET"
 
     def value_for_text(self, text, rp=default_rp):
-        # tagged = rp.tagged_words(text) #return only words outside of sentences, no pontuation.
-        tagged = rp.tagged_tokens(text)  # same above + pontuation
-        # tagged3 = rp.tagged_sentences(text) #return sentences with words tagged inside + pontuation.
-
-        iterator = iter(range(len(tagged)))
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for i in iterator:
-            if tagged[i][1] == 'ADV':
-                value2 = tagged[i][0] + ' '
-                if i - 1 >= 0:
-                    prefix = tagged[i - 1][0]
-                    prefix = self.treat_fix(prefix)
-
-                if i + 1 < len(tagged):
-                    sufix = tagged[i + 1][0]
-                    sufix = self.treat_fix(sufix).strip()
-                    if i + 2 < len(tagged):
-                        if 'ADV' == tagged[i + 1][1]:
-                            sufix = sufix + ' ' + self.treat_fix(tagged[i + 2][0]).strip()
-                            next(iterator, None)
-                            next(iterator, None)
-
-                    for point in points:
-                        if point in sufix:
-                            if len(sufix.strip()) == 1:
-                                value2 = value2.strip()
-                                sufix = sufix.strip() + ' '
-                            else:
-                                if ' .' in sufix:
-                                    sufix = sufix.replace(' .', '. ')
-                            break
-
-                value = prefix + value2 + sufix
-
-                if '--' in value:
-                    value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _contexts([(word, tag == 'ADV') for word, tag in rp.tagged_tokens(text)])
 
 
 class VerbsInText(base.Metric):
@@ -1699,75 +1424,7 @@ class VerbsInText(base.Metric):
     column_name = 'Verbs in text'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count(' V ') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                iterator = iter(range(len(content)))
-                for i in iterator:
-                    if content[i].strip() != '' and ' V ' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-
-                        if i - 1 >= 0:
-                            prefix = content[i - 1].replace("b\'", "")
-                            prefix = self.treat_fix(prefix)
-                            if '=' in prefix:
-                                prefix = prefix.replace('=', ' ').split(' ')[1] + ' '
-
-                        if i + 1 < len(content):
-                            sufix = content[i + 1].replace("b\'", "")
-                            sufix = self.treat_fix(sufix)
-                            if ' V ' in content[i + 1].replace("b\'", ""):
-                                sufix = ' ' + sufix + self.treat_fix(content[i + 2].replace("b\'", "")).strip()
-                                next(iterator, None)
-                            else:
-                                sufix = ' ' + sufix
-
-                            if '=' in sufix:
-                                sufix = ' ' + sufix.replace('=', ' ').split(' ')[1]
-
-                            for point in points:
-                                if point in sufix:
-                                    if len(sufix.strip()) == 1:
-                                        sufix = sufix.strip() + ' '
-                                    else:
-                                        sufix = sufix + ' '
-                                    break
-
-                        if len(sufix) > 2:
-                            sufix = sufix.rstrip()
-
-                        value = prefix + line.split('\t')[0].strip() + sufix
-
-                        if '--' in value:
-                            value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                        if '-' in value:
-                            part = value.partition('-')
-                            value = part[0].strip() + part[1] + part[2].strip() + ' '
-
-                        result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _flat_contexts(t, rp, lambda w: w.pos == 'V')
 
 
 class HypernymsVerbsManual(base.Metric):
@@ -2036,8 +1693,8 @@ class NumberOfWordsByPalavras(base.Metric):
 
 
 class ObliquePronounsList(base.Metric):
-    name = 'Count of Oblique Pronouns'
-    column_name = 'oblique_pronouns_count'
+    name = 'Count of Oblique Pronouns (PALAVRAS contexts)'
+    column_name = 'oblique_pronouns_list'
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t).replace('\monit\n', '\n')
@@ -2962,6 +2619,11 @@ class DiscourseMarkersVeryHard(base.Metric):
 class ManualPrint(base.Category):
     name = 'Manual'
     table_name = 'manual'
+
+    @staticmethod
+    def _result_value(value):
+        """Keep lists, text, sets, mappings and inspection numbers intact."""
+        return value
 
     def __init__(self):
         super(ManualPrint, self).__init__()
