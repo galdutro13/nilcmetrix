@@ -1,4 +1,4 @@
-"""Shared result persistence for both command-line catalogs."""
+"""Shared result persistence for the command-line catalogs."""
 from itertools import count
 from pathlib import Path
 

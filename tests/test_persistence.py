@@ -20,7 +20,7 @@ class Clock(datetime):
         return cls(2025, 3, 9, 8, 7, 6)
 
 
-def test_min_and_all_same_second_keep_an_existing_file(tmp_path, monkeypatch):
+def test_all_six_commands_same_second_keep_an_existing_file(tmp_path, monkeypatch):
     root = Path(__file__).resolve().parents[1]
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("datetime.datetime", Clock)
@@ -28,15 +28,22 @@ def test_min_and_all_same_second_keep_an_existing_file(tmp_path, monkeypatch):
     results.mkdir()
     prior = results / "nilcmetrix_result_20250309_080706.json"
     prior.write_text('{"text":"prévio"}', encoding="utf8")
-    for command, catalog, text in [("run_all.py", tm.nilc_metrics, "um"),
-                                   ("run_min.py", tm.no_palavras_metrics, "dois")]:
+    commands = [
+        ("run_all.py", tm.nilc_metrics),
+        ("run_min.py", tm.no_palavras_metrics),
+        ("run50.py", tm.sentence_metrics),
+        ("run156.py", tm.all_metrics),
+        ("runport.py", tm.CMP_METRICS),
+        ("runcmp.py", tm.CMP_METRICS),
+    ]
+    for command, catalog in commands:
         calc = Mock()
-        calc.return_value.as_flat_dict.return_value = {"words": 1}
+        calc.return_value.as_flat_dict.return_value = dict.fromkeys(catalog.column_names, 1)
         monkeypatch.setattr(catalog, "values_for_text", calc)
-        monkeypatch.setattr(sys, "argv", [command, text, "true"])
+        monkeypatch.setattr(sys, "argv", [command, command, "true"])
         runpy.run_path(str(root / command))
     assert sorted(json.loads(p.read_text(encoding="utf8"))["text"]
-                  for p in results.glob("*.json")) == ["dois", "prévio", "um"]
+                  for p in results.glob("*.json")) == sorted(["prévio"] + [c for c, _ in commands])
 
 
 def test_concurrent_results_have_distinct_files(tmp_path, monkeypatch):
