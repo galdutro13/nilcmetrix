@@ -2,6 +2,8 @@ NILC-Metrix
 ============
 NILC-Metrix gathers the metrics developed over more than a decade in NILC (Interinstitutional Center for Computational Linguistics), starting with Coh-Metrix-Port, (an adaptation of Coh-Metrix to Portuguese). The main purpose of these metrics is to assess cohesion, coherence and text complexity level. The release of March, 2021 makes available 200 metrics, refactored by Sidney Leal (based on source codes from Carolina Scarton, Andre Cunha and Nathan Hartmann), supported by Magali Duran. All advised by Sandra Aluísio.
 
+For the audit branch, see the [operational definitions](docs/definicoes-operacionais.md) and [migration guide](docs/migracao.md) in Portuguese. To use the changes, check out this branch and build from source. The existing prebuilt images and the tracked web executable predate the fixes.
+
 License
 -------
 [AGPLv3](https://www.gnu.org/licenses/agpl-3.0.html)
@@ -69,7 +71,25 @@ From the repository root:
 $ ./build.sh
 ```
 
-This builds the `cohmetrix:noble` image using the local `Dockerfile`. From here you can run the full stack via `./run.sh` or use the pre-built Docker Hub image as described in the next section.
+This builds the `cohmetrix:noble` image using the local `Dockerfile`. Run the full stack via `./run.sh` if you have access to the PALAVRAS service.
+
+### Checking the local build
+
+After restoring PostgreSQL and extracting the tools bundle, run `tests/run_tests.sh test -- -q` against the newly built image. The regression suite uses 152 local metrics and controlled PALAVRAS fixtures. To run only the local metrics on a text, use `./run_minimal.sh "O gato preto dorme."`.
+
+The image registers the bundled MaltParser model directory in [`NLTK_DATA`](https://www.nltk.org/data.html). For a native installation, include the directory containing the trusted `ptmalt.linear-1.8.1.mco` in that variable alongside your existing NLTK data directories before starting Python.
+
+### Building the web executable
+
+For a Linux AMD64 release, use a separate build checkout. The last command replaces the tracked executable in that checkout. Run these commands before building `Dockerfile.nilcmetrix`.
+
+```sh
+go mod download all
+go test ./...
+./go-build.sh
+```
+
+For a Linux ARM64 image, use `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o nilcmetrix nilcmetrix.go ranking.go` for the last step. Match the image architecture to the executable.
 
 ### Screencasts
 

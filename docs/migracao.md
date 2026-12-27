@@ -21,7 +21,7 @@ Confira se as duas colunas antigas de densidade têm valores iguais antes de mig
 
 ## Persistência de resultados e anotações
 
-Os scripts `run_min.py` e `run_all.py` reservam o arquivo JSON com criação exclusiva. Quando o nome do segundo já existe, acrescentam `_1`, `_2` e assim por diante.
+Os seis scripts `run_min.py`, `run_all.py`, `run50.py`, `run156.py`, `runport.py` e `runcmp.py` reservam o arquivo JSON com criação exclusiva. Quando o nome do segundo já existe, acrescentam `_1`, `_2` e assim por diante.
 
 O diretório `FLAT_TREES` aceita árvores UTF-8 com o nome retornado por `text_metrics.tools.palavras_flat.flat_filename(t)`. A chave é o SHA-256 da entrada UTF-8 exata do analisador, com extensão `.flat`. Mantenha diretórios separados para cada versão ou configuração do analisador. Um arquivo antigo que só identifica o nome-base do documento provoca um erro explícito se faltar o arquivo verificável. Confira qual texto originou cada anotação antes de renomeá-la. Uma ausência completa continua seguindo a configuração do serviço.
 
