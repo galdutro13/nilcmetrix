@@ -104,7 +104,10 @@ class LxParser(Parser):
         if b"Couldn't instantiate escaper" in result.stderr:
             raise RuntimeError('LXParser could not load the token escaper')
         try:
-            trees = [Tree.fromstring(line) for line in result.stdout.decode('utf-8').splitlines()
+            # PTBEscapingProcessor encodes parentheses as -LRB- and -RRB-.
+            # A backslash before a closing bracket belongs to the terminal.
+            trees = [Tree.fromstring(line, leaf_pattern=r'[^\s()]+')
+                     for line in result.stdout.decode('utf-8').splitlines()
                      if line.startswith('(')]
         except ValueError as exc:
             raise RuntimeError('LXParser returned a malformed tree') from exc

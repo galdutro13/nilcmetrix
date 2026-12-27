@@ -105,3 +105,17 @@ def test_malt_batches_open_nlp_and_checks_graph_count(monkeypatch):
     tagger.tag_sents.assert_called_once_with(sentences)
     engine.parse_tagged_sents.assert_called_once_with(tags)
 
+
+@pytest.mark.parametrize("terminal", ["\\", "fim\\", "e\\/ou", "-LRB-", "-RRB-"])
+def test_lx_reads_literal_backslashes_at_the_end_of_a_ptb_terminal(monkeypatch, terminal):
+    parser = LxParser()
+    output = "(ROOT (S (P %s) (N fim)))\n" % terminal
+    monkeypatch.setattr(parser, "_cmd", lambda _: child(output))
+    assert parser.parse_sents([terminal + " fim"])[0].leaves() == [terminal, "fim"]
+
+
+def test_lx_does_not_hide_truncation_after_a_literal_backslash(monkeypatch):
+    parser = LxParser()
+    monkeypatch.setattr(parser, "_cmd", lambda _: child("(ROOT (S (P \\) (N fim))\n"))
+    with pytest.raises(RuntimeError, match="malformed tree"):
+        parser.parse_sents(["\\ fim"])
