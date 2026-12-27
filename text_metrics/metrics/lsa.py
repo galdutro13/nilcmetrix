@@ -375,14 +375,16 @@ def compute_lsa_spans(t, rp):
             past_sentences[0] = list(chain.from_iterable(beginning))
 
         past_vectors = [space.get_vector(sent) for sent in past_sentences]
-        curr_vector = space.get_vector(tokens[i])
+        # Nearly dependent sentences can require large, opposite coefficients.
+        # Keep both the solve and the reconstruction in double precision.
+        curr_vector = np.asarray(space.get_vector(tokens[i]), dtype=np.float64)
 
         # Project curr onto span(past_vectors). Equivalent to applying
         # the full projection matrix A · pinv(AᵀA) · Aᵀ to curr, but
         # without ever forming it: lstsq returns the coefficients, then
         # A @ coef gives the projection directly. Cosine is then a
         # straight dense computation.
-        A = np.asarray(past_vectors).T
+        A = np.asarray(past_vectors, dtype=np.float64).T
         coef, *_ = np.linalg.lstsq(A, curr_vector, rcond=None)
         projection = A @ coef
 
