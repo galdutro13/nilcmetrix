@@ -7,7 +7,7 @@ import pytest
 from text_metrics import DefaultResourcePool, Text
 from text_metrics.metrics.guten import PunctuationRatio, PunctuationDiversity
 from text_metrics.metrics.lsa import all_tokens
-from text_metrics.tools.palavras_flat import flat_filename, palavras_flat
+from text_metrics.tools.palavras_flat import palavras_flat
 
 
 @pytest.mark.parametrize("sample", [
@@ -49,6 +49,8 @@ def test_flat_and_temporal_requests_use_the_same_version_as_local_tokens():
         local.return_value.read.return_value = b""
         palavras_flat(both)
         assert parse_qs(local.call_args.args[1].decode())["sentence"] == p.sentences(both)
+    # The baseline has no cache-key helper. Check the request itself first.
+    from text_metrics.tools.palavras_flat import flat_filename
     assert flat_filename(both) == flat_filename(Text("Saiu amanhã."))
     with patch("text_metrics.resource_pool.getTemporalExpressions", side_effect=lambda s: s):
         assert p.temporal_expressions(both) == "Saiu amanhã."
