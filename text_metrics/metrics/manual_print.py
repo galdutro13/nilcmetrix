@@ -17,6 +17,8 @@
 from __future__ import unicode_literals, print_function, division
 import text_metrics
 from text_metrics import base
+from text_metrics.metrics import aic_palavras as _aic_palavras
+from text_metrics.tools.discourse import marker_types as _marker_types
 from text_metrics.tools import flat as _flat
 from text_metrics.tools.aic import simple_occurrences as _simple_occurrences
 from text_metrics.metrics import guten as _guten
@@ -27,7 +29,7 @@ from text_metrics.metrics.anaphoras import AnaphoricReferencesBase
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBaseList
 from text_metrics.metrics.ambiguity import AdjectiveAmbiguity, AdverbAmbiguity
 from text_metrics.metrics.ambiguity import NounAmbiguity, VerbAmbiguity
-from itertools import chain
+from itertools import chain, islice as _islice
 import re
 
 
@@ -667,59 +669,13 @@ class CoordinateClausesPredominance(base.Metric):
             return 0
 
 
-class SubordinateAdjectives(base.Metric):
+class SubordinateAdjectives(_aic_palavras.RelativeClauses):
+    """Razão de relativos <rel> por oração, idêntica a relative_clauses.
+
+    A chave histórica contém "predominance", mas o resultado é uma razão.
+    Para obter maioria estrita use int(razao > 0.5).
     """
-        ## Predominância de orações subordinadas adjetivas restritivas e
-        explicativas:
-
-        Retorna 1 se houver predominância de orações subordinadas restritivas
-        e explicativas, do contrário 0.
-
-        O desempenho da métrica é diretamente relacionado ao desempenho das
-        árvores flat geradas pelo parser PALAVRAS.
-
-        ### Exemplo:
-
-        *"Jamais teria chegado aqui, não fosse a gentileza de um homem que
-        passava naquele momento. O homem, que se considera racional, muitas
-        vezes age animalescamente."*
-
-        De 2 orações, 1 é iniciada por conjunções coordenadas (__e__) e não há
-        orações iniciadas por conjunções subordinadas, resultando no valor da
-        métrica de 1.
-    """
-
-    name = '''Ratio of Subordinate Adjectives Clauses to Coordinate and
-    Subordite Ones'''
     column_name = 'subordinate-adjectives_predominance'
-
-    def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        expression = re.compile('''
-                                <rel>|
-                                [que].*KS
-                                ''',
-                                re.VERBOSE)
-        expression2 = re.compile('''
-                                 KC|
-                                 KS|
-                                 <rel>
-                                 ''',
-                                 re.VERBOSE)
-        expression3 = re.compile('''
-                                .*<rel>|
-                                .*[que].*KS
-                                ''',
-                                 re.VERBOSE)
-        adjectives = len(re.findall(expression, flat))
-        for i in re.findall(expression3, flat):
-            # print(i)
-            pass
-        clauses = len(re.findall(expression2, flat))
-        try:
-            return adjectives / clauses
-        except ZeroDivisionError:
-            return 0
 
 
 class AdverbialsLevel1(base.Metric):
@@ -1063,13 +1019,7 @@ class DiscursivesMarks(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         marks = ['por um lado', 'por outro lado', 'em primeiro lugar', 'após', 'antes', 'depois', 'em seguida', 'seguidamente', 'até que', 'por último', 'para concluir', 'ou seja', 'isto é', 'quer dizer', 'por outras palavras', 'quer dizer', 'ou melhor', 'dizendo melhor', 'ou antes', 'como se pode ver', 'é o caso de', 'como vimos', 'quer isto dizer', 'significa isto que', 'não se pense que', 'pelo que referi anteriormente', 'de fato', 'na verdade', 'na realidade', 'com efeito', 'por exemplo', 'efetivamente', 'note-se que', 'repare-se', 'veja-se', 'mais concretamente', 'é evidente que', 'a meu ver', 'estou em crer que', 'em nosso entender', 'certamente', 'decerto', 'com toda a certeza', 'naturalmente', 'evidentemente', 'com isto', 'com isso', 'pretendemos', 'por outras palavras', 'ou seja', 'em resumo', 'em suma', 'em contrapartida', 'nem', 'tampouco', 'bem como', 'não só', 'mas também', 'além disso', 'mais ainda', 'igualmente', 'ainda', 'nesse cenário', 'nesse contexto', 'por ora', 'em vias de', 'com intuito de', 'em relação ao', 'ou', 'ora', 'seja', 'alternativamente', 'em alternativa', 'opcionalmente', 'mas', 'porém', 'todavia', 'contudo', 'no entanto', 'contrariamente', 'pelo contrário', 'embora', 'ainda que', 'mesmo que', 'conquanto', 'apesar de', 'malgrado', 'não obstante', 'mesmo assim', 'ainda assim', 'quando', 'mal', 'assim que', 'logo que', 'enquanto', 'entretanto', 'depois que', 'desde que', 'antes de', 'mais tarde', 'ao mesmo tempo', 'para', 'para que', 'a fim de', 'a fim de que', 'de modo', 'de forma a', 'com o objetivo de', 'com o propósito de', 'com vistas a', 'como', 'tal como', 'assim como', 'bem como', 'também', 'mais', 'menos do que', 'porque', 'visto que', 'dado que', 'como', 'uma vez que', 'já que', 'se', 'caso', 'desde que', 'a não ser que', 'contanto que', 'por isso', 'daí que', 'de tal forma', 'que', 'tanto', 'tal', 'tão', 'portanto', 'assim', 'logo', 'por conseguinte', 'concluindo', 'para concluir', 'em conclusão', 'em consequência', 'daí', 'então', 'deste modo', 'por isso', 'por este motivo', 'por esse motivo', 'dado que', 'por exemplo', 'a ilustrar', 'documentando', 'exemplificando', 'primeiro', 'primeiramente', 'em segundo lugar', 'em terceiro lugar', 'sintetizando', 'prosseguindo', 'concluindo', 'recapitulando', 'para começar', 'para concluir', 'a seguir', 'para encerrar', 'em seguida', 'concomitantemente', 'paralelamente', 'sobretudo', 'além de tudo', 'acima']
-        result = set()
-
-        for mark in marks:
-            if mark in t.analysis_content:
-                result.add(mark)
-
-        return list(result)
+        return _marker_types(t.analysis_content, marks, case_sensitive=True)
 
 
 class AdjacentDemonstrativePronounList(base.Metric):
@@ -2192,81 +2142,18 @@ class TalkToReader(base.Metric):
 
 
 class DiscourseVoices(base.Metric):
+    """Mostra até 12 ocorrências de atribuição em ordem textual.
+
+    Cada posição contribui no máximo uma vez. Reconhece segundo com <com>,
+    de acordo, diz que, disse que, disseram, afirma e afirmam. Por exemplo,
+    em "Segundo Ana, saiu." há uma atribuição em três palavras.
     """
-    ## Razão de vozes no discurso (Polifonia) por todas as palavras do texto.
-
-    Calcula a razão entre o número de vozes no discurso (Polifonia) e o
-    número de palavras do texto.
-
-    O desempenho da métrica é diretamente relacionado ao desempenho do
-    POS tagger do nlpnet.
-
-    ### Exemplo:
-
-    *"Segundo o relato do delator da operação lava-jato, foi roubado
-    dinheiro dos cofres públicos."*
-
-    Com 17 palavras (considerando descontração do = de + o, da = de + a,
-    e dos = de + os) e a presença de uma voz no discurso (__Segundo__), o
-    valor da métrica é 0,05
-    """
-
     name = 'Ratio of Discourse Voices to all Words'
     column_name = 'discourse_voices_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.analysis_content.lower()
-        flat = rp.palavras_flat(t)
-        lines = flat.split('\n')
-        ocorrencias = 0
-        words = 0
-        occur = []
-        expression = re.compile('''
-                                de=acordo|
-                                afirma|
-                                [segundo] <com>
-                                ''',
-                                re.VERBOSE)
-        for line in lines:
-            if len(line) > 10:
-                words += 1
-                ocorrencias += len(re.findall(expression, line))
-                for i in re.findall(expression, line):
-                    # print(i)
-                    if len(occur) < 12:
-                        occur += [i]
-        ocorrencias2 = sum(
-            [
-                lower.count('diz que'),
-                lower.count('disse que'),
-                lower.count('disseram'),
-                lower.count('afirma'),
-                lower.count('afirmam'),
-
-            ]
-        )
-        if lower.count('diz que') > 0:
-            # print('%d diz que'%lower.count('diz que'))
-            if len(occur) < 12:
-                occur += ['diz que']
-        if lower.count('disse que') > 0:
-            # print('%d disse que'%lower.count('disse que'))
-            if len(occur) < 12:
-                occur += ['disse que']
-        if lower.count('disseram') > 0:
-            # print('%d disseram'%lower.count('disseram'))
-            if len(occur) < 12:
-                occur += ['disseram']
-        if lower.count('afirma') > 0:
-            # print('%d afirma'%lower.count('afirma'))
-            if len(occur) < 12:
-                occur += ['afirma']
-        if lower.count('afirmam') > 0:
-            # print('%d afirmam'%lower.count('afirmam'))
-            if len(occur) < 12:
-                occur += ['afirmam']
-        # print(occur)
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return list(_islice(_flat.discourse_voices(data), 12))
 
 
 class NegationRatio(base.Metric):
@@ -2450,15 +2337,10 @@ class DiscourseMarkersEasy(base.Metric):
     column_name = 'discourse_markers_easy'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.analysis_content.lower()
         casos = ['e', 'se', 'que', 'ou', 'para', 'como', 'ora', 'mas', 'tão',
                  'também', 'tal', 'antes', 'por exemplo', 'quando', 'ainda', 'mal',
                  'porque', 'nem', 'tanto', 'primeiro']
-        result = []
-        for i in casos:
-            if i in lower:
-                result.append(i)
-        return result
+        return _marker_types(t.analysis_content, casos)
 
 
 class DiscourseMarkersMedium(base.Metric):
@@ -2480,15 +2362,10 @@ class DiscourseMarkersMedium(base.Metric):
     column_name = 'discourse_markers_medium'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.analysis_content.lower()
         casos = ['logo', 'caso', 'assim', 'ou seja', 'então', 'por isso',
                  'para isso', 'após', 'porém', 'enquanto', 'antes de',
                  'já que', 'quer dizer']
-        result = []
-        for i in casos:
-            if i in lower:
-                result.append(i)
-        return result
+        return _marker_types(t.analysis_content, casos)
 
 
 class DiscourseMarkersHard(base.Metric):
@@ -2510,7 +2387,6 @@ class DiscourseMarkersHard(base.Metric):
     column_name = 'discourse_markers_hard'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.analysis_content.lower()
         casos = ['embora', 'mas também', 'até que', 'na verdade', 'assim como',
                  'acima', 'daí', 'portanto', 'no entanto', 'não só',
                  'apesar de', 'mesmo que', 'em seguida', 'ao mesmo tempo',
@@ -2528,11 +2404,7 @@ class DiscourseMarkersHard(base.Metric):
                  'tampouco', 'em consequência', 'na realidade', 'efetivamente',
                  'de tal forma', 'como vimos', 'por esse motivo', 'a ilustrar',
                  'primeiramente']
-        result = []
-        for i in casos:
-            if i in lower:
-                result.append(i)
-        return result
+        return _marker_types(t.analysis_content, casos)
 
 
 class DiscourseMarkersVeryHard(base.Metric):
@@ -2589,7 +2461,6 @@ class DiscourseMarkersVeryHard(base.Metric):
     column_name = 'discourse_markers_veryhard'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.analysis_content.lower()
         casos = ['com efeito', 'daí que', 'em terceiro lugar', 'concluindo',
                  'paralelamente', 'ou antes', 'nesse contexto',
                  'em contrapartida', 'visto que', 'como se pode ver',
@@ -2609,11 +2480,7 @@ class DiscourseMarkersVeryHard(base.Metric):
                  'não obstante', 'em conclusão', 'a meu ver', 'com vistas a',
                  'alternativamente', 'deste modo', 'malgrado', 'com isto',
                  'veja-se', 'em suma']
-        result = []
-        for i in casos:
-            if i in lower:
-                result.append(i)
-        return result
+        return _marker_types(t.analysis_content, casos)
 
 
 class ManualPrint(base.Category):

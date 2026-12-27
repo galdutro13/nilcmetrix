@@ -86,3 +86,19 @@ Com uma e duas proposições em sentenças de duas e cinco palavras, respectivam
 ## Contagens no Manual
 
 A proporção de adjetivos usa todas as ocorrências, inclusive as que excedem o limite de exibição. Nas consultas a Biderman, `SimpleWords` considera palavras de conteúdo e `SimpleVerbs` considera verbos, auxiliares e particípios. Cada posição contribui no máximo uma vez, mesmo se o léxico repetir uma entrada. Ambas procuram o lema contextual com a mesma regra de caixa do catálogo. Uma população vazia retorna zero. As listas de `ManualPrint` mostram as 12 primeiras formas correspondentes na ordem do texto.
+
+## Discurso e orações relativas nas interfaces auxiliares
+
+`Manual` divide as ocorrências de marcadores de níveis 3, 4 e 5 pelo número de **sentenças**. Dez marcadores numa sentença dão 10. Sem sentenças, devolve zero. O cálculo não requer PALAVRAS. Espaços horizontais repetidos são admitidos dentro de uma expressão. Pontuação e quebras de linha interrompem a expressão. Um termo hifenizado continua sendo uma unidade. Assim, “até” não ocorre em “matéria”.
+
+`ManualPrint` lista cada tipo presente uma vez na ordem do inventário. As quatro listas de dificuldade e os três níveis numéricos ignoram a caixa. `DiscursivesMarks` mantém a consulta sensível à caixa. As listas e os níveis têm inventários próprios.
+
+Em `DiscourseVoices`, a unidade é a posição na análise FLAT. O denominador é o número de palavras anotadas, excluída a pontuação. Contam-se o lema “segundo” com a etiqueta `<com>`, “de acordo” (também como `de=acordo`), “diz que”, “disse que”, “disseram”, “afirma” e “afirmam”. As formas verbais exigem classe `V`. “Afirmou”, “afirmaria” e “reafirma” ficam fora. A saída de inspeção mostra até 12 ocorrências na ordem do texto. A interpretação ainda depende dos rótulos do PALAVRAS e do inventário de expressões.
+
+### SubordinateAdjectives
+
+`Manual` e `ManualPrint` mantêm a chave histórica `subordinate-adjectives_predominance`. As duas classes herdam o cálculo numérico de [RelativeClauses](../text_metrics/metrics/aic_palavras.py). O valor é a **razão** entre palavras com a etiqueta `<rel>` e verbos de classe `V` sem `<aux>`. Sem orações identificadas, o resultado é zero. Para obter um indicador de maioria estrita, use `int(razao > 0.5)` sobre o valor sem arredondamento. Uma razão de 1/2 indica empate.
+
+A [nota dos desenvolvedores em RelativeSubordinateClauses](https://github.com/galdutro13/nilcmetrix/blob/5416e430747530e0054a45259329a306d37c8b69/text_metrics/metrics/guten_palavras.py#L1395-L1443) explica a retirada da métrica redundante. Conjunções coordenam também sintagmas e as subordinativas deixam de fora várias orações. A contagem anterior de `KC`, `KS` e relativos no denominador não é comparável ao novo resultado. Em “Disse que saiu”, com `[que] KS`, o valor é 0/2. Em “O livro que li sumiu”, com `[que] <rel>`, é 1/2. O exemplo da classe desativada dá 6/13, aproximadamente 0,462.
+
+Uma etiqueta de relativo pode ocorrer fora de uma oração relativa. A estimativa preserva essa limitação do catálogo e pode superestimar a quantidade de orações. Use somente uma das duas colunas equivalentes em um modelo.

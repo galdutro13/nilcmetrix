@@ -206,3 +206,22 @@ def temporal_ratio(text, flat, expressions):
         _log.info('ADVL: %d temporal occurrence(s) without an aligned head', len(spans - linked))
     return len(hits) / len(heads)
 
+
+
+def discourse_voices(data):
+    """Yield at most one attribution per position, in FLAT order."""
+    for sentence in data.sentences:
+        for i, word in enumerate(sentence):
+            if not word.pos:
+                continue
+            form = word.form.lower()
+            following = sentence[i + 1] if i + 1 < len(sentence) else None
+            next_form = following.form.lower() if following and following.pos else ''
+            if word.lemma.lower() == 'segundo' and 'com' in word.secondary:
+                yield 'segundo'
+            elif form == 'de=acordo' or (form == 'de' and next_form == 'acordo'):
+                yield 'de acordo'
+            elif word.pos == 'V' and form in ('afirma', 'afirmam', 'disseram'):
+                yield form
+            elif word.pos == 'V' and form in ('diz', 'disse') and next_form == 'que':
+                yield form + ' que'
