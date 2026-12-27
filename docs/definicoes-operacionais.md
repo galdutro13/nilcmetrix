@@ -45,3 +45,29 @@ A leitura de FLAT separa forma, lema, classe, morfologia, marcas secundárias e 
 - **Distância até o verbo**. Em declarativas e interrogativas, a contagem para antes do verbo pleno, mesmo quando precedido por auxiliar. A pontuação anterior entra na conta conforme os exemplos da documentação.
 
 Os 20 casos de [anotações sintéticas](../tests/flat_controls.json) contêm 154 valores declarados para 48 métricas. As verificações não substituem validação contra uma versão identificada do analisador.
+
+## Consulta ao separador Silva
+
+A API legada `separate(palavra)` devolve uma lista e preserva a caixa das letras. Quando não há vogal reconhecida, o único item contém a grafia fornecida. O tamanho dessa lista isoladamente não comprova que se trata de um monossílabo.
+
+Para distinguir as situações, use a consulta de estado.
+
+~~~python
+from text_metrics.tools.syllable import Silva2011SyllableSeparator
+
+s = Silva2011SyllableSeparator()
+assert s.separate("DVD") == ["DVD"]
+assert s.separate_with_status("DVD").status == "indeterminate"
+assert s.separate_with_status("pão").status == "ok"
+assert s.separate_with_status("design").syllables == ["de", "sign"]
+~~~
+
+| Estado | Interpretação |
+| --- | --- |
+| `ok` | Houve vogal reconhecida e a regra retornou uma divisão. A qualidade linguística depende das regras do separador. |
+| `indeterminate` | A entrada não contém vogais do inventário. O item devolvido preserva a grafia. Não se infere pronúncia nem se contam nomes de letras. |
+| `empty` | A cadeia vazia produz uma lista vazia. |
+
+Uma falha durante a execução das regras continua a lançar exceção. As fronteiras avançam além das vogais já consumidas e deixam as consoantes finais na última sílaba. O separador padrão do catálogo continua sendo CECI.
+
+Os programas auxiliares aceitam uma palavra ou dois arquivos de linhas alinhadas. Por exemplo, use `python -m text_metrics.tools.syllable.ceci casa` ou `python -m text_metrics.tools.syllable.silva2011 palavras.txt divisoes.txt`. O segundo arquivo contém sílabas separadas por hífen, uma palavra por linha.

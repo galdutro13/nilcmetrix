@@ -18,76 +18,43 @@
 # Authors:  Alessandro Bokan <alessandro.bokan@gmail.com>
 from __future__ import unicode_literals, print_function, division
 
-def case1(w, p, p0, pVt, k, c):
-    w = w[:p[k] + 1] + '-' + w[p[k] + 1:]
-    p0 = p[k] + 1
-    k = k + 1 if k + 1 < len(p) else k
+
+def _split(w, p, pVt, k, c, width):
+    """Advance past *all* vowels absorbed by the new syllable.
+
+    Only the current position is adjusted for the c inserted hyphens. Future
+    positions still refer to the original word. Never cut off a final cluster
+    of consonants, which has no nucleus to form another syllable.
+    """
+    boundary = p[k] + width
+    k += 1
+    while k < len(p) and p[k] + c < boundary:
+        k += 1
+    if k == len(p):
+        return w, len(w), k, c, p, pVt
+    w = w[:boundary] + '-' + w[boundary:]
     c += 1
-    p[k] = p[k] + c
-    pVt += 1
-    return w, p0, k, c, p, pVt
+    p[k] += c
+    return w, boundary, k, c, p, pVt + 1
+
+
+def case1(w, p, p0, pVt, k, c):
+    return _split(w, p, pVt, k, c, 1)
 
 
 def case2(w, p, p0, pVt, k, c):
-    w = w[:p[k] + 2] + '-' + w[p[k] + 2:]
-    p0 = p[k] + 2
-    k = k + 1 if k + 1 < len(p) else k
-    c += 1
-    p[k] = p[k] + c
-    pVt += 1
-    return w, p0, k, c, p, pVt
-
-
-def case3(w, p, p0, pVt, k, c):
-    w = w[:p[k] + 1] + '-' + w[p[k] + 1:]
-    p0 = p[k] + 1
-    k += 1
-    c += 1
-    p[k] = p[k] + c
-    pVt += 1
-    return w, p0, k, c, p, pVt
-
-
-def case4(w, p, p0, pVt, k, c):
-    w = w[:p[k] + 2] + '-' + w[p[k] + 2:]
-    p0 = p[k] + 2
-    k = k + 1 if k + 1 < len(p) else k
-    c += 1
-    p[k] = p[k] + c
-    pVt += 1
-    return w, p0, k, c, p, pVt
+    return _split(w, p, pVt, k, c, 2)
 
 
 def case5(w, p, p0, pVt, k, c):
-    w = w[:p[k] + 3] + '-' + w[p[k] + 3:]  # Case 5
-    p0 = p[k] + 3
-    k += 1
-    c += 1
-    p[k] = p[k] + c
-    pVt += 1
-    return w, p0, k, c, p, pVt
+    return _split(w, p, pVt, k, c, 3)
 
 
 def case6(w, p0):
-    p0 += len(w) - 1
-    return p0
+    return p0 + len(w) - 1
 
 
-def case7(w, p, p0, pVt, k, c):
-    w = w[:p[k] + 3] + '-' + w[p[k] + 3:]  # Case 5
-    p0 = p[k] + 3
-    k += 1
-    c += 1
-    p[k] = p[k] + c
-    pVt += 1
-    return w, p0, k, c, p, pVt
-
-
-def case8(w, p, p0, pVt, k, c):
-    w = w[:p[k] + 1] + '-' + w[p[k] + 1:]
-    p0 = p[k] + 1
-    k += 1
-    c += 1
-    p[k] = p[k] + c
-    pVt += 1
-    return w, p0, k, c, p, pVt
+# Keep the case numbers from Silva's rule table.
+case3 = case8 = case1
+case4 = case2
+case7 = case5
