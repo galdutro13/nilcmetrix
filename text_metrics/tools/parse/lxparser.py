@@ -21,7 +21,6 @@ from nltk.tree import Tree
 import subprocess
 from text_metrics.profiling import timed_block
 import tempfile
-import codecs
 import re
 import os
 
@@ -44,7 +43,7 @@ class LxParser(Parser):
         return ['java', '-Xmx500m', '-cp',
                 config['LX_STANFORD_PATH'] + '/stanford-parser.jar',
                 'edu.stanford.nlp.parser.lexparser.LexicalizedParser',
-                '-escaper', 'edu.stanford.nlp.process.PTBEscapingProcessor'
+                '-escaper', 'edu.stanford.nlp.process.PTBEscapingProcessor',
                 '-tokenized', '-sentences', 'newline', '-outputFormat',
                 'oneline', '-uwModel',
                 'edu.stanford.nlp.parser.lexparser.BaseUnknownWordModel',
@@ -80,33 +79,40 @@ class LxParser(Parser):
         :returns: a list of nltk.tree.Tree objects, one for each tree generated
             by LXParser.
         """
-        fdesc, input_file_path = tempfile.mkstemp(text=True)
-        os.close(fdesc)
-
-        with codecs.open(input_file_path, mode='w', encoding='utf-8') as infile:
-            infile.write('\n'.join(sents))
-
-        return_value = self.run(input_file_path)
-        os.remove(input_file_path)
-
-        return return_value
+        sents = list(sents)
+        if not sents:
+            return []
+        fd, filename = tempfile.mkstemp(text=True)
+        try:
+            with os.fdopen(fd, 'w', encoding='utf-8') as infile:
+                infile.write('\n'.join(sents))
+            return self.run(filename)
+        finally:
+            os.remove(filename)
 
     def run(self, filename):
-        """Runs the parser for a file.
-
-        :filename: the file containing the sentences to be analyzed.
-        :returns: a list of nltk.tree.Tree objects, one for each tree generated
-            by LXParser.
-        """
-
+        """Return one tree per input line or report an analysis failure."""
+        with open(filename, encoding='utf-8') as src:
+            expected = sum(1 for _ in src)
+        if not expected:
+            return []
         with timed_block("jvm.stanford"):
-            p = subprocess.Popen(self._cmd(filename),
-                                 stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT)
-            raw_lines = p.communicate()[0].decode('utf-8').split('\n')
-        tree_lines = [line for line in raw_lines if line.startswith('(')]
-        trees = [Tree.fromstring(line) for line in tree_lines]
-
+            try:
+                result = subprocess.run(self._cmd(filename), capture_output=True, check=True)
+            except (OSError, subprocess.CalledProcessError) as exc:
+                raise RuntimeError('LXParser failed to process input') from exc
+        if b"Couldn't instantiate escaper" in result.stderr:
+            raise RuntimeError('LXParser could not load the token escaper')
+        try:
+            # PTBEscapingProcessor encodes parentheses as -LRB- and -RRB-.
+            # A backslash before a closing bracket belongs to the terminal.
+            trees = [Tree.fromstring(line, leaf_pattern=r'[^\s()]+')
+                     for line in result.stdout.decode('utf-8').splitlines()
+                     if line.startswith('(')]
+        except ValueError as exc:
+            raise RuntimeError('LXParser returned a malformed tree') from exc
+        if len(trees) != expected or any(not tree.leaves() for tree in trees):
+            raise RuntimeError(f'LXParser expected {expected} nonempty trees, got {len(trees)}')
         return trees
 
 

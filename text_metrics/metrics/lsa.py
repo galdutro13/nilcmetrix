@@ -166,7 +166,7 @@ class LsaSentenceAllMean(LsaBase):
         return sum(similarities) / len(similarities) if similarities else 0
 
 
-class LsaSentenceAllStd(LsaBase):
+class LsaSentenceAllStd(LsaSentenceAllMean):
     """
         ## LSA: desvio padrão entre sentenças todos os pares de sentenças
 
@@ -190,16 +190,8 @@ class LsaSentenceAllStd(LsaBase):
         O desvio padrão entre esses valores é 0,14.
     """
 
-    name = 'LSA sentence all (within paragraph) std'
+    name = 'LSA sentence all std'
     column_name = 'lsa_all_std'
-
-    def get_pairs(self, t, rp):
-        for paragraph in rp.paragraphs(t):
-            sentences = senter.tokenize(paragraph)
-            tokens = [word_tokenize(sent) for sent in sentences]
-
-            for s1, s2 in all_pairs(tokens):
-                yield s1, s2
 
     def get_value(self, similarities):
         return np.array(similarities).std()
@@ -374,7 +366,8 @@ def compute_lsa_spans(t, rp):
         past_sentences = tokens[:i]
         span_dim = len(past_sentences)
 
-        if span_dim > num_topics - 1:
+        # At equality the prefix would be empty and erase the first vector.
+        if span_dim > num_topics:
             # It's not clear, from the papers I read, what should be done
             # in this case. I did what seemed to not imply in loosing
             # information.
@@ -382,14 +375,16 @@ def compute_lsa_spans(t, rp):
             past_sentences[0] = list(chain.from_iterable(beginning))
 
         past_vectors = [space.get_vector(sent) for sent in past_sentences]
-        curr_vector = space.get_vector(tokens[i])
+        # Nearly dependent sentences can require large, opposite coefficients.
+        # Keep both the solve and the reconstruction in double precision.
+        curr_vector = np.asarray(space.get_vector(tokens[i]), dtype=np.float64)
 
         # Project curr onto span(past_vectors). Equivalent to applying
         # the full projection matrix A · pinv(AᵀA) · Aᵀ to curr, but
         # without ever forming it: lstsq returns the coefficients, then
         # A @ coef gives the projection directly. Cosine is then a
         # straight dense computation.
-        A = np.asarray(past_vectors).T
+        A = np.asarray(past_vectors, dtype=np.float64).T
         coef, *_ = np.linalg.lstsq(A, curr_vector, rcond=None)
         projection = A @ coef
 

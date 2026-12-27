@@ -15,12 +15,14 @@ brwac_size = 2691373903
 def brwac_frequencies():
     with codecs.open(config['FREQUENCIES_BRWAC'], encoding='utf-8') as f:
         ret = {}
-        for line in f.readlines():
-            key = ('%s_%s' % (line.split('\t')[0], line.split('\t')[2][0:-1])).lower()
-            val = int(line.split('\t')[1])
-            norm_freq = val * 1000000 / brwac_size
-            log_freq = round(math.log(norm_freq, 10) + 3, 3)
-            ret[key] = log_freq
+        for line in f:
+            word, count, tag = line.rstrip('\r\n').split('\t')
+            key = ('%s_%s' % (word, tag)).lower()
+            ret[key] = ret.get(key, 0) + int(count)
+        # Pool case variants of the same word and POS before the logarithm.
+        for key, count in ret.items():
+            norm_freq = count * 1000000 / brwac_size
+            ret[key] = round(math.log(norm_freq, 10) + 3, 3)
         return ret
 
 

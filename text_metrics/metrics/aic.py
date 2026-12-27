@@ -16,8 +16,9 @@
 
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
+from text_metrics.tools.aic import in_biderman
+from text_metrics.tools.stemmers import contextual_lemma
 from text_metrics.resource_pool import rp as default_rp
-from text_metrics.tools import pos_tagger
 import re
 
 
@@ -71,12 +72,13 @@ class SimpleWords(base.Metric):
     column_name = 'simple_word_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        sw = rp.simple_words()
-        content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
-        content_words = list(map(lambda t: t[0], content_tokens))
-        word_lemmas = [rp.stemmer().get_lemma(word.lower()) for word in content_words]
-        count = sum(1 for word in word_lemmas if word in sw)
-        return count / len(content_words)
+        pos_tagger = rp.pos_tagger()
+        inventory = set(rp.simple_words())
+        stemmer = rp.stemmer()
+        tokens = [tok for tok in rp.tagged_words(t) if pos_tagger.tagset.is_content_word(tok)]
+        count = sum(in_biderman(inventory, word, contextual_lemma(stemmer, word, tag))
+                    for word, tag in tokens)
+        return count / len(tokens) if tokens else 0
 
 
 class FirstPersonPronouns(base.Metric):
@@ -183,7 +185,7 @@ class SecondPersonPronouns(base.Metric):
         pessoais do texto.
 
         **Definição dos termos que aparecem na descrição da métrica**: pronomes pessoais são: eu, tu, você, ele, ela,
-        nós, vós, vocês, eles, elas. Pronomes pessoais de segunda pessoa são: tu e vós.
+        nós, vós, vocês, eles, elas. A segunda pessoa do discurso inclui tu, vós, você e vocês.
 
         **Forma de cálculo da métrica**: contam-se as ocorrências de pronomes pessoais de segunda pessoa e divide-se
         pelo total de pronomes pessoais.
@@ -192,13 +194,7 @@ class SecondPersonPronouns(base.Metric):
 
         **Limitações da métrica**:
 
-        **Crítica**:
-
-            1) Para identificar a segunda pessoa, é preciso incluir os pronomes pessoais “você” e “vocês”, que usam a
-            flexão verbal de terceira pessoa, mas são efetivamente segundas pessoas no discurso.
-
-            2) A métrica não está contando os pronomes pessoais “você” e “vocês” em nenhuma das pessoas, mas está
-            computando-os no total de pronomes.
+        “Você” e “vocês” designam o interlocutor e recebem flexão verbal de terceira pessoa.
 
         **Projeto**: AIC
 
@@ -224,6 +220,7 @@ class SecondPersonPronouns(base.Metric):
                 [
                     words.count('tu'),
                     words.count('você'),
+                    words.count('vocês'),
                     words.count('vós'),
                 ]
             ) / sum(
@@ -287,7 +284,6 @@ class ThirdPersonPronouns(base.Metric):
         try:
             return sum(
                 [
-                    words.count('vocês'),
                     words.count('ele'),
                     words.count('ela'),
                     words.count('eles'),

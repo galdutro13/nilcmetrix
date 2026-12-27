@@ -16,9 +16,14 @@
 
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
+from text_metrics.metrics import aic_palavras as _aic_palavras
+from text_metrics.tools.discourse import markers_per_sentence as _markers_per_sentence
+from text_metrics.tools import flat as _flat
+from text_metrics.tools.aic import simple_occurrences as _simple_occurrences
+from text_metrics.metrics import guten as _guten
+from text_metrics.tools.conjuncoes_fund import conjunction_matches
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen, count_occurrences_for_all
-from text_metrics.tools import pos_tagger
 from text_metrics.metrics.basic_counts import Sentences
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBase
 from text_metrics.metrics.ambiguity import AdjectiveAmbiguity, AdverbAmbiguity
@@ -48,20 +53,11 @@ class EasyConjunctions(base.Metric):
     column_name = 'easy_conjunctions_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        conj = rp._conjuncoes_fund1()
-        lower = ' '.join([' '] + [i.lower() for i in rp.all_words(t)] + [' '])
-        count = 0
-        occur = []
-        for c in conj:
-            count += lower.count(' ' + c + ' ') * len(c.split())
-            if lower.count(' ' + c + ' ') * len(c.split()) > 0:
-                if len(occur) < 12:
-                    occur += [c]
-        print(occur)
-        try:
-            return count / len(rp.all_words(t))
-        except ZeroDivisionError:
-            return 0
+        sentences = rp.words_in_sents(t)
+        matches = list(conjunction_matches(sentences, rp.conjuncoes_fund1()))
+        print(list(dict.fromkeys(' '.join(m) for m in matches))[:12])
+        total = sum(map(len, sentences))
+        return sum(map(len, matches)) / total if total else 0
 
 
 class HardConjunctions(base.Metric):
@@ -85,19 +81,11 @@ class HardConjunctions(base.Metric):
     column_name = 'hard_conjunctions_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        conj = rp._conjuncoes_fund2()
-        lower = ' '.join([' '] + [i.lower() for i in rp.all_words(t)] + [' '])
-        count = 0
-        occur = []
-        for c in conj:
-            count += lower.count(' ' + c + ' ') * len(c.split())
-            if len(occur) < 12:
-                occur += [c]
-        print(occur)
-        try:
-            return count / len(rp.all_words(t))
-        except ZeroDivisionError:
-            return 0
+        sentences = rp.words_in_sents(t)
+        matches = list(conjunction_matches(sentences, rp.conjuncoes_fund2()))
+        print(list(dict.fromkeys(' '.join(m) for m in matches))[:12])
+        total = sum(map(len, sentences))
+        return sum(map(len, matches)) / total if total else 0
 
 
 class DifficultWords25(base.Metric):
@@ -267,13 +255,14 @@ class AdjectiveRatio(base.Metric):
 
         Com 6 adjetivos (__polêmico__, __municipais__, __estaduais__,
         __federais__, __solares__ e __anuais__) e 95 palavras, a Taxa de
-        adjetivos é 63,157 (número de adjetivos/número de palavras).
+        adjetivos é 6/95, aproximadamente 0,06316.
     """
 
     name = 'Adjective Ratio'
     column_name = 'adjective_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         occur = []
         count = 0
@@ -283,7 +272,8 @@ class AdjectiveRatio(base.Metric):
             if count <= 12:
                 occur += [i[0]]
         print(occur)
-        return ilen(adjectives) / ilen(rp.all_words(t))
+        words = ilen(rp.all_words(t))
+        return count / words if words else 0
 
 
 class ContentWordsAmbiguity(base.Metric):
@@ -309,10 +299,10 @@ class ContentWordsAmbiguity(base.Metric):
     column_name = 'content_words_ambiguity'
 
     def value_for_text(self, t, rp=default_rp):
-        adjectives = AdjectiveAmbiguity().value_for_text(t)
-        adverbs = AdverbAmbiguity().value_for_text(t)
-        nouns = NounAmbiguity().value_for_text(t)
-        verbs = VerbAmbiguity().value_for_text(t)
+        adjectives = AdjectiveAmbiguity().value_for_text(t, rp)
+        adverbs = AdverbAmbiguity().value_for_text(t, rp)
+        nouns = NounAmbiguity().value_for_text(t, rp)
+        verbs = VerbAmbiguity().value_for_text(t, rp)
         palavras = len(rp.all_words(t))
         try:
             return (adjectives + adverbs + nouns + verbs) / palavras
@@ -326,29 +316,22 @@ class SimpleWords(base.Metric):
 
         Calcula-se a taxa de palavras simples sobre o total de palavras de
         conteúdo do texto.
-        É utilizada a lista de palavras simples da XXXXXXX
+        É utilizada a lista de palavras simples da Biderman
 
         ### Exemplo:
 
         *"O menino colou na prova, embora soubesse que poderia ser pego."*
 
-        VALIDAR LISTA
+        Cada ocorrência é consultada pelo lema contextual.
     """
 
     name = 'Ratio of Simple Words'
     column_name = 'simple_word_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        sw = rp.simple_words()
-        content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
-        content_words = list(map(lambda t: t[0], content_tokens))
-        count = 0
-        for word in sw:
-            if word in content_words:
-                count += 1
-                if count <= 12:
-                    print(word)
-        return count / len(content_words)
+        matches, total = _simple_occurrences(t, rp)
+        print(matches[:12])
+        return len(matches) / total if total else 0
 
 
 class SimpleVerbs(base.Metric):
@@ -356,35 +339,22 @@ class SimpleVerbs(base.Metric):
     ## Taxa de verbos simples.
 
     Calcula-se a razão de verbos simples sobre os verbos do texto.
-    É utilizada a lista de palavras simples da XXXXXXX
+    É utilizada a lista de palavras simples da Biderman
 
     ### Exemplo:
 
     *"O menino colou na prova, embora soubesse que poderia ser pego."*
 
-    VALIDAR LISTA
+    Cada ocorrência é consultada pelo lema contextual.
     """
 
     name = 'Ratio of Simple Verbs'
     column_name = 'simple_verb_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        sw = rp.simple_words()
-        verbs = [t for t in rp.tagged_words(t)
-                 if pos_tagger.tagset.is_verb(t) or
-                 pos_tagger.tagset.is_auxiliary_verb(t) or
-                 pos_tagger.tagset.is_participle(t)]
-        verbs = list(map(lambda t: t[0], verbs))
-        count = 0
-        occur = []
-        for word in sw:
-            if word in verbs:
-                print(word)
-                count += 1
-                if count <= 12:
-                    occur += [word]
-        print(occur)
-        return count / len(verbs)
+        matches, total = _simple_occurrences(t, rp, verbs_only=True)
+        print(matches[:12])
+        return len(matches) / total if total else 0
 
 
 class WordsPerSentence(base.Metric):
@@ -414,8 +384,8 @@ class WordsPerSentence(base.Metric):
     column_name = 'words_per_sentence'
 
     def value_for_text(self, t, rp=default_rp):
-        print('%d palavras e %d sentenças'%(Words().value_for_text(t), Sentences().value_for_text(t)))
-        return Words().value_for_text(t) / Sentences().value_for_text(t)
+        print('%d palavras e %d sentenças'%(Words().value_for_text(t, rp), Sentences().value_for_text(t, rp)))
+        return Words().value_for_text(t, rp) / Sentences().value_for_text(t, rp)
 
 
 class NotSVO(base.Metric):
@@ -439,22 +409,10 @@ class NotSVO(base.Metric):
     column_name = 'non_svo_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        lines = flat.split('\n')
-        count = 0
-        found = False
-        for line in lines:
-            if ('@ADVL>' in line or 'APP' in line or '<SUBJ' in line) and not found:
-                found = True
-                count += 1
-            if ' V ' in line and '<aux>' not in line:
-                found = False
-        nverbs = flat.count(' V ') - flat.count('<aux>')
-        try:
-            print('%d não SVO de um total de %d orações'%(count, nverbs))
-            return count / nverbs
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        count = data.directed_clauses('ACC>', '<SUBJ')
+        print('%d não SVO de um total de %d orações' % (count, data.clauses))
+        return _flat.ratio(count, data.clauses)
 
 
 class CoordinateClausesPredominance(base.Metric):
@@ -492,58 +450,13 @@ class CoordinateClausesPredominance(base.Metric):
             return 0
 
 
-class SubordinateAdjectives(base.Metric):
+class SubordinateAdjectives(_aic_palavras.RelativeClauses):
+    """Razão de relativos <rel> por oração, idêntica a relative_clauses.
+
+    A chave histórica contém "predominance", mas o resultado é uma razão.
+    Para obter maioria estrita use int(razao > 0.5).
     """
-        ## Predominância de orações subordinadas adjetivas restritivas e
-        explicativas:
-
-        Retorna 1 se houver predominância de orações subordinadas restritivas
-        e explicativas, do contrário 0.
-
-        O desempenho da métrica é diretamente relacionado ao desempenho das
-        árvores flat geradas pelo parser PALAVRAS.
-
-        ### Exemplo:
-
-        *"Jamais teria chegado aqui, não fosse a gentileza de um homem que
-        passava naquele momento. O homem, que se considera racional, muitas
-        vezes age animalescamente."*
-
-        De 2 orações, 1 é iniciada por conjunções coordenadas (__e__) e não há
-        orações iniciadas por conjunções subordinadas, resultando no valor da
-        métrica de 1.
-    """
-
-    name = '''Ratio of Subordinate Adjectives Clauses to Coordinate and
-    Subordite Ones'''
     column_name = 'subordinate-adjectives_predominance'
-
-    def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        expression = re.compile('''
-                                <rel>|
-                                [que].*KS
-                                ''',
-                                re.VERBOSE)
-        expression2 = re.compile('''
-                                 KC|
-                                 KS|
-                                 <rel>
-                                 ''',
-                                 re.VERBOSE)
-        expression3 = re.compile('''
-                                .*<rel>|
-                                .*[que].*KS
-                                ''',
-                                re.VERBOSE)
-        adjectives = len(re.findall(expression, flat))
-        for i in re.findall(expression3, flat):
-            print(i)
-        clauses = len(re.findall(expression2, flat))
-        try:
-            return adjectives / clauses
-        except ZeroDivisionError:
-            return 0
 
 
 class AdverbialsLevel1(base.Metric):
@@ -565,7 +478,7 @@ class AdverbialsLevel1(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -725,15 +638,10 @@ class TemporalAdjunctRatio(base.Metric):
     column_name = 'temporal_adjunct_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        adjuncts = re.findall('ADVL', flat)
-        temporals = rp.temporal_expressions(t)
-        for i in temporals:
-            print(i)
-        try:
-            return len(temporals) / len(adjuncts)
-        except ZeroDivisionError:
-            return 0
+        expressions = rp.temporal_expressions(t)
+        for expression in expressions:
+            print(expression)
+        return _flat.temporal_ratio(t.analysis_content, rp.palavras_flat(t), expressions)
 
 
 class RelativePronounsDiversity(base.Metric):
@@ -801,7 +709,7 @@ class AdverbialsLevel2(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -878,82 +786,8 @@ class AdverbialsLevel2(base.Metric):
             return 0
 
 
-class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
-    """
-        ## Referência Anafórica de Pronomes Demonstrativos em Sentenças
-        Adjacentes:
-
-        Proporção de referências anafóricas de pronomes demonstrativos entre
-        sentenças adjacentes.
-
-        ### Exemplo:
-
-        *"Dentro do lago, existem peixes, como a traíra e o dourado. Nele,
-        também existe a palometa, um tipo de piranha. Ela é uma espécie
-        carnívora que se alimenta de peixes."*
-    """
-    referents = {r'^este$': 'ms',
-                 r'^estes$': 'mp',
-                 r'^esta$': 'fs',
-                 r'^estas$': 'fp',
-                 r'^isto$': 'ms',
-                 r'^esse$': 'ms',
-                 r'^esses$': 'mp',
-                 r'^essa$': 'fs',
-                 r'^essas$': 'fp',
-                 r'^nesse$': 'ms',
-                 r'^nesses$': 'mp',
-                 r'^nessa$': 'fs',
-                 r'^nessas$': 'fp',
-                 r'^neste$': 'ms',
-                 r'^nestes$': 'mp',
-                 r'^nesta$': 'fs',
-                 r'^nestas$': 'fp',
-                 r'^isso$': 'ms',
-                 r'^nisso$': 'ms',
-                 r'^nisto$': 'ms',
-                 r'^aquele$': 'ms',
-                 r'^aqueles$': 'mp',
-                 r'^aquela$': 'fs',
-                 r'^aquelas$': 'fp',
-                 r'^aquilo$': 'ms',
-                 r'^naquele$': 'ms',
-                 r'^naqueles$': 'mp',
-                 r'^naquela$': 'fs',
-                 r'^naquelas$': 'fp',
-                 r'^naquilo$': 'sm',
-                 r'^deste$': 'ms',
-                 r'^destes$': 'mp',
-                 r'^desta$': 'fs',
-                 r'^destas$': 'fp',
-                 r'^desse$': 'ms',
-                 r'^desses$': 'mp',
-                 r'^dessa$': 'fs',
-                 r'^dessas$': 'fp',
-                 r'^daquele$': 'ms',
-                 r'^daqueles$': 'mp',
-                 r'^daquela$': 'fs',
-                 r'^daquelas$': 'fp',
-                 r'^disto$': 'ms',
-                 r'^disso$': 'ms',
-                 r'^daquilo$': 'ms',
-                 r'^o mesmo$': 'ms',
-                 r'^a mesma$': 'fs',
-                 r'^os mesmos$': 'mp',
-                 r'^as mesmas$': 'fp',
-                 r'^o próprio$': 'ms',
-                 r'^a própria$': 'fs',
-                 r'^os próprios$': 'mp',
-                 r'^as próprias$': 'fp',
-                 r'^tal$': 'sm',
-                 r'^tais$': 'sp',
-                 }
-    name = '''Ratio of candidates of demonstrative pronouns to anaphoric
-            reference in adjacente sentences'''
-    column_name = 'demonstrative_pronoun_ratio'
-
-    def __init__(self):
-        super(AdjacentDemonstrativePronounAnaphoricReferences, self).__init__(nsentences=1)
+class AdjacentDemonstrativePronounAnaphoricReferences(_guten.AdjacentDemonstrativePronounAnaphoricReferences):
+    """Use the same demonstrative inventory and agreement as GUTEN."""
 
 
 class AdverbDiversity(base.Metric):
@@ -981,6 +815,7 @@ class AdverbDiversity(base.Metric):
     column_name = 'adverbs_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adverbs = [i[0].lower() for i in rp.tagged_words(t)
                    if pos_tagger.tagset.is_adverb(i)
                    or pos_tagger.tagset.is_denotative_word(i)]
@@ -1018,6 +853,7 @@ class AdjectiveDiversity(base.Metric):
     column_name = 'adjective_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         adjectives = [i[0].lower() for i in adjectives]
         unique = len(set(adjectives))
@@ -1054,7 +890,7 @@ class AdverbialsLevel3(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -1147,48 +983,16 @@ class AdverbialsLevel3(base.Metric):
 
 
 class DiscourseMarkersLevel3(base.Metric):
+    """Ocorrências dos marcadores de nível 3 por sentença.
+
+    Conta expressões completas, inclusive repetições na mesma sentença.
     """
-    ## Razão de marcadores discursivos de nível 3 por número de orações do
-    texto.
-
-    Calcula a proporção de marcadores discursivos de nível 3 para o número de
-    sentenças do texto. Os marcadores são: não bastasse, além de, de volta e
-    até.
-
-    O desempenho da métrica é diretamente relacionado ao desempenho do
-    POS tagger do nlpnet.
-
-    ### Exemplo:
-    *""*
-    """
-
-    name = '''Ratio of Discourse Markers Level 3 to All Clauses'''
+    name = 'Discourse Markers Level 3 per Sentence'
     column_name = 'discourse_markers_level_3'
+    markers = ('não bastasse', 'além de', 'de volta', 'até')
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
-        ocorrencias = sum(
-            [
-                lower.count('não bastasse'),
-                lower.count('além de'),
-                lower.count('de volta'),
-                lower.count('até'),
-            ]
-        )
-        if lower.count('não bastasse') > 0:
-            print('%d não bastasse'%lower.count('não bastasse'))
-        if lower.count('além de') > 0:
-            print('%d além de'%lower.count('além de'))
-        if lower.count('de volta') > 0:
-            print('%d de volta'%lower.count('de volta'))
-        if lower.count('até') > 0:
-            print('%d até'%lower.count('até'))
-        clauses = flat.count(' V ') - flat.count('<aux>')
-        try:
-            return ocorrencias / clauses
-        except ZeroDivisionError:
-            return 0
+        return _markers_per_sentence(t, rp, self.markers)
 
 
 class ObliquePronounsRatio(base.Metric):
@@ -1213,112 +1017,22 @@ class ObliquePronounsRatio(base.Metric):
     column_name = 'oblique_pronouns_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        # obliques_list = [
-        #     # Casos Tônicos
-        #     ('mim', 'PROPESS'), ('comigo', 'PREP+PROPESS'), ('ti', 'PROPESS'),
-        #     ('contigo', 'ADJ'), ('contigo', 'N'), ('contigo', 'PROPESS'),
-        #     ('si', 'PROPESS'), ('consigo', 'PROPESS'),
-        #     ('nós', 'PROPESS'), ('conosco', 'PROPOSS'), ('conosco', 'ADV'),
-        #     ('vós', 'PROPESS'), ('vós', 'N'), ('vós', 'ADJ'),
-        #     ('convosco', 'PROPESS'), ('convosco', 'N'), ('convosco', 'ADJ'),
-        #     ('eles', 'PROPESS'), ('elas', 'PROPESS'),
-        #     # Casos Átonos
-        #     ('me', 'PROPESS'), ('te', 'PROPESS'), ('lhe', 'PROPESS'),
-        #     ('se', 'PROPESS'), ('o', 'PROPESS'), ('a', 'PROPESS'),
-        #     ('nos', 'PROPESS'), ('vos', 'PROPESS'), ('os', 'PROPESS'),
-        #     ('as', 'PROPESS'), ('lhes', 'PROPESS')
-        # ]
-        # tagged_words = [(i[0].lower(), i[1]) for i in rp.tagged_words(t)]
-        # pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        # try:
-        #     obliques = map(tagged_words.count, obliques_list)
-        #     return sum(list(obliques)) / ilen(pronouns)
-        # except ZeroDivisionError:
-        #     return 0
-        ends = ['-me', '-te', '-o', '-a', '-nos',
-                '-vos', '-os', '-as', '-lhe', '-lhes']
-        atonos = ['me', 'te', 'o', 'a', 'nos', 'vos',
-                        'os', 'as', 'lhe', 'lhes']
-        pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        tagged = rp.tagged_words(t)
-        occurances = 0
-        occur = []
-        for i in range(len(tagged) - 1):
-            # VERBO + "-me, -te, -o, -a, -nos, -vos, -os, -as, -lhe, -lhes"
-            if True in [tagged[i][0].endswith(e) for e in ends]:
-                print(tagged[i])
-                occurances += 1
-                if occurances <= 12:
-                    occur += [tagged[i][0]]
-            # "me, te, o, a, nos, vos, os, as, lhe, lhes" + VERBO FLEXIONADO
-            elif tagged[i][0] in atonos:
-                if tagged[i+1][1] == 'V' and not tagged[i+1][0].endswith('r'):
-                    print(tagged[i], print(tagged[i+1]))
-                    occurances += 1
-                    if occurances <= 12:
-                        occur += [tagged[i][0]]
-            # PREP + "ela, ele, nós, vós, eles, elas"
-            elif tagged[i][1] == 'PREP' and tagged[i+1][1] == 'PROPESS':
-                print(tagged[i], print(tagged[i+1]))
-                occurances += 1
-                if occurances <= 12:
-                    occur += [tagged[i][0]]
-        print(occur)
-        try:
-            return occurances / ilen(pronouns)
-        except ZeroDivisionError:
-            return 0
+        found, total = _guten.ObliquePronounsRatio.occurrences(t, rp)
+        print([sentence[i][0] for sentence, i in found[:12]])
+        return len(found) / total if total else 0
 
 
 class DiscourseMarkersLevel4(base.Metric):
+    """Ocorrências dos marcadores de nível 4 por sentença.
+
+    Conta expressões completas, inclusive repetições na mesma sentença.
     """
-    ## Razão de marcadores discursivos de nível 4 por número de orações do
-    texto.
-
-    Calcula a proporção de marcadores discursivos de nível 4 para o número de
-    sentenças do texto. Os marcadores são: pois, já, embora, também, não só,
-    a fim de.
-
-    O desempenho da métrica é diretamente relacionado ao desempenho do
-    POS tagger do nlpnet.
-
-    ### Exemplo:
-    *""*
-    """
-
-    name = 'Ratio of Discourse Markers Level 4 to All Clauses'
+    name = 'Discourse Markers Level 4 per Sentence'
     column_name = 'discourse_markers_level_4'
+    markers = ('pois', 'já', 'embora', 'também', 'não só', 'a fim de')
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
-        ocorrencias = sum(
-            [
-                lower.count('pois'),
-                lower.count('já'),
-                lower.count('embora'),
-                lower.count('também'),
-                lower.count('não só'),
-                lower.count('a fim de')
-            ]
-        )
-        if lower.count('pois') > 0:
-            print('%d pois'%lower.count('pois'))
-        if lower.count('já') > 0:
-            print('%d já'%lower.count('já'))
-        if lower.count('embora') > 0:
-            print('%d embora'%lower.count('embora'))
-        if lower.count('também') > 0:
-            print('%d também'%lower.count('também'))
-        if lower.count('não só') > 0:
-            print('%d não só'%lower.count('não só'))
-        if lower.count('a fim de') > 0:
-            print('%d a fim de'%lower.count('a fim de'))
-        clauses = flat.count(' V ') - flat.count('<aux>')
-        try:
-            return ocorrencias / clauses
-        except ZeroDivisionError:
-            return 0
+        return _markers_per_sentence(t, rp, self.markers)
 
 
 class TalkToReader(base.Metric):
@@ -1380,84 +1094,18 @@ class TalkToReader(base.Metric):
 
 
 class DiscourseVoices(base.Metric):
+    """Divide as atribuições encontradas pelo número de palavras FLAT.
+
+    Cada posição contribui no máximo uma vez. Reconhece segundo com <com>,
+    de acordo, diz que, disse que, disseram, afirma e afirmam. Por exemplo,
+    em "Segundo Ana, saiu." há uma atribuição em três palavras.
     """
-    ## Razão de vozes no discurso (Polifonia) por todas as palavras do texto.
-
-    Calcula a razão entre o número de vozes no discurso (Polifonia) e o
-    número de palavras do texto.
-
-    O desempenho da métrica é diretamente relacionado ao desempenho do
-    POS tagger do nlpnet.
-
-    ### Exemplo:
-
-    *"Segundo o relato do delator da operação lava-jato, foi roubado
-    dinheiro dos cofres públicos."*
-
-    Com 17 palavras (considerando descontração do = de + o, da = de + a,
-    e dos = de + os) e a presença de uma voz no discurso (__Segundo__), o
-    valor da métrica é 0,05
-    """
-
     name = 'Ratio of Discourse Voices to all Words'
     column_name = 'discourse_voices_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
-        flat = rp.palavras_flat(t)
-        lines = flat.split('\n')
-        ocorrencias = 0
-        words = 0
-        occur = []
-        expression = re.compile('''
-                                de=acordo|
-                                afirma|
-                                [segundo] <com>
-                                ''',
-                                re.VERBOSE)
-        for line in lines:
-            if len(line) > 10:
-                words += 1
-                ocorrencias += len(re.findall(expression, line))
-                for i in re.findall(expression, line):
-                    print(i)
-                    if len(occur) < 12:
-                        occur += [i]
-        ocorrencias2 = sum(
-            [
-                lower.count('diz que'),
-                lower.count('disse que'),
-                lower.count('disseram'),
-                lower.count('afirma'),
-                lower.count('afirmam'),
-
-            ]
-        )
-        if lower.count('diz que') > 0:
-            print('%d diz que'%lower.count('diz que'))
-            if len(occur) < 12:
-                occur += ['diz que']
-        if lower.count('disse que') > 0:
-            print('%d disse que'%lower.count('disse que'))
-            if len(occur) < 12:
-                occur += ['disse que']
-        if lower.count('disseram') > 0:
-            print('%d disseram'%lower.count('disseram'))
-            if len(occur) < 12:
-                occur += ['disseram']
-        if lower.count('afirma') > 0:
-            print('%d afirma'%lower.count('afirma'))
-            if len(occur) < 12:
-                occur += ['afirma']
-        if lower.count('afirmam') > 0:
-            print('%d afirmam'%lower.count('afirmam'))
-            if len(occur) < 12:
-                occur += ['afirmam']
-        print(occur)
-        try:
-            return (ocorrencias + ocorrencias2) / words
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(ilen(_flat.discourse_voices(data)), len(data.words))
 
 
 class NegationRatio(base.Metric):
@@ -1544,54 +1192,16 @@ class PassiveSentences(base.Metric):
 
 
 class DiscourseMarkersLevel5(base.Metric):
+    """Ocorrências dos marcadores de nível 5 por sentença.
+
+    Conta expressões completas, inclusive repetições na mesma sentença.
     """
-    ## Razão de marcadores discursivos de nível 5 por número de orações do
-    texto.
-
-    Calcula a proporção de marcadores discursivos de nível 5 para o número de
-    sentenças do texto. Os marcadores são: até então, cerca de, caso, à tona,
-    caso, bem como e outrossim.
-
-    O desempenho da métrica é diretamente relacionado ao desempenho do
-    POS tagger do nlpnet.
-
-    ### Exemplo:
-    *""*
-    """
-
-    name = 'Ratio of Discourse Markers Level 5 to All Clauses'
+    name = 'Discourse Markers Level 5 per Sentence'
     column_name = 'discourse_markers_level_5'
+    markers = ('até então', 'cerca de', 'caso', 'à tona', 'bem como', 'outrossim')
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
-        ocorrencias = sum(
-            [
-                lower.count('até então'),
-                lower.count('cerca de'),
-                lower.count('caso '),
-                lower.count('à tona'),
-                lower.count('bem como'),
-                lower.count('outrossim')
-            ]
-        )
-        if lower.count('até então') > 0:
-            print('%d até então' % lower.count('até então'))
-        if lower.count('cerca de') > 0:
-            print('%d cerca de' % lower.count('cerca de'))
-        if lower.count('caso ') > 0:
-            print('%d caso' % lower.count('caso '))
-        if lower.count('à tona') > 0:
-            print('%d à tona' % lower.count('à tona'))
-        if lower.count('bem como') > 0:
-            print('%d bem como' % lower.count('bem como'))
-        if lower.count('outrossim') > 0:
-            print('%d outrossim' % lower.count('outrossim'))
-        clauses = flat.count(' V ') - flat.count('<aux>')
-        try:
-            return ocorrencias / clauses
-        except ZeroDivisionError:
-            return 0
+        return _markers_per_sentence(t, rp, self.markers)
 
 
 class IndicativePerfectMoodRatio(base.Metric):
@@ -1616,11 +1226,8 @@ class IndicativePerfectMoodRatio(base.Metric):
     column_name = 'indicative_preterite_perfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return len(re.findall('V.*PS.*IND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(w.has_form('PS', 'IND') for w in data.verbs), len(data.verbs))
 
 
 class Manual(base.Category):

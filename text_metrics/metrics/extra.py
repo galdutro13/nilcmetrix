@@ -3,7 +3,7 @@ from __future__ import unicode_literals, print_function, division
 from text_metrics import base
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen
-from text_metrics.tools import syllable_separator, pos_tagger
+from text_metrics.tools import syllable_separator
 
 
 class RatioFunctionToContentWords(base.Metric):
@@ -15,6 +15,7 @@ class RatioFunctionToContentWords(base.Metric):
     column_name = 'ratio_function_to_content_words'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_words = filter(pos_tagger.tagset.is_content_word,
                                rp.tagged_words(t))
         function_words = filter(pos_tagger.tagset.is_function_word,

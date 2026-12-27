@@ -17,16 +17,48 @@
 from __future__ import unicode_literals, print_function, division
 import text_metrics
 from text_metrics import base
+from text_metrics.metrics import aic_palavras as _aic_palavras
+from text_metrics.tools.discourse import marker_types as _marker_types
+from text_metrics.tools import flat as _flat
+from text_metrics.tools.aic import simple_occurrences as _simple_occurrences
+from text_metrics.metrics import guten as _guten
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen, count_occurrences_for_all
-from text_metrics.tools import pos_tagger
 from text_metrics.metrics.basic_counts import Sentences
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBase
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBaseList
 from text_metrics.metrics.ambiguity import AdjectiveAmbiguity, AdverbAmbiguity
 from text_metrics.metrics.ambiguity import NounAmbiguity, VerbAmbiguity
-from itertools import chain
+from itertools import chain, islice as _islice
 import re
+
+
+def _contexts(items):
+    """Return one neighbour per side, grouping pairs of adjacent hits."""
+    result = []
+    i = 0
+    while i < len(items):
+        form, hit = items[i]
+        if not hit:
+            i += 1
+            continue
+        left = items[i - 1][0] if i else ''
+        end = i + 1
+        if end < len(items) and items[end][1]:
+            form += ' ' + items[end][0]
+            end += 1
+        right = items[end][0] if end < len(items) else ''
+        suffix = right + ' ' if right in (',', '.', '!', '?', ':', ';') else ' ' + right
+        result.append(left + ' ' + form + suffix)
+        i = end
+    return result
+
+
+def _flat_contexts(text, pool, match):
+    result = []
+    for sentence in _flat.read(pool.palavras_flat(text)).sentences:
+        result.extend(_contexts([(w.form, match(w)) for w in sentence]))
+    return result
 
 
 class SubjunctiveFutureVerbRatio(base.Metric):
@@ -50,12 +82,8 @@ class SubjunctiveFutureVerbRatio(base.Metric):
     column_name = 'subjunctive_future_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*FUT.*SUBJ', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('FUT', 'SUBJ')][:12]
 
 
 class SubjunctivePresentVerbRatio(base.Metric):
@@ -79,12 +107,8 @@ class SubjunctivePresentVerbRatio(base.Metric):
     column_name = 'subjunctive_present_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*PR.*SUBJ', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('PR', 'SUBJ')][:12]
 
 
 class SubjunctiveImperfectVerbRatio(base.Metric):
@@ -108,12 +132,8 @@ class SubjunctiveImperfectVerbRatio(base.Metric):
     column_name = 'subjunctive_imperfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*IMPF.*SUBJ', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('IMPF', 'SUBJ')][:12]
 
 
 class IndicativeFutureMoodRatio(base.Metric):
@@ -137,12 +157,8 @@ class IndicativeFutureMoodRatio(base.Metric):
     column_name = 'indicative_future_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*FUT.*IND', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('FUT', 'IND')][:12]
 
 
 class IndicativeConditionVerbRatio(base.Metric):
@@ -166,12 +182,8 @@ class IndicativeConditionVerbRatio(base.Metric):
     column_name = 'indicative_condition_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*COND', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('COND')][:12]
 
 
 class IndicativePresentMoodRatio(base.Metric):
@@ -196,12 +208,8 @@ class IndicativePresentMoodRatio(base.Metric):
     column_name = 'indicative_present_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*PR.*IND', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('PR', 'IND')][:12]
 
 
 class IndicativeImperfectMoodRatio(base.Metric):
@@ -225,12 +233,8 @@ class IndicativeImperfectMoodRatio(base.Metric):
     column_name = 'indicative_imperfect_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*V.*IMPF.*IND', flat):
-            if len(occur) < 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('IMPF', 'IND')][:12]
 
 
 class IndefinitePronounsDiversity(base.Metric):
@@ -252,6 +256,7 @@ class IndefinitePronounsDiversity(base.Metric):
     column_name = 'indefinite_pronouns_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         nouns = filter(pos_tagger.tagset.is_pronoun, words)
         nouns = [n[0].lower() for n in nouns]
@@ -416,41 +421,8 @@ class RatioOfPresentVerbs(base.Metric):
     column_name = 'present_to_tenses_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            present = len(re.findall('V.*PR', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            present = 0
-        try:
-            imperfect = len(re.findall('V.*IMPF', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            imperfect = 0
-        try:
-            perfect = len(re.findall('V.*PS', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            perfect = 0
-        try:
-            pluperfect = len(re.findall('V MQP', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            pluperfect = 0
-        try:
-            future = len(re.findall('V.*FUT', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            future = 0
-        try:
-            conditional = len(re.findall('V.*COND', flat)) / flat.count(' V ')
-        except ZeroDivisionError:
-            conditional = 0
-        tenses = [present, imperfect, perfect, pluperfect, future, conditional]
-        # return tenses.index(max(tenses))
-        occur = []
-        count = 0
-        for i in re.findall('\[(.*)\].*V.*PR', flat):
-            # print(i)
-            count += 1
-            if count <= 12:
-                occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.verbs if w.has_form('PR')][:12]
 
 
 class AdjectiveRatio(base.Metric):
@@ -477,13 +449,14 @@ class AdjectiveRatio(base.Metric):
 
         Com 6 adjetivos (__polêmico__, __municipais__, __estaduais__,
         __federais__, __solares__ e __anuais__) e 95 palavras, a Taxa de
-        adjetivos é 63,157 (número de adjetivos/número de palavras).
+        adjetivos é 6/95, aproximadamente 0,06316.
     """
 
     name = 'Adjective Ratio'
     column_name = 'adjective_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         occur = []
         count = 0
@@ -565,30 +538,21 @@ class SimpleWords(base.Metric):
 
         Calcula-se a taxa de palavras simples sobre o total de palavras de
         conteúdo do texto.
-        É utilizada a lista de palavras simples da XXXXXXX
+        É utilizada a lista de palavras simples da Biderman
 
         ### Exemplo:
 
         *"O menino colou na prova, embora soubesse que poderia ser pego."*
 
-        VALIDAR LISTA
+        Cada ocorrência é consultada pelo lema contextual.
     """
 
     name = 'Ratio of Simple Words'
     column_name = 'simple_word_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        sw = rp.simple_words()
-        content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
-        content_words = list(map(lambda t: t[0], content_tokens))
-        count = 0
-        occur = []
-        for word in sw:
-            if word in content_words:
-                count += 1
-                if count <= 12:
-                    occur += [word]
-        return occur
+        matches, total = _simple_occurrences(t, rp)
+        return matches[:12]
 
 
 class SimpleVerbs(base.Metric):
@@ -596,34 +560,21 @@ class SimpleVerbs(base.Metric):
     ## Taxa de verbos simples.
 
     Calcula-se a razão de verbos simples sobre os verbos do texto.
-    É utilizada a lista de palavras simples da XXXXXXX
+    É utilizada a lista de palavras simples da Biderman
 
     ### Exemplo:
 
     *"O menino colou na prova, embora soubesse que poderia ser pego."*
 
-    VALIDAR LISTA
+    Cada ocorrência é consultada pelo lema contextual.
     """
 
     name = 'Ratio of Simple Verbs'
     column_name = 'simple_verb_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        sw = rp.simple_words()
-        verbs = [t for t in rp.tagged_words(t)
-                 if pos_tagger.tagset.is_verb(t) or
-                 pos_tagger.tagset.is_auxiliary_verb(t) or
-                 pos_tagger.tagset.is_participle(t)]
-        verbs = list(map(lambda t: t[0], verbs))
-        count = 0
-        occur = []
-        for word in sw:
-            if word in verbs:
-                # print(word)
-                count += 1
-                if count <= 12:
-                    occur += [word]
-        return occur
+        matches, total = _simple_occurrences(t, rp, verbs_only=True)
+        return matches[:12]
 
 
 class WordsPerSentence(base.Metric):
@@ -654,7 +605,7 @@ class WordsPerSentence(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         # print('%d palavras e %d sentenças'%(Words().value_for_text(t), Sentences().value_for_text(t)))
-        return Words().value_for_text(t) / Sentences().value_for_text(t)
+        return Words().value_for_text(t, rp) / Sentences().value_for_text(t, rp)
 
 
 class NotSVO(base.Metric):
@@ -678,22 +629,8 @@ class NotSVO(base.Metric):
     column_name = 'non_svo_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        lines = flat.split('\n')
-        count = 0
-        found = False
-        for line in lines:
-            if ('@ADVL>' in line or 'APP' in line or '<SUBJ' in line) and not found:
-                found = True
-                count += 1
-            if ' V ' in line and '<aux>' not in line:
-                found = False
-        nverbs = flat.count(' V ') - flat.count('<aux>')
-        try:
-            # print('%d não SVO de um total de %d orações'%(count, nverbs))
-            return count / nverbs
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(data.directed_clauses('ACC>', '<SUBJ'), data.clauses)
 
 
 class CoordinateClausesPredominance(base.Metric):
@@ -732,59 +669,13 @@ class CoordinateClausesPredominance(base.Metric):
             return 0
 
 
-class SubordinateAdjectives(base.Metric):
+class SubordinateAdjectives(_aic_palavras.RelativeClauses):
+    """Razão de relativos <rel> por oração, idêntica a relative_clauses.
+
+    A chave histórica contém "predominance", mas o resultado é uma razão.
+    Para obter maioria estrita use int(razao > 0.5).
     """
-        ## Predominância de orações subordinadas adjetivas restritivas e
-        explicativas:
-
-        Retorna 1 se houver predominância de orações subordinadas restritivas
-        e explicativas, do contrário 0.
-
-        O desempenho da métrica é diretamente relacionado ao desempenho das
-        árvores flat geradas pelo parser PALAVRAS.
-
-        ### Exemplo:
-
-        *"Jamais teria chegado aqui, não fosse a gentileza de um homem que
-        passava naquele momento. O homem, que se considera racional, muitas
-        vezes age animalescamente."*
-
-        De 2 orações, 1 é iniciada por conjunções coordenadas (__e__) e não há
-        orações iniciadas por conjunções subordinadas, resultando no valor da
-        métrica de 1.
-    """
-
-    name = '''Ratio of Subordinate Adjectives Clauses to Coordinate and
-    Subordite Ones'''
     column_name = 'subordinate-adjectives_predominance'
-
-    def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        expression = re.compile('''
-                                <rel>|
-                                [que].*KS
-                                ''',
-                                re.VERBOSE)
-        expression2 = re.compile('''
-                                 KC|
-                                 KS|
-                                 <rel>
-                                 ''',
-                                 re.VERBOSE)
-        expression3 = re.compile('''
-                                .*<rel>|
-                                .*[que].*KS
-                                ''',
-                                 re.VERBOSE)
-        adjectives = len(re.findall(expression, flat))
-        for i in re.findall(expression3, flat):
-            # print(i)
-            pass
-        clauses = len(re.findall(expression2, flat))
-        try:
-            return adjectives / clauses
-        except ZeroDivisionError:
-            return 0
 
 
 class AdverbialsLevel1(base.Metric):
@@ -806,7 +697,7 @@ class AdverbialsLevel1(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -967,16 +858,7 @@ class TemporalAdjunctRatio(base.Metric):
     column_name = 'temporal_adjunct_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        adjuncts = re.findall('ADVL', flat)
-        temporals = rp.temporal_expressions(t)
-        for i in temporals:
-            # print(i)
-            pass
-        try:
-            return len(temporals) / len(adjuncts)
-        except ZeroDivisionError:
-            return 0
+        return _flat.temporal_ratio(t.analysis_content, rp.palavras_flat(t), rp.temporal_expressions(t))
 
 
 class RelativePronounsDiversity(base.Metric):
@@ -1038,7 +920,7 @@ class AdverbialsLevel2(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -1137,13 +1019,7 @@ class DiscursivesMarks(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         marks = ['por um lado', 'por outro lado', 'em primeiro lugar', 'após', 'antes', 'depois', 'em seguida', 'seguidamente', 'até que', 'por último', 'para concluir', 'ou seja', 'isto é', 'quer dizer', 'por outras palavras', 'quer dizer', 'ou melhor', 'dizendo melhor', 'ou antes', 'como se pode ver', 'é o caso de', 'como vimos', 'quer isto dizer', 'significa isto que', 'não se pense que', 'pelo que referi anteriormente', 'de fato', 'na verdade', 'na realidade', 'com efeito', 'por exemplo', 'efetivamente', 'note-se que', 'repare-se', 'veja-se', 'mais concretamente', 'é evidente que', 'a meu ver', 'estou em crer que', 'em nosso entender', 'certamente', 'decerto', 'com toda a certeza', 'naturalmente', 'evidentemente', 'com isto', 'com isso', 'pretendemos', 'por outras palavras', 'ou seja', 'em resumo', 'em suma', 'em contrapartida', 'nem', 'tampouco', 'bem como', 'não só', 'mas também', 'além disso', 'mais ainda', 'igualmente', 'ainda', 'nesse cenário', 'nesse contexto', 'por ora', 'em vias de', 'com intuito de', 'em relação ao', 'ou', 'ora', 'seja', 'alternativamente', 'em alternativa', 'opcionalmente', 'mas', 'porém', 'todavia', 'contudo', 'no entanto', 'contrariamente', 'pelo contrário', 'embora', 'ainda que', 'mesmo que', 'conquanto', 'apesar de', 'malgrado', 'não obstante', 'mesmo assim', 'ainda assim', 'quando', 'mal', 'assim que', 'logo que', 'enquanto', 'entretanto', 'depois que', 'desde que', 'antes de', 'mais tarde', 'ao mesmo tempo', 'para', 'para que', 'a fim de', 'a fim de que', 'de modo', 'de forma a', 'com o objetivo de', 'com o propósito de', 'com vistas a', 'como', 'tal como', 'assim como', 'bem como', 'também', 'mais', 'menos do que', 'porque', 'visto que', 'dado que', 'como', 'uma vez que', 'já que', 'se', 'caso', 'desde que', 'a não ser que', 'contanto que', 'por isso', 'daí que', 'de tal forma', 'que', 'tanto', 'tal', 'tão', 'portanto', 'assim', 'logo', 'por conseguinte', 'concluindo', 'para concluir', 'em conclusão', 'em consequência', 'daí', 'então', 'deste modo', 'por isso', 'por este motivo', 'por esse motivo', 'dado que', 'por exemplo', 'a ilustrar', 'documentando', 'exemplificando', 'primeiro', 'primeiramente', 'em segundo lugar', 'em terceiro lugar', 'sintetizando', 'prosseguindo', 'concluindo', 'recapitulando', 'para começar', 'para concluir', 'a seguir', 'para encerrar', 'em seguida', 'concomitantemente', 'paralelamente', 'sobretudo', 'além de tudo', 'acima']
-        result = set()
-
-        for mark in marks:
-            if mark in t.raw_content:
-                result.add(mark)
-
-        return list(result)
+        return _marker_types(t.analysis_content, marks, case_sensitive=True)
 
 
 class AdjacentDemonstrativePronounList(base.Metric):
@@ -1166,71 +1042,7 @@ class AdjacentDemonstrativePronounList(base.Metric):
     column_name = 'demonstrative_pronoun_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count('<dem>') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                iterator = iter(range(len(content)))
-                for i in iterator:
-                    if content[i].strip() != '' and '<dem>' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-
-                        if i - 1 >= 0:
-                            prefix = content[i - 1].replace("b\'", "")
-                            prefix = self.treat_fix(prefix)
-                            if '=' in prefix:
-                                prefix = prefix.replace('=', ' ').split(' ')[1] + ' '
-
-                        if i + 1 < len(content):
-                            sufix = content[i + 1].replace("b\'", "")
-                            sufix = self.treat_fix(sufix)
-                            if '<dem>' in content[i + 1].replace("b\'", ""):
-                                sufix = ' ' + sufix + self.treat_fix(content[i + 2].replace("b\'", "")).strip()
-                                next(iterator, None)
-                            else:
-                                sufix = ' ' + sufix
-
-                            if '=' in sufix:
-                                sufix = ' ' + sufix.replace('=', ' ').split(' ')[1]
-
-                            for point in points:
-                                if point in sufix:
-                                    if len(sufix.strip()) == 1:
-                                        sufix = sufix.strip() + ' '
-                                    else:
-                                        sufix = sufix + ' '
-                                    break
-
-                        if len(sufix) > 2:
-                            sufix = sufix.rstrip()
-
-                        value = prefix + line.split('\t')[0].strip() + sufix
-
-                        if '--' in value:
-                            value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                        result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _flat_contexts(t, rp, lambda w: 'dem' in w.secondary)
 
 
 class AdverbDiversity(base.Metric):
@@ -1258,6 +1070,7 @@ class AdverbDiversity(base.Metric):
     column_name = 'adverbs_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adverbs = [i[0].lower() for i in rp.tagged_words(t)
                    if pos_tagger.tagset.is_adverb(i)
                    or pos_tagger.tagset.is_denotative_word(i)]
@@ -1296,6 +1109,7 @@ class AdjectiveDiversity(base.Metric):
     column_name = 'adjective_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         adjectives = [i[0].lower() for i in adjectives]
         unique = len(set(adjectives))
@@ -1315,58 +1129,7 @@ class AdjectivesNlpNet2(base.Metric):
     column_name = "teste"
 
     def value_for_text(self, text, rp=default_rp):
-        # tagged = rp.tagged_words(text) #return only words outside of sentences, no pontuation.
-        tagged = rp.tagged_tokens(text)  # same above + pontuation
-        # tagged3 = rp.tagged_sentences(text) #return sentences with words tagged inside + pontuation.
-
-        iterator = iter(range(len(tagged)))
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for i in iterator:
-            if tagged[i][1] == 'ADJ':
-                if i - 1 >= 0:
-                    prefix = tagged[i - 1][0]
-                    prefix = self.treat_fix(prefix)
-
-                if i + 1 < len(tagged):
-                    sufix = tagged[i + 1][0]
-                    sufix = self.treat_fix(sufix).strip()
-                    if 'ADJ' in tagged[i + 1][1]:
-                        sufix = ' ' + sufix + self.treat_fix(tagged[i + 2][0]).strip()
-                        next(iterator, None)
-                    else:
-                        sufix = ' ' + sufix
-
-                    for point in points:
-                        if point in sufix:
-                            if len(sufix.strip()) == 1:
-                                sufix = sufix.strip() + ' '
-                            else:
-                                sufix = sufix + ' '
-                            break
-
-                value = prefix + tagged[i][0].strip() + sufix
-
-                if '--' in value:
-                    value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _contexts([(word, tag == 'ADJ') for word, tag in rp.tagged_tokens(text)])
 
 
 class AdjectivesNlpNet(base.Metric):
@@ -1388,12 +1151,13 @@ class AdjectivesNlpNet(base.Metric):
             calça e camiseta."*
         Com 6 adjetivos (__polêmico__, __municipais__, __estaduais__,
         __federais__, __solares__ e __anuais__) e 95 palavras, a Taxa de
-        adjetivos é 63,157 (número de adjetivos/número de palavras).
+        adjetivos é 6/95, aproximadamente 0,06316.
     """
-    name = 'Adjective Ratio'
-    column_name = 'adjective_ratio'
+    name = 'Adjective Ratio (nlpnet list)'
+    column_name = 'adjectives_nlpnet'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         occur = []
         for i in adjectives:
@@ -1413,28 +1177,11 @@ class PalavrasResult(base.Metric):
 
 
 class AdjectivesPalavras(base.Metric):
-    name = 'Adjective Ratio'
-    column_name = 'adjective_ratio'
+    name = 'Adjective Ratio (palavras list)'
+    column_name = 'adjectives_palavras'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count(' ADJ ') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                for i in range(len(content) - 1):
-                    if content[i].strip() != '' and ' ADJ ' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-
-                        result.append(line.split('\t')[0].strip())
-
-        return result
+        return [w.form for w in _flat.read(rp.palavras_flat(t)).words if w.pos == 'ADJ']
 
 
 class AdjectivesList(base.Metric):
@@ -1444,8 +1191,8 @@ class AdjectivesList(base.Metric):
     def value_for_text(self, t, rp=default_rp):
         result = []
 
-        resultA = Adjectives(t).value_for_text(t)
-        resultB = AdjectivesNlpNet2(t).value_for_text(t)
+        resultA = Adjectives().value_for_text(t, rp)
+        resultB = AdjectivesNlpNet2().value_for_text(t, rp)
 
         for a in resultA:
             result.append(a)
@@ -1481,70 +1228,14 @@ class Adjectives(base.Metric):
 
         Com 6 adjetivos (__polêmico__, __municipais__, __estaduais__,
         __federais__, __solares__ e __anuais__) e 95 palavras, a Taxa de
-        adjetivos é 63,157 (número de adjetivos/número de palavras).
+        adjetivos é 6/95, aproximadamente 0,06316.
     """
 
-    name = 'Adjective Ratio'
-    column_name = 'adjective_ratio'
+    name = 'Adjective Ratio (contexts from PALAVRAS)'
+    column_name = 'adjectives_palavras_context'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count(' ADJ ') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                iterator = iter(range(len(content)))
-                for i in iterator:
-                    if content[i].strip() != '' and ' ADJ ' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-
-                        if i - 1 >= 0:
-                            prefix = content[i - 1].replace("b\'", "")
-                            prefix = self.treat_fix(prefix)
-
-                        if i + 1 < len(content):
-                            sufix = content[i + 1].replace("b\'", "")
-                            sufix = self.treat_fix(sufix).strip()
-                            if ' ADJ ' in content[i + 1].replace("b\'", ""):
-                                sufix = ' ' + sufix + self.treat_fix(content[i + 2].replace("b\'", "")).strip()
-                                next(iterator, None)
-                            else:
-                                sufix = ' ' + sufix
-
-                            for point in points:
-                                if point in sufix:
-                                    if len(sufix.strip()) == 1:
-                                        sufix = sufix.strip() + ' '
-                                    else:
-                                        sufix = sufix + ' '
-                                    break
-
-                        value = prefix + line.split('\t')[0].strip() + sufix
-
-                        if '--' in value:
-                            value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                        result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _flat_contexts(t, rp, lambda w: w.pos == 'ADJ')
 
 
 class WordsBeforeMainVerbs(base.Metric):
@@ -1629,8 +1320,8 @@ class AdverbsInTextList(base.Metric):
     def value_for_text(self, t, rp=default_rp):
         result = []
 
-        resultA = AdverbsInText(t).value_for_text(t)
-        resultB = AdverbsInTextNlpNet(t).value_for_text(t)
+        resultA = AdverbsInText().value_for_text(t, rp)
+        resultB = AdverbsInTextNlpNet().value_for_text(t, rp)
 
         for a in resultA:
             result.append(a)
@@ -1667,68 +1358,7 @@ class AdverbsInText(base.Metric):
     column_name = 'adverbs'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count(' ADV ') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                iterator = iter(range(len(content)))
-                for i in iterator:
-                    if content[i].strip() != '' and ' ADV ' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-                        line = line.split('\t')[0]
-
-                        if i - 1 >= 0:
-                            prefix = content[i - 1].replace("b\'", "")
-                            prefix = self.treat_fix(prefix)
-
-                        if i + 1 < len(content):
-                            sufix = content[i + 1].replace("b\'", "")
-                            sufix = self.treat_fix(sufix).strip()
-                            if i + 2 < len(content):
-                                if ' ADV ' in content[i + 1]:
-                                    sufix = sufix + ' ' + self.treat_fix(content[i + 2]).strip()
-                                    next(iterator, None)
-                                    next(iterator, None)
-
-                            for point in points:
-                                if point in sufix:
-                                    line = line.strip()
-                                    if len(sufix.strip()) == 1:
-                                        sufix = sufix.strip() + ' '
-                                    else:
-                                        sufix = sufix.lstrip() + ' '
-                                    break
-
-                        if len(sufix) > 2:
-                            sufix = sufix.rstrip()
-
-                        value = prefix + line + sufix
-
-                        if '--' in value:
-                            value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                        result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _flat_contexts(t, rp, lambda w: w.pos == 'ADV')
 
 
 class AdverbsInTextNlpNet(base.Metric):
@@ -1736,61 +1366,7 @@ class AdverbsInTextNlpNet(base.Metric):
     column_name = "Adverbs NLPNET"
 
     def value_for_text(self, text, rp=default_rp):
-        # tagged = rp.tagged_words(text) #return only words outside of sentences, no pontuation.
-        tagged = rp.tagged_tokens(text)  # same above + pontuation
-        # tagged3 = rp.tagged_sentences(text) #return sentences with words tagged inside + pontuation.
-
-        iterator = iter(range(len(tagged)))
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for i in iterator:
-            if tagged[i][1] == 'ADV':
-                value2 = tagged[i][0] + ' '
-                if i - 1 >= 0:
-                    prefix = tagged[i - 1][0]
-                    prefix = self.treat_fix(prefix)
-
-                if i + 1 < len(tagged):
-                    sufix = tagged[i + 1][0]
-                    sufix = self.treat_fix(sufix).strip()
-                    if i + 2 < len(tagged):
-                        if 'ADV' == tagged[i + 1][1]:
-                            sufix = sufix + ' ' + self.treat_fix(tagged[i + 2][0]).strip()
-                            next(iterator, None)
-                            next(iterator, None)
-
-                    for point in points:
-                        if point in sufix:
-                            if len(sufix.strip()) == 1:
-                                value2 = value2.strip()
-                                sufix = sufix.strip() + ' '
-                            else:
-                                if ' .' in sufix:
-                                    sufix = sufix.replace(' .', '. ')
-                            break
-
-                value = prefix + value2 + sufix
-
-                if '--' in value:
-                    value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _contexts([(word, tag == 'ADV') for word, tag in rp.tagged_tokens(text)])
 
 
 class VerbsInText(base.Metric):
@@ -1798,75 +1374,7 @@ class VerbsInText(base.Metric):
     column_name = 'Verbs in text'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).replace('\monit\n', '\n')
-        sentences = flat.split('</s>')[:-2]
-        points = [',', '.', '!', '?', ':', ';']
-        prefix = ' '
-        sufix = ' '
-        result = []
-
-        for sentence in sentences:
-            if sentence.count(' V ') > 0:
-                phrase = sentence.encode().decode('unicode-escape').encode('latin1').decode('utf-8')
-                content = phrase.split('\n')[:-1]
-                iterator = iter(range(len(content)))
-                for i in iterator:
-                    if content[i].strip() != '' and ' V ' in content[i]:
-                        line = content[i].replace("b\'", "")
-                        line = line.replace("<s>", "").replace("</s>", "").strip()
-
-                        if i - 1 >= 0:
-                            prefix = content[i - 1].replace("b\'", "")
-                            prefix = self.treat_fix(prefix)
-                            if '=' in prefix:
-                                prefix = prefix.replace('=', ' ').split(' ')[1] + ' '
-
-                        if i + 1 < len(content):
-                            sufix = content[i + 1].replace("b\'", "")
-                            sufix = self.treat_fix(sufix)
-                            if ' V ' in content[i + 1].replace("b\'", ""):
-                                sufix = ' ' + sufix + self.treat_fix(content[i + 2].replace("b\'", "")).strip()
-                                next(iterator, None)
-                            else:
-                                sufix = ' ' + sufix
-
-                            if '=' in sufix:
-                                sufix = ' ' + sufix.replace('=', ' ').split(' ')[1]
-
-                            for point in points:
-                                if point in sufix:
-                                    if len(sufix.strip()) == 1:
-                                        sufix = sufix.strip() + ' '
-                                    else:
-                                        sufix = sufix + ' '
-                                    break
-
-                        if len(sufix) > 2:
-                            sufix = sufix.rstrip()
-
-                        value = prefix + line.split('\t')[0].strip() + sufix
-
-                        if '--' in value:
-                            value = value.replace('$--', ' \u2013 ').strip()  # \u2013 ( - en dash ascii) travessao
-
-                        if '-' in value:
-                            part = value.partition('-')
-                            value = part[0].strip() + part[1] + part[2].strip() + ' '
-
-                        result.append(value)
-
-        return result
-
-    def treat_fix(self, value):
-        result = value.split('\t')[0].strip()
-
-        if '$' in result:
-            result = result.strip()
-            result = result[:2].replace('$', "")
-
-        result = result + ' '
-
-        return result
+        return _flat_contexts(t, rp, lambda w: w.pos == 'V')
 
 
 class HypernymsVerbsManual(base.Metric):
@@ -2112,7 +1620,7 @@ class NumberOfWordsRegex(base.Metric):
         if isinstance(t, str):
             value = t
         else:
-            value = t.raw_content
+            value = t.analysis_content
 
         words = re.findall('\w+', value)
 
@@ -2135,8 +1643,8 @@ class NumberOfWordsByPalavras(base.Metric):
 
 
 class ObliquePronounsList(base.Metric):
-    name = 'Count of Oblique Pronouns'
-    column_name = 'oblique_pronouns_count'
+    name = 'Count of Oblique Pronouns (PALAVRAS contexts)'
+    column_name = 'oblique_pronouns_list'
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t).replace('\monit\n', '\n')
@@ -2236,65 +1744,14 @@ class ObliquePronounsCount(base.Metric):
     column_name = 'oblique_pronouns_count'
 
     def value_for_text(self, t, rp=default_rp):
-        # obliques_list = [
-        #     # Casos Tônicos
-        #     ('mim', 'PROPESS'), ('comigo', 'PREP+PROPESS'), ('ti', 'PROPESS'),
-        #     ('contigo', 'ADJ'), ('contigo', 'N'), ('contigo', 'PROPESS'),
-        #     ('si', 'PROPESS'), ('consigo', 'PROPESS'),
-        #     ('nós', 'PROPESS'), ('conosco', 'PROPOSS'), ('conosco', 'ADV'),
-        #     ('vós', 'PROPESS'), ('vós', 'N'), ('vós', 'ADJ'),
-        #     ('convosco', 'PROPESS'), ('convosco', 'N'), ('convosco', 'ADJ'),
-        #     ('eles', 'PROPESS'), ('elas', 'PROPESS'),
-        #     # Casos Átonos
-        #     ('me', 'PROPESS'), ('te', 'PROPESS'), ('lhe', 'PROPESS'),
-        #     ('se', 'PROPESS'), ('o', 'PROPESS'), ('a', 'PROPESS'),
-        #     ('nos', 'PROPESS'), ('vos', 'PROPESS'), ('os', 'PROPESS'),
-        #     ('as', 'PROPESS'), ('lhes', 'PROPESS')
-        # ]
-        # tagged_words = [(i[0].lower(), i[1]) for i in rp.tagged_words(t)]
-        # pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        # try:
-        #     obliques = map(tagged_words.count, obliques_list)
-        #     return sum(list(obliques)) / ilen(pronouns)
-        # except ZeroDivisionError:
-        #     return 0
-        ends = ['-me', '-te', '-o', '-no', '-lo', '-a', '-na', '-la', '-nos',
-                '-vos', '-os', '-nos', '-as', '-nas', '-las', '-lhe',
-                '-lhes', '-los', '-ei', '-eis']
-        atonos = ['me', 'te', 'o', 'a', 'nos', 'vos',
-                  'os', 'as', 'lhe', 'lhes']
-        tagged = rp.tagged_words(t)
-        occurances = []
-        prefix = ''
-        sufix = ' '
-
-        for i in range(len(tagged) - 1):
-            if i - 1 >= 0:
-                prefix = tagged[i - 1][0]
-            if i + 1 < len(tagged):
-                sufix = tagged[i + 1][0]
-
-            if sufix[0].isupper():
-                sufix = ''
-            if tagged[i][0][0].isupper():
-                prefix = ''
-
-            # VERBO + "-me, -te, -o, -a, -na, -no, -la, -lo, -nos, -vos, -os, -nas, -nos, -las, -los, -as, -lhe, -lhes"
-            if True in [tagged[i][0].endswith(e) for e in ends]:
-                occurances.append(prefix + ' ' + tagged[i][0] + ' ' + sufix)
-            # "me, te, o, a, nos, vos, os, as, lhe, lhes" + VERBO FLEXIONADO
-            elif tagged[i][0] in atonos:
-                if tagged[i + 1][1] == 'V' and not tagged[i + 1][0].endswith('r'):
-                    occurances.append(prefix + ' ' + tagged[i][0] + ' ' + sufix)
-            # PREP + "ela, ele, nós, vós, eles, elas"
-            elif tagged[i][1] == 'PREP' and tagged[i + 1][1] == 'PROPESS':
-                if i + 2 < len(tagged):
-                    sufix = tagged[i + 2][0]
-                if tagged[i][0][0].isupper():
-                    prefix = ''
-                occurances.append(prefix + ' ' + tagged[i][0] + ' ' + tagged[i + 1][0] + ' ' + sufix)
-
-        return occurances
+        found, _ = _guten.ObliquePronounsRatio.occurrences(t, rp)
+        contexts = []
+        for sentence, i in found:
+            start = i - 1 if i and sentence[i - 1][1] == 'PREP' else i
+            words = [word for word, tag in sentence[max(start - 1, 0):i + 2]
+                     if tag != 'PU']
+            contexts.append(' '.join(words))
+        return contexts
 
 
 class RelativePronounsCount(base.Metric):
@@ -2388,7 +1845,7 @@ class AdverbialsLevel3(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         flat = rp.palavras_flat(t)
-        lower = t.raw_content.lower()
+        lower = t.analysis_content.lower()
         expression = re.compile('''
                                 \[a=fim=de\]|                   # final
                                 \[a=fim=de=que\]|               # final
@@ -2561,58 +2018,8 @@ class ObliquePronounsRatio(base.Metric):
     column_name = 'oblique_pronouns_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        # obliques_list = [
-        #     # Casos Tônicos
-        #     ('mim', 'PROPESS'), ('comigo', 'PREP+PROPESS'), ('ti', 'PROPESS'),
-        #     ('contigo', 'ADJ'), ('contigo', 'N'), ('contigo', 'PROPESS'),
-        #     ('si', 'PROPESS'), ('consigo', 'PROPESS'),
-        #     ('nós', 'PROPESS'), ('conosco', 'PROPOSS'), ('conosco', 'ADV'),
-        #     ('vós', 'PROPESS'), ('vós', 'N'), ('vós', 'ADJ'),
-        #     ('convosco', 'PROPESS'), ('convosco', 'N'), ('convosco', 'ADJ'),
-        #     ('eles', 'PROPESS'), ('elas', 'PROPESS'),
-        #     # Casos Átonos
-        #     ('me', 'PROPESS'), ('te', 'PROPESS'), ('lhe', 'PROPESS'),
-        #     ('se', 'PROPESS'), ('o', 'PROPESS'), ('a', 'PROPESS'),
-        #     ('nos', 'PROPESS'), ('vos', 'PROPESS'), ('os', 'PROPESS'),
-        #     ('as', 'PROPESS'), ('lhes', 'PROPESS')
-        # ]
-        # tagged_words = [(i[0].lower(), i[1]) for i in rp.tagged_words(t)]
-        # pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        # try:
-        #     obliques = map(tagged_words.count, obliques_list)
-        #     return sum(list(obliques)) / ilen(pronouns)
-        # except ZeroDivisionError:
-        #     return 0
-        ends = ['-me', '-te', '-o', '-a', '-nos',
-                '-vos', '-os', '-as', '-lhe', '-lhes']
-        atonos = ['me', 'te', 'o', 'a', 'nos', 'vos',
-                  'os', 'as', 'lhe', 'lhes']
-        pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        tagged = rp.tagged_words(t)
-        occurances = 0
-        occur = []
-        for i in range(len(tagged) - 1):
-            # VERBO + "-me, -te, -o, -a, -nos, -vos, -os, -as, -lhe, -lhes"
-            if True in [tagged[i][0].endswith(e) for e in ends]:
-                # print(tagged[i])
-                occurances += 1
-                if occurances <= 12:
-                    occur += [tagged[i][0]]
-            # "me, te, o, a, nos, vos, os, as, lhe, lhes" + VERBO FLEXIONADO
-            elif tagged[i][0] in atonos:
-                if tagged[i + 1][1] == 'V' and not tagged[i + 1][0].endswith('r'):
-                    # print(tagged[i], #print(tagged[i+1]))
-                    occurances += 1
-                    if occurances <= 12:
-                        occur += [tagged[i][0]]
-            # PREP + "ela, ele, nós, vós, eles, elas"
-            elif tagged[i][1] == 'PREP' and tagged[i + 1][1] == 'PROPESS':
-                # print(tagged[i], #print(tagged[i+1]))
-                occurances += 1
-                if occurances <= 12:
-                    occur += [tagged[i + 1][0]]
-        # print(occur)
-        return occur
+        found, _ = _guten.ObliquePronounsRatio.occurrences(t, rp)
+        return [sentence[i][0] for sentence, i in found[:12]]
 
 
 # class DiscourseMarkersLevel4(base.Metric):
@@ -2735,81 +2142,18 @@ class TalkToReader(base.Metric):
 
 
 class DiscourseVoices(base.Metric):
+    """Mostra até 12 ocorrências de atribuição em ordem textual.
+
+    Cada posição contribui no máximo uma vez. Reconhece segundo com <com>,
+    de acordo, diz que, disse que, disseram, afirma e afirmam. Por exemplo,
+    em "Segundo Ana, saiu." há uma atribuição em três palavras.
     """
-    ## Razão de vozes no discurso (Polifonia) por todas as palavras do texto.
-
-    Calcula a razão entre o número de vozes no discurso (Polifonia) e o
-    número de palavras do texto.
-
-    O desempenho da métrica é diretamente relacionado ao desempenho do
-    POS tagger do nlpnet.
-
-    ### Exemplo:
-
-    *"Segundo o relato do delator da operação lava-jato, foi roubado
-    dinheiro dos cofres públicos."*
-
-    Com 17 palavras (considerando descontração do = de + o, da = de + a,
-    e dos = de + os) e a presença de uma voz no discurso (__Segundo__), o
-    valor da métrica é 0,05
-    """
-
     name = 'Ratio of Discourse Voices to all Words'
     column_name = 'discourse_voices_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
-        flat = rp.palavras_flat(t)
-        lines = flat.split('\n')
-        ocorrencias = 0
-        words = 0
-        occur = []
-        expression = re.compile('''
-                                de=acordo|
-                                afirma|
-                                [segundo] <com>
-                                ''',
-                                re.VERBOSE)
-        for line in lines:
-            if len(line) > 10:
-                words += 1
-                ocorrencias += len(re.findall(expression, line))
-                for i in re.findall(expression, line):
-                    # print(i)
-                    if len(occur) < 12:
-                        occur += [i]
-        ocorrencias2 = sum(
-            [
-                lower.count('diz que'),
-                lower.count('disse que'),
-                lower.count('disseram'),
-                lower.count('afirma'),
-                lower.count('afirmam'),
-
-            ]
-        )
-        if lower.count('diz que') > 0:
-            # print('%d diz que'%lower.count('diz que'))
-            if len(occur) < 12:
-                occur += ['diz que']
-        if lower.count('disse que') > 0:
-            # print('%d disse que'%lower.count('disse que'))
-            if len(occur) < 12:
-                occur += ['disse que']
-        if lower.count('disseram') > 0:
-            # print('%d disseram'%lower.count('disseram'))
-            if len(occur) < 12:
-                occur += ['disseram']
-        if lower.count('afirma') > 0:
-            # print('%d afirma'%lower.count('afirma'))
-            if len(occur) < 12:
-                occur += ['afirma']
-        if lower.count('afirmam') > 0:
-            # print('%d afirmam'%lower.count('afirmam'))
-            if len(occur) < 12:
-                occur += ['afirmam']
-        # print(occur)
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return list(_islice(_flat.discourse_voices(data), 12))
 
 
 class NegationRatio(base.Metric):
@@ -2913,11 +2257,8 @@ class AppositionPerClause(base.Metric):
     column_name = 'apposition_per_clause'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        occur = []
-        for i in re.findall('\[(.*)\].*APP', flat):
-            occur += [i]
-        return occur
+        data = _flat.read(rp.palavras_flat(t))
+        return [w.lemma for w in data.words if 'APP' in w.roles]
 
 
 # class DiscourseMarkersLevel5(base.Metric):
@@ -2996,15 +2337,10 @@ class DiscourseMarkersEasy(base.Metric):
     column_name = 'discourse_markers_easy'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
         casos = ['e', 'se', 'que', 'ou', 'para', 'como', 'ora', 'mas', 'tão',
                  'também', 'tal', 'antes', 'por exemplo', 'quando', 'ainda', 'mal',
                  'porque', 'nem', 'tanto', 'primeiro']
-        result = []
-        for i in casos:
-            if i in lower:
-                result.append(i)
-        return result
+        return _marker_types(t.analysis_content, casos)
 
 
 class DiscourseMarkersMedium(base.Metric):
@@ -3026,15 +2362,10 @@ class DiscourseMarkersMedium(base.Metric):
     column_name = 'discourse_markers_medium'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
         casos = ['logo', 'caso', 'assim', 'ou seja', 'então', 'por isso',
                  'para isso', 'após', 'porém', 'enquanto', 'antes de',
                  'já que', 'quer dizer']
-        result = []
-        for i in casos:
-            if i in lower:
-                result.append(i)
-        return result
+        return _marker_types(t.analysis_content, casos)
 
 
 class DiscourseMarkersHard(base.Metric):
@@ -3056,7 +2387,6 @@ class DiscourseMarkersHard(base.Metric):
     column_name = 'discourse_markers_hard'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
         casos = ['embora', 'mas também', 'até que', 'na verdade', 'assim como',
                  'acima', 'daí', 'portanto', 'no entanto', 'não só',
                  'apesar de', 'mesmo que', 'em seguida', 'ao mesmo tempo',
@@ -3074,11 +2404,7 @@ class DiscourseMarkersHard(base.Metric):
                  'tampouco', 'em consequência', 'na realidade', 'efetivamente',
                  'de tal forma', 'como vimos', 'por esse motivo', 'a ilustrar',
                  'primeiramente']
-        result = []
-        for i in casos:
-            if i in lower:
-                result.append(i)
-        return result
+        return _marker_types(t.analysis_content, casos)
 
 
 class DiscourseMarkersVeryHard(base.Metric):
@@ -3135,7 +2461,6 @@ class DiscourseMarkersVeryHard(base.Metric):
     column_name = 'discourse_markers_veryhard'
 
     def value_for_text(self, t, rp=default_rp):
-        lower = t.raw_content.lower()
         casos = ['com efeito', 'daí que', 'em terceiro lugar', 'concluindo',
                  'paralelamente', 'ou antes', 'nesse contexto',
                  'em contrapartida', 'visto que', 'como se pode ver',
@@ -3155,16 +2480,17 @@ class DiscourseMarkersVeryHard(base.Metric):
                  'não obstante', 'em conclusão', 'a meu ver', 'com vistas a',
                  'alternativamente', 'deste modo', 'malgrado', 'com isto',
                  'veja-se', 'em suma']
-        result = []
-        for i in casos:
-            if i in lower:
-                result.append(i)
-        return result
+        return _marker_types(t.analysis_content, casos)
 
 
 class ManualPrint(base.Category):
     name = 'Manual'
     table_name = 'manual'
+
+    @staticmethod
+    def _result_value(value):
+        """Keep lists, text, sets, mappings and inspection numbers intact."""
+        return value
 
     def __init__(self):
         super(ManualPrint, self).__init__()

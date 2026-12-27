@@ -20,12 +20,15 @@ from __future__ import unicode_literals, print_function, division
 import nltk
 
 from text_metrics.tools import senter, word_tokenize,\
-    pos_tagger, stemmer, parser, dep_parser, univ_pos_tagger, palavras_flat,\
+    pos_tagger, DelafStemmer, parser, MaltParser, univ_pos_tagger, palavras_flat,\
     positive_words, negative_words, simple_words, discourse_markers,\
     ambiguous_discourse_markers, getTemporalExpressions, pronomes_indefinidos,\
     palavras_dificeis, calc_log, conjuncoes_fund1, conjuncoes_fund2,\
     translate, concreteness, load_psicolinguistico
 from text_metrics.tools.lsa import LsaSpace
+from text_metrics.tools.stemmers import contextual_lemma
+from text_metrics.tools import flat as _flat
+from text_metrics.tools.palavras_flat import flat_filename
 from text_metrics.tools.lm import KenLmLanguageModel
 from text_metrics.utils import is_valid_id, ilen
 from text_metrics.database import create_engine, create_session, Helper
@@ -65,6 +68,8 @@ class ResourcePool(object):
 
         # The resource hooks, in the form {<suffix> : <hook>}.
         self._hooks = {}
+        self._building = []
+        self._dependents = {}
 
         # Resources already asked for, in the form
         # [(<suffix>, <args>, <data>)].
@@ -91,12 +96,29 @@ class ResourcePool(object):
         if suffix in self._hooks:
             logger.warning("Resource \"%s\" already registered.", suffix)
 
+            self._invalidate(suffix)
+
         if pinned:
             self._pinned.add(suffix)
+        else:
+            self._pinned.discard(suffix)
 
         self._hooks[suffix] = hook
         if is_valid_id(suffix):
             setattr(self, suffix, lambda *args: self.get(suffix, *args))
+
+    def _invalidate(self, suffix):
+        """Drop cached values derived from a replaced hook, including pinned ones."""
+        pending, stale = [suffix], set()
+        while pending:
+            name = pending.pop()
+            if name not in stale:
+                stale.add(name)
+                pending.extend(self._dependents.pop(name, ()))
+        for users in self._dependents.values():
+            users.difference_update(stale)
+        for cache in (self._pinned_cache, self._unpinned_cache):
+            cache[:] = [entry for entry in cache if entry[0] not in stale]
 
     @staticmethod
     def _get_index(cache, suffix, args):
@@ -121,28 +143,25 @@ class ResourcePool(object):
         if suffix not in self._hooks:
             raise ValueError('Resource \"{0}\" not registered.'.format(suffix))
 
-        if suffix in self._pinned:
-            index = self._get_index(self._pinned_cache, suffix, args)
-            if index is None:
-                with timed_block("rp." + suffix):
-                    value = self._hooks[suffix](*args)
-                self._pinned_cache.append((suffix, args, value))
-                index = len(self._pinned_cache) - 1
+        if self._building:
+            self._dependents.setdefault(suffix, set()).add(self._building[-1])
+        pinned = suffix in self._pinned
+        cache = self._pinned_cache if pinned else self._unpinned_cache
+        index = self._get_index(cache, suffix, args)
+        if index is not None:
+            return cache[index][2]
 
-            return self._pinned_cache[index][2]
-        else:
-            index = self._get_index(self._unpinned_cache, suffix, args)
-            if index is None:
-                with timed_block("rp." + suffix):
-                    value = self._hooks[suffix](*args)
-                self._unpinned_cache.append((suffix, args, value))
-                index = len(self._unpinned_cache) - 1
-            value = self._unpinned_cache[index][2]
+        self._building.append(suffix)
+        try:
+            with timed_block("rp." + suffix):
+                value = self._hooks[suffix](*args)
+        finally:
+            self._building.pop()
 
-            if len(self._unpinned_cache) > self._cache_limit:
-                del self._unpinned_cache[0]
-
-            return value
+        cache.append((suffix, args, value))
+        if not pinned and len(cache) > self._cache_limit:
+            del cache[0]
+        return value
 
 
 class DefaultResourcePool(ResourcePool):
@@ -156,14 +175,16 @@ class DefaultResourcePool(ResourcePool):
         self.register('pos_tagger', lambda: pos_tagger, pinned=True)
         self.register('univ_pos_tagger', lambda: univ_pos_tagger, pinned=True)
         self.register('parser', lambda: parser, pinned=True)
-        self.register('dep_parser', lambda: dep_parser, pinned=True)
-        self.register('stemmer', lambda: stemmer, pinned=True)
+        self.register('dep_parser', lambda: MaltParser(self.univ_pos_tagger()), pinned=True)
+        self.register('stemmer', lambda: DelafStemmer(self.db_helper()), pinned=True)
+        self.register('connectives', lambda: self.db_helper().get_all_connectives(), pinned=True)
         self.register('db_helper', self._db_helper, pinned=True)
         self.register('idd3_engine', self._idd3_engine, pinned=True)
 
         # Basic text info.
         # TODO: these methods need renaming for better readability.
         self.register('raw_content', lambda t: t.raw_content)
+        self.register('speech_words', self._speech_words)
         self.register('raw_words', self._raw_words)
         self.register('paragraphs', lambda t: t.paragraphs)
         self.register('sentences', self._sentences)
@@ -246,8 +267,11 @@ class DefaultResourcePool(ResourcePool):
     def _idd3_engine(self):
         """Create an IDD3 Engine, configure it, and return it.
         """
-        import idd3
-        from idd3.rules import pt
+        try:
+            import idd3
+            from idd3.rules import pt
+        except ImportError as err:
+            raise ImportError("Install Portuguese IDD3 with python3 patches/install_idd3.py") from err
 
         idd3.use_language(pt)
 
@@ -255,27 +279,22 @@ class DefaultResourcePool(ResourcePool):
 
         return engine
 
+    @staticmethod
+    def speech_tokens(content):
+        """Split spoken words after pauses, metadata and vowel stretching."""
+        content = re.sub(r'\(\([\w\s]*\)\)|\.\.\.|::+', ' ', content)
+        return content.split()
+
+    def _speech_words(self, text):
+        fragments = getattr(text, 'speech_fragments', [(text.raw_content, None, None)])
+        return [(word, empty, disf)
+                for fragment, empty, disf in fragments
+                for word in self.speech_tokens(fragment)]
+
     def _raw_words(self, text):
-        """TODO: Docstring for raw_words.
-
-        :text: TODO
-        :returns: TODO
-
-        """
-
-        clean_patterns = [re.compile(r'\(\([\w\d\s]*\)\)'),  # Metainfo
-                          re.compile(r'\.\.\.'),  # Short pauses
-                          re.compile(r'::+'),  # Vowel stretching
-                          ]
-        split_pattern = re.compile('\s+')
-
-        content = text.raw_content
-        for clean_pattern in clean_patterns:
-            content = re.sub(clean_pattern, ' ', content)
-
-        content = re.sub(split_pattern, ' ', content)
-
-        return [word for word in content.split(' ') if word]
+        if not hasattr(text, 'speech_fragments'):
+            return self.speech_tokens(text.raw_content)
+        return [word for word, _, _ in self.get('speech_words', text)]
 
     def _sentences(self, text):
         """Return a list of strings, each one being a sentence of the text.
@@ -300,7 +319,7 @@ class DefaultResourcePool(ResourcePool):
         Requires the Palavras parser (via `palavras_flat`).
         """
         flat = self.get('palavras_flat', text)
-        return flat.count(' V ') - flat.count('<aux>')
+        return _flat.read(flat).clauses
 
     def _tokens(self, text):
         """Return a list of lists of strings, where each list of strings
@@ -347,7 +366,7 @@ class DefaultResourcePool(ResourcePool):
             the sentences with tagged tokens.
         """
         tokens = self.get('tokens', text)
-        return pos_tagger.tag_sents(tokens)
+        return self.pos_tagger().tag_sents(tokens)
 
     def _tagged_tokens(self, text):
         """Return a list of pair (string, string), representing the tokens
@@ -393,10 +412,11 @@ class DefaultResourcePool(ResourcePool):
 
         """
         tagged_sents = self.get('tagged_sentences', text)
+        tagset = self.pos_tagger().tagset
         content_words = list(tagged_sents)
         for i in range(len(tagged_sents)):
             content_words[i] = [word for (word, tag) in tagged_sents[i]
-                                if pos_tagger.tagset.is_content_word(
+                                if tagset.is_content_word(
                                     (word, tag))]
         return content_words
 
@@ -417,17 +437,11 @@ class DefaultResourcePool(ResourcePool):
             curr_sentence = []
             for token in sentence:
                 if tagset.is_content_word(token):
-                    # TODO: add 'tag' to stemmer.get_lemma call after
-                    #   tag normalization.
-                    lemma = stemmer.get_lemma(token[0])
+                    lemma = contextual_lemma(stemmer, *token)
                     lemma = lemma if lemma else token[0]
                     curr_sentence.append(lemma)
 
             stemmed_content_words.append(curr_sentence)
-            # stemmed_content_words[i] = [stemmer.get_lemma(word)
-            #                             for (word, tag) in tagged_sents[i]
-            #                             if pos_tagger.tagset.is_content_word(
-            #                             (word, tag))]
         return stemmed_content_words
 
     def _words_with_tags_in_sents(self, text):
@@ -450,10 +464,11 @@ class DefaultResourcePool(ResourcePool):
         :returns: @todo
         """
         tagged_sents = self.get('tagged_sentences', text)
+        tagset = self.pos_tagger().tagset
         content_words = list(tagged_sents)
         for i in range(len(tagged_sents)):
             content_words[i] = ['%s_%s'%(word,tag) for (word, tag) in tagged_sents[i]
-                                if pos_tagger.tagset.is_content_word(
+                                if tagset.is_content_word(
                                     (word, tag))]
         return content_words
 
@@ -652,7 +667,7 @@ class DefaultResourcePool(ResourcePool):
         """
         tokens = self.get('tokens', text)
         sentences = [' '.join(sent) for sent in tokens]
-        return parser.parse_sents(sentences)
+        return self.parser().parse_sents(sentences)
 
     def _dep_trees(self, text):
         """Return the dependency tree of each sentence in the text.
@@ -736,13 +751,15 @@ class DefaultResourcePool(ResourcePool):
 
         :returns: a string.
         """
-        treepath = join(config['FLAT_TREES'], basename(text.filepath))
-        if text.filepath and isfile(treepath):
-            with open(treepath) as fp:
-                flat = fp.read()
-        else:
-            flat = palavras_flat(text)
-        return flat
+        directory = config['FLAT_TREES']
+        treepath = join(directory, flat_filename(text))
+        if isfile(treepath):
+            with open(treepath, encoding='utf-8') as fp:
+                return fp.read()
+        if text.filepath and isfile(join(directory, basename(text.filepath))):
+            raise ValueError("Unverified legacy FLAT file. Check the input and "
+                             "use the name " + flat_filename(text))
+        return palavras_flat(text)
 
     def _positive_words(self):
         """Return LIWC's list of positive words.
@@ -805,7 +822,7 @@ class DefaultResourcePool(ResourcePool):
 
         :returns: a string.
         """
-        return getTemporalExpressions(text.raw_content)
+        return getTemporalExpressions(text.analysis_content)
 
     def _pronomes_indefinidos(self):
         """Return a AIC's list of ambiguous discourse markers.
@@ -854,7 +871,7 @@ class DefaultResourcePool(ResourcePool):
 
         :returns: a list.
         """
-        tokens = rp._all_tokens(t)
+        tokens = self.all_tokens(t)
         chunks = (tokens[0 + i:100 + i] for i in range(0, len(tokens), 100))
         translation = [translate(' '.join(chunk), 'en', 'pt') for chunk in chunks]
         return reduce(lambda x, y: x + ' ' + y, translation)

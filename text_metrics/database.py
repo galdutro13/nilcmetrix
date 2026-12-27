@@ -180,7 +180,7 @@ class Helper(object):
 
     @timed("db.get_frequency")
     def get_frequency(self, word):
-        return self._session.query(Frequency).filter_by(word=word).first()
+        return self._session.query(Frequency).filter_by(word=word.lower()).order_by(Frequency.id).first()
 
     @timed("db.get_frequencies_batch")
     def get_frequencies_batch(self, words):
@@ -197,8 +197,12 @@ class Helper(object):
         results = self._session.query(Frequency).filter(
             Frequency.word.in_(unique_words)
         ).all()
-        # build final dict
-        return {f.word: f for f in results}
+        # Use the same row as get_frequency, independent of the query plan.
+        selected = {}
+        for row in results:
+            if row.word not in selected or row.id < selected[row.word].id:
+                selected[row.word] = row
+        return selected
 
     @timed("db.get_hypernyms")
     def get_hypernyms(self, verb):
@@ -218,7 +222,9 @@ class Helper(object):
         :returns: @todo
 
         """
-        return self._session.query(DelafVerb).filter_by(word=verb).first()
+        return (self._session.query(DelafVerb).filter_by(word=verb)
+                .order_by(DelafVerb.lemma.collate("C"), DelafVerb.pos.collate("C"),
+                          DelafVerb.tense.collate("C"), DelafVerb.person.collate("C")).first())
 
     @timed("db.get_delaf_noun")
     def get_delaf_noun(self, noun):
@@ -228,7 +234,9 @@ class Helper(object):
         :returns: @todo
 
         """
-        return self._session.query(DelafNoun).filter_by(word=noun).first()
+        return (self._session.query(DelafNoun).filter_by(word=noun)
+                .order_by(DelafNoun.lemma.collate("C"), DelafNoun.pos.collate("C"),
+                          DelafNoun.morf.collate("C")).first())
 
     @timed("db.get_delaf_word")
     def get_delaf_word(self, word, pos=None):
@@ -239,14 +247,10 @@ class Helper(object):
         :returns: @todo
 
         """
-        if pos is None:
-            # Ignore PoS
-            result = self._session.query(DelafWord).filter_by(word=word).first()
-        else:
-            result = self._session.query(DelafWord)\
-                .filter_by(word=word, pos=pos).first()
-
-        return result
+        query = self._session.query(DelafWord).filter_by(word=word)
+        if pos is not None:
+            query = query.filter_by(pos=pos)
+        return query.order_by(DelafWord.lemma.collate("C"), DelafWord.pos.collate("C")).first()
 
     @timed("db.get_tep_word")
     def get_tep_word(self, word, pos=None):

@@ -1,6 +1,7 @@
-#IDD3~=0.1.0
+# IDD3 Portuguese rules for idea density: python3 patches/install_idd3.py
 nltk~=3.5
 termcolor~=1.1.0
+prettytable>=3,<4
 numpy>=1.21,<2.0
 kenlm>=0.3
 gensim>=4.0,<5.0

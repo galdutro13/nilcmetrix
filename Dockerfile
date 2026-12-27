@@ -48,7 +48,10 @@ RUN pip3 install --no-build-isolation ./tools/nlpnet-py3
 # stopwords: only used by the dev preprocessing scripts in text_metrics/scripts/.
 RUN python3 -m nltk.downloader punkt punkt_tab stopwords
 
-# TODO: replace deprecated `setup.py install` with `pip3 install --no-build-isolation ./tools/idd3`
-RUN cd tools/idd3 && python3 setup.py install
+# The packaged MaltParser model lives outside NLTK's default data directories.
+ENV NLTK_DATA=/opt/text_metrics/tools/maltparser-1.8.1
+
+# The tools archive contains an older 0.1.0 without Portuguese rules.
+RUN python3 patches/install_idd3.py
 
 WORKDIR /opt/text_metrics

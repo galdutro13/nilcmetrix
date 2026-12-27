@@ -54,13 +54,14 @@ def process_file(args):
     sentences = chain.from_iterable(
         [senter.tokenize(p) for p in t.paragraphs])
 
-    tokens = [[word.lower() for word in word_tokenize(sent)]
+    tokens = [[word.lower() for word in word_tokenize(sent, preserve_line=True)]
               for sent in sentences]
 
     joined_sentences = '\n'.join([' '.join(sentence)
                                   for sentence in tokens])
 
-    out_file.write(joined_sentences)
+    if joined_sentences:
+        out_file.write(joined_sentences + '\n')
 
 
 def main(in_dir, out_file):
@@ -70,14 +71,10 @@ def main(in_dir, out_file):
 
     logger.info('Found %d files in %s.', len(in_files), in_dir)
 
-    out = open(out_file, mode='w')
-    working_list = [(in_file, i, len(in_files), in_dir, out)
-                    for i, in_file in enumerate(in_files)]
+    with open(out_file, mode='w', encoding='utf-8') as out:
+        for i, in_file in enumerate(in_files):
+            process_file((in_file, i, len(in_files), in_dir, out))
 
-    for elem in working_list:
-        process_file(elem)
-
-    out.close()
     logger.info('Done processing directory %s.', in_dir)
 
 

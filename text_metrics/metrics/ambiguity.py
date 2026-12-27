@@ -36,20 +36,11 @@ def calculate_ambiguity(rp, t, delaf_tag, tep_tag, checker):
 
     """
 
-    words = [word.lower() for (word, tag) in rp.tagged_words(t)
-             if checker((word, tag))]
-
-    word_stems = [rp.stemmer().get_lemma(word, delaf_tag) for word in words]
-    word_stems = [word for word in word_stems if word is not None]
-
-    meanings_count = [rp.db_helper().get_tep_words_count(stem, tep_tag)
-                      for stem in word_stems]
-    meanings_count = [m for m in meanings_count if m is not None]
-
-    return sum(meanings_count) / len(word_stems) if words else 0
+    counts = get_meanings_count(rp, t, delaf_tag, tep_tag, checker, covered_only=False)
+    return sum(counts) / len(counts) if counts else 0
 
 
-def get_meanings_count(rp, t, delaf_tag, tep_tag, checker):
+def get_meanings_count(rp, t, delaf_tag, tep_tag, checker, covered_only=True):
     """Get the number of meanings of the words belonging to this
     category in the text.
 
@@ -64,17 +55,16 @@ def get_meanings_count(rp, t, delaf_tag, tep_tag, checker):
 
     """
 
-    words = [word.lower() for (word, tag) in rp.tagged_words(t)
-             if checker((word, tag))]
-
-    word_stems = [rp.stemmer().get_lemma(word, delaf_tag) for word in words]
-    word_stems = [word for word in word_stems if word is not None]
-
-    meanings_count = [rp.db_helper().get_tep_words_count(stem, tep_tag)
-                      for stem in word_stems]
-    meanings_count = [m for m in meanings_count if m is not None]
-
-    return meanings_count
+    # The aggregate is conditional on TeP coverage. Each per-class mean
+    # includes every eligible token, even without a lemma or a recorded sense.
+    counts = []
+    for word, tag in rp.tagged_words(t):
+        if checker((word, tag)):
+            lemma = rp.stemmer().get_lemma(word.lower(), delaf_tag)
+            n = rp.db_helper().get_tep_words_count(lemma, tep_tag) if lemma else 0
+            if n or not covered_only:
+                counts.append(n or 0)
+    return counts
 
 
 class VerbAmbiguity(base.Metric):

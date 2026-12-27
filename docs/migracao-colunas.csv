@@ -1,0 +1,877 @@
+conjunto,posicao_5416e43,categoria_5416e43,identificador,posicao_nova,categoria_nova,mudanca,nome_anterior,nome_novo
+all_metrics,1,basic_counts,adjective_ratio,1,basic_counts,preservada,Adjective Ratio,Adjective Ratio
+all_metrics,2,basic_counts,adverbs,2,basic_counts,preservada,Adverb Ratio,Adverb Ratio
+all_metrics,3,basic_counts,content_words,3,basic_counts,preservada,Content word Ratio,Content word Ratio
+all_metrics,4,basic_counts,flesch,4,basic_counts,preservada,Flesch index,Flesch index
+all_metrics,5,basic_counts,function_words,5,basic_counts,preservada,Function word Ratio,Function word Ratio
+all_metrics,6,basic_counts,sentences_per_paragraph,6,basic_counts,preservada,Mean sentences per paragraph,Mean sentences per paragraph
+all_metrics,7,basic_counts,syllables_per_content_word,7,basic_counts,preservada,Mean syllables per content word,Mean syllables per content word
+all_metrics,8,basic_counts,words_per_sentence,8,basic_counts,preservada,Mean words per sentence,Mean words per sentence
+all_metrics,9,basic_counts,noun_ratio,9,basic_counts,preservada,Noun Ratio,Noun Ratio
+all_metrics,10,basic_counts,paragraphs,10,basic_counts,preservada,Number of Paragraphs,Number of Paragraphs
+all_metrics,11,basic_counts,sentences,11,basic_counts,preservada,Number of Sentences,Number of Sentences
+all_metrics,12,basic_counts,words,12,basic_counts,preservada,Number of Words,Number of Words
+all_metrics,13,basic_counts,pronoun_ratio,13,basic_counts,preservada,Pronoun Ratio,Pronoun Ratio
+all_metrics,14,basic_counts,verbs,14,basic_counts,preservada,Verb Ratio,Verb Ratio
+all_metrics,15,logic_operators,logic_operators,15,logic_operators,preservada,Logic operators Ratio,Logic operators Ratio
+all_metrics,16,logic_operators,and_ratio,16,logic_operators,preservada,Ratio of ANDs,Ratio of ANDs
+all_metrics,17,logic_operators,if_ratio,17,logic_operators,preservada,Ratio of IFs,Ratio of IFs
+all_metrics,18,logic_operators,or_ratio,18,logic_operators,preservada,Ratio of ORs,Ratio of ORs
+all_metrics,19,logic_operators,negation_ratio,19,logic_operators,preservada,Ratio of negations,Ratio of negations
+all_metrics,20,cw_frequencies,cw_freq,20,cw_frequencies,preservada,Mean content words frequency,Mean content words frequency
+all_metrics,21,cw_frequencies,cw_freq_brwac,21,cw_frequencies,preservada,Mean content words frequency in brWaC,Mean content words frequency in brWaC
+all_metrics,22,cw_frequencies,cw_freq_bra,22,cw_frequencies,preservada,Mean content words frequency in corpus Brasileiro,Mean content words frequency in corpus Brasileiro
+all_metrics,23,cw_frequencies,min_cw_freq,23,cw_frequencies,preservada,Mean minimum among content words frequencies,Mean minimum among content words frequencies
+all_metrics,24,cw_frequencies,min_cw_freq_brwac,24,cw_frequencies,preservada,Mean minimum among content words frequencies in brWaC,Mean minimum among content words frequencies in brWaC
+all_metrics,25,cw_frequencies,min_freq_brwac,25,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in brWaC,Mean minimum among all words frequencies in brWaC
+all_metrics,26,cw_frequencies,min_cw_freq_bra,26,cw_frequencies,preservada,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among content words frequencies in corpus Brasileiro
+all_metrics,27,cw_frequencies,min_freq_bra,27,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among all words frequencies in corpus Brasileiro
+all_metrics,28,cw_frequencies,freq_brwac,28,cw_frequencies,preservada,Mean words frequency in brWaC,Mean words frequency in brWaC
+all_metrics,29,cw_frequencies,freq_bra,29,cw_frequencies,preservada,Mean words frequency in corpus Brasileiro,Mean words frequency in corpus Brasileiro
+all_metrics,30,hypernyms,hypernyms_verbs,30,hypernyms,preservada,Mean number of Wordnet.Br hypernyms per verb,Mean number of Wordnet.Br hypernyms per verb
+all_metrics,31,tokens,brunet,31,tokens,preservada,Brunet Index,Brunet Index
+all_metrics,32,tokens,honore,32,tokens,preservada,Honore Statistic,Honore Statistic
+all_metrics,33,tokens,personal_pronouns,33,tokens,preservada,Personal pronouns Ratio,Personal pronouns Ratio
+all_metrics,34,tokens,ttr,34,tokens,preservada,Type to token ratio,Type to token ratio
+all_metrics,35,connectives,conn_ratio,35,connectives,preservada,Connectives Ratio,Connectives Ratio
+all_metrics,36,connectives,add_neg_conn_ratio,36,connectives,preservada,Ratio of additive negative connectives,Ratio of additive negative connectives
+all_metrics,37,connectives,add_pos_conn_ratio,37,connectives,preservada,Ratio of additive positive connectives,Ratio of additive positive connectives
+all_metrics,38,connectives,cau_neg_conn_ratio,38,connectives,preservada,Ratio of causal negative connectives,Ratio of causal negative connectives
+all_metrics,39,connectives,cau_pos_conn_ratio,39,connectives,preservada,Ratio of causal positive connectives,Ratio of causal positive connectives
+all_metrics,40,connectives,log_neg_conn_ratio,40,connectives,preservada,Ratio of logical negative connectives,Ratio of logical negative connectives
+all_metrics,41,connectives,log_pos_conn_ratio,41,connectives,preservada,Ratio of logical positive connectives,Ratio of logical positive connectives
+all_metrics,42,connectives,tmp_neg_conn_ratio,42,connectives,preservada,Ratio of temporal negative connectives,Ratio of temporal negative connectives
+all_metrics,43,connectives,tmp_pos_conn_ratio,43,connectives,preservada,Ratio of temporal positive connectives,Ratio of temporal positive connectives
+all_metrics,44,ambiguity,adjectives_ambiguity,44,ambiguity,preservada,Mean number of TEP senses for adjectives,Mean number of TEP senses for adjectives
+all_metrics,45,ambiguity,adverbs_ambiguity,45,ambiguity,preservada,Mean number of TEP senses for adverbs,Mean number of TEP senses for adverbs
+all_metrics,46,ambiguity,nouns_ambiguity,46,ambiguity,preservada,Mean number of TEP senses for nouns,Mean number of TEP senses for nouns
+all_metrics,47,ambiguity,verbs_ambiguity,47,ambiguity,preservada,Mean number of TEP senses for verbs,Mean number of TEP senses for verbs
+all_metrics,48,syntax,yngve,48,syntax,preservada,Yngve Complexity,Yngve Complexity
+all_metrics,49,syntax,frazier,49,syntax,preservada,Frazier Complexity,Frazier Complexity
+all_metrics,50,syntax,dep_distance,50,syntax,preservada,Dependency Distance,Dependency Distance
+all_metrics,51,semantic_density,content_density,51,semantic_density,preservada,Content Words per Funcional Words,Content Words per Funcional Words
+all_metrics,52,constituents,words_before_main_verb,52,constituents,preservada,Mean words before main verb of sentences,Mean words before main verb of sentences
+all_metrics,53,anaphoras,adjacent_refs,53,anaphoras,preservada,Ratio of candidates to anaphoric reference in adjacente sentences,Ratio of candidates to anaphoric reference in adjacente sentences
+all_metrics,54,anaphoras,anaphoric_refs,54,anaphoras,preservada,Ratio of candidates to anaphoric reference in five previous sentences,Ratio of candidates to anaphoric reference in five previous sentences
+all_metrics,55,coreference,adj_arg_ovl,55,coreference,preservada,Ratio of adjacent argument overlap,Ratio of adjacent argument overlap
+all_metrics,56,coreference,arg_ovl,56,coreference,preservada,Ratio of argument overlap to all sentence pairs,Ratio of argument overlap to all sentence pairs
+all_metrics,57,coreference,adj_stem_ovl,57,coreference,preservada,Ratio of adjacent stem overlap,Ratio of adjacent stem overlap
+all_metrics,58,coreference,stem_ovl,58,coreference,preservada,Ratio of stem overlap to all sentence pairs,Ratio of stem overlap to all sentence pairs
+all_metrics,59,coreference,adj_cw_ovl,59,coreference,preservada,Ratio of adjacent content word overlap,Ratio of adjacent content word overlap
+all_metrics,60,lsa,lsa_adj_mean,60,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
+all_metrics,61,lsa,lsa_adj_std,61,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
+all_metrics,62,lsa,lsa_all_mean,62,lsa,preservada,LSA sentence all mean,LSA sentence all mean
+all_metrics,63,lsa,lsa_all_std,63,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
+all_metrics,64,lsa,lsa_paragraph_mean,64,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
+all_metrics,65,lsa,lsa_paragraph_std,65,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
+all_metrics,66,lsa,lsa_givenness_mean,66,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean
+all_metrics,67,lsa,lsa_givenness_std,67,lsa,preservada,LSA sentence givenness std,LSA sentence givenness std
+all_metrics,68,lsa,lsa_span_mean,68,lsa,preservada,LSA sentence span mean,LSA sentence span mean
+all_metrics,69,lsa,lsa_span_std,69,lsa,preservada,LSA sentence span std,LSA sentence span std
+all_metrics,70,aic,first_person_pronouns,70,aic,preservada,Ratio of First Person Pronouns,Ratio of First Person Pronouns
+all_metrics,71,aic,second_person_pronouns,71,aic,preservada,Ratio of Second Person Pronouns,Ratio of Second Person Pronouns
+all_metrics,72,aic,simple_word_ratio,72,aic,preservada,Ratio of Simple Words,Ratio of Simple Words
+all_metrics,73,aic,third_person_pronouns,73,aic,preservada,Ratio of Third Person Pronouns,Ratio of Third Person Pronouns
+all_metrics,74,aic_palavras,adjunct_per_clause,74,aic_palavras,preservada,Mean of Adverbial Adjunct Per Clause,Mean of Adverbial Adjunct Per Clause
+all_metrics,75,aic_palavras,apposition_per_clause,75,aic_palavras,preservada,Mean Apposition Per Clause,Mean Apposition Per Clause
+all_metrics,76,aic_palavras,aux_plus_PCP_per_sentence,76,aic_palavras,preservada,Ratio of Auxiliary Verbs Followed by Participles,Ratio of Auxiliary Verbs Followed by Participles
+all_metrics,77,aic_palavras,clauses_per_sentence,77,aic_palavras,preservada,Mean Clauses Per Sentence,Mean Clauses Per Sentence
+all_metrics,78,aic_palavras,coordinate_conjunctions_per_clauses,78,aic_palavras,preservada,Ratio of Coordinate Conjunctions per Clauses,Ratio of Coordinate Conjunctions per Clauses
+all_metrics,79,aic_palavras,ratio_coordinate_conjunctions,79,aic_palavras,preservada,Ratio of Coordinate Conjunctions per Number of Conjunctions,Ratio of Coordinate Conjunctions per Number of Conjunctions
+all_metrics,80,aic_palavras,first_person_possessive_pronouns,80,aic_palavras,preservada,Ratio of First Person Possessive Pronouns,Ratio of First Person Possessive Pronouns
+all_metrics,81,aic_palavras,gerund_verbs,81,aic_palavras,preservada,Ratio of Gerund Verbs,Ratio of Gerund Verbs
+all_metrics,82,aic_palavras,infinitive_verbs,82,aic_palavras,preservada,Ratio of Infinitive Verbs,Ratio of Infinitive Verbs
+all_metrics,83,aic_palavras,inflected_verbs,83,aic_palavras,preservada,Ratio of Inflected Verbs,Ratio of Inflected Verbs
+all_metrics,84,aic_palavras,non-inflected_verbs,84,aic_palavras,preservada,Ratio of Non Inflected Verbs,Ratio of Non Inflected Verbs
+all_metrics,85,aic_palavras,participle_verbs,85,aic_palavras,preservada,Ratio of Participle Verbs,Ratio of Participle Verbs
+all_metrics,86,aic_palavras,passive_ratio,86,aic_palavras,preservada,Ratio of Passive Clauses,Ratio of Passive Clauses
+all_metrics,87,aic_palavras,prepositions_per_clause,87,aic_palavras,preservada,Mean Prepositions Per Clause,Mean Prepositions Per Clause
+all_metrics,88,aic_palavras,prepositions_per_sentence,88,aic_palavras,preservada,Mean of Prepositions Per Sentence,Mean of Prepositions Per Sentence
+all_metrics,89,aic_palavras,relative_clauses,89,aic_palavras,preservada,Mean of Relative Clauses,Mean of Relative Clauses
+all_metrics,90,aic_palavras,second_person_possessive_pronouns,90,aic_palavras,preservada,Ratio of Second Person Possessive Pronouns,Ratio of Second Person Possessive Pronouns
+all_metrics,91,aic_palavras,sentences_with_five_clauses,91,aic_palavras,preservada,Ratio of Sentences With Five Clauses,Ratio of Sentences With Five Clauses
+all_metrics,92,aic_palavras,sentences_with_four_clauses,92,aic_palavras,preservada,Ratio of Sentences With Four Clauses,Ratio of Sentences With Four Clauses
+all_metrics,93,aic_palavras,sentences_with_one_clause,93,aic_palavras,preservada,Ratio of Sentences With One Clause,Ratio of Sentences With One Clause
+all_metrics,94,aic_palavras,sentences_with_seven_more_clauses,94,aic_palavras,preservada,Ratio of Sentences With Seven More Clauses,Ratio of Sentences With Seven More Clauses
+all_metrics,95,aic_palavras,sentences_with_six_clauses,95,aic_palavras,preservada,Ratio of Sentences With Six Clauses,Ratio of Sentences With Six Clauses
+all_metrics,96,aic_palavras,sentences_with_three_clauses,96,aic_palavras,preservada,Ratio of Sentences With Three Clauses,Ratio of Sentences With Three Clauses
+all_metrics,97,aic_palavras,sentences_with_two_clauses,97,aic_palavras,preservada,Ratio of Sentences With Two Clauses,Ratio of Sentences With Two Clauses
+all_metrics,98,aic_palavras,sentences_with_zero_clause,98,aic_palavras,preservada,Ratio of Sentences With Zero Clause,Ratio of Sentences With Zero Clause
+all_metrics,99,aic_palavras,ratio_subordinate_conjunctions,99,aic_palavras,preservada,Ratio of Subordinate Conjunctions per Number of Conjunctions,Ratio of Subordinate Conjunctions per Number of Conjunctions
+all_metrics,100,aic_palavras,third_person_possessive_pronouns,100,aic_palavras,preservada,Ratio of Third Person Possessive Pronouns,Ratio of Third Person Possessive Pronouns
+all_metrics,101,liwc,negative_words,101,liwc,preservada,Ratio of Negative Words of LIWC Dictionary,Ratio of Negative Words of LIWC Dictionary
+all_metrics,102,liwc,positive_words,102,liwc,preservada,Ratio of Positive Words of LIWC Dictionary,Ratio of Positive Words of LIWC Dictionary
+all_metrics,103,guten,abstract_nouns_ratio,103,guten,preservada,Ratio of Abstract Nouns to Words,Ratio of Abstract Nouns to Words
+all_metrics,104,guten,demonstrative_pronoun_ratio,104,guten,preservada,Ratio of candidates of demonstrative pronouns to anaphoric reference in adjacente sentences,Ratio of candidates of demonstrative pronouns to anaphoric reference in adjacente sentences
+all_metrics,105,guten,coreference_pronoun_ratio,105,guten,preservada,Ratio of candidates of personal pronouns to anaphoric reference in adjacente sentences,Ratio of candidates of personal pronouns to anaphoric reference in adjacente sentences
+all_metrics,106,guten,adjective_diversity_ratio,106,guten,preservada,Adjective Diversity,Adjective Diversity
+all_metrics,107,guten,adjectives_max,107,guten,preservada,Adjectives Max,Adjectives Max
+all_metrics,108,guten,adjectives_min,108,guten,preservada,Adjectives Min,Adjectives Min
+all_metrics,109,guten,adjectives_standard_deviation,109,guten,preservada,Adjectives Standard Deviation,Adjectives Standard Deviation
+all_metrics,110,guten,adverbs_diversity_ratio,110,guten,preservada,Adverbs Diversity,Adverbs Diversity
+all_metrics,111,guten,adverbs_max,111,guten,preservada,Adverbs Max,Adverbs Max
+all_metrics,112,guten,adverbs_min,112,guten,preservada,Adverbs Min,Adverbs Min
+all_metrics,113,guten,adverbs_standard_deviation,113,guten,preservada,Adverbs Standard Deviation,Adverbs Standard Deviation
+all_metrics,114,guten,concretude_mean,114,guten,preservada,Concretude Mean,Concretude Mean
+all_metrics,115,guten,concretude_std,115,guten,preservada,Concretude Std,Concretude Std
+all_metrics,116,guten,concretude_1_25_ratio,116,guten,preservada,"Concretude entre 1 e 2,5","Concretude entre 1 e 2,5"
+all_metrics,117,guten,concretude_25_4_ratio,117,guten,preservada,"Concretude entre 2,5 e 4","Concretude entre 2,5 e 4"
+all_metrics,118,guten,concretude_4_55_ratio,118,guten,preservada,"Concretude entre 4 e 5,5","Concretude entre 4 e 5,5"
+all_metrics,119,guten,concretude_55_7_ratio,119,guten,preservada,"Concretude entre 5,5 e 7","Concretude entre 5,5 e 7"
+all_metrics,120,guten,content_density,51,semantic_density,posição redundante removida,Content Words per Funcional Words,Content Words per Funcional Words
+all_metrics,121,guten,content_word_diversity,120,guten,deslocamento,Content Word Diversity Ratio,Content Word Diversity Ratio
+all_metrics,122,guten,content_words_ambiguity,121,guten,deslocamento,Content Words Ambiguity,Content Words Ambiguity
+all_metrics,123,guten,content_word_max,122,guten,deslocamento,Content Word Max,Content Word Max
+all_metrics,124,guten,content_word_min,123,guten,deslocamento,Content Word Min,Content Word Min
+all_metrics,125,guten,content_word_standard_deviation,124,guten,deslocamento,Content Word Standard Deviation,Content Word Standard Deviation
+all_metrics,126,guten,dalechall_adapted,125,guten,deslocamento,DaleChall,DaleChall
+all_metrics,127,guten,easy_conjunctions_ratio,126,guten,deslocamento,Easy Conjunctions,Easy Conjunctions
+all_metrics,128,guten,familiaridade_mean,127,guten,deslocamento,Familiaridade Mean,Familiaridade Mean
+all_metrics,129,guten,familiaridade_std,128,guten,deslocamento,Familiaridade Std,Familiaridade Std
+all_metrics,130,guten,familiaridade_1_25_ratio,129,guten,deslocamento,"Familiaridade entre 1 e 2,5","Familiaridade entre 1 e 2,5"
+all_metrics,131,guten,familiaridade_25_4_ratio,130,guten,deslocamento,"Familiaridade entre 2,5 e 4","Familiaridade entre 2,5 e 4"
+all_metrics,132,guten,familiaridade_4_55_ratio,131,guten,deslocamento,"Familiaridade entre 4 e 5,5","Familiaridade entre 4 e 5,5"
+all_metrics,133,guten,familiaridade_55_7_ratio,132,guten,deslocamento,"Familiaridade entre 5,5 e 7","Familiaridade entre 5,5 e 7"
+all_metrics,134,guten,function_word_diversity,133,guten,deslocamento,Function Word Diversity Ratio,Function Word Diversity Ratio
+all_metrics,135,guten,gunning_fox,134,guten,deslocamento,Gunning Fox,Gunning Fox
+all_metrics,136,guten,hard_conjunctions_ratio,135,guten,deslocamento,Hard Conjunctions,Hard Conjunctions
+all_metrics,137,guten,idade_aquisicao_mean,136,guten,deslocamento,Idade Aquisicao Mean,Idade Aquisicao Mean
+all_metrics,138,guten,idade_aquisicao_std,137,guten,deslocamento,Idade Aquisicao Std,Idade Aquisicao Std
+all_metrics,139,guten,idade_aquisicao_1_25_ratio,138,guten,deslocamento,"Idade Aquisicao entre 1 e 2,5","Idade Aquisicao entre 1 e 2,5"
+all_metrics,140,guten,idade_aquisicao_25_4_ratio,139,guten,deslocamento,"Idade Aquisicao entre 2,5 e 4","Idade Aquisicao entre 2,5 e 4"
+all_metrics,141,guten,idade_aquisicao_4_55_ratio,140,guten,deslocamento,"Idade Aquisicao entre 4 e 5,5","Idade Aquisicao entre 4 e 5,5"
+all_metrics,142,guten,idade_aquisicao_55_7_ratio,141,guten,deslocamento,"Idade Aquisicao entre 5,5 e 7","Idade Aquisicao entre 5,5 e 7"
+all_metrics,143,guten,imageabilidade_mean,142,guten,deslocamento,Imageabilidade Mean,Imageabilidade Mean
+all_metrics,144,guten,imageabilidade_std,143,guten,deslocamento,Imageabilidade Std,Imageabilidade Std
+all_metrics,145,guten,imageabilidade_1_25_ratio,144,guten,deslocamento,"Imageabilidade entre 1 e 2,5","Imageabilidade entre 1 e 2,5"
+all_metrics,146,guten,imageabilidade_25_4_ratio,145,guten,deslocamento,"Imageabilidade entre 2,5 e 4","Imageabilidade entre 2,5 e 4"
+all_metrics,147,guten,imageabilidade_4_55_ratio,146,guten,deslocamento,"Imageabilidade entre 4 e 5,5","Imageabilidade entre 4 e 5,5"
+all_metrics,148,guten,imageabilidade_55_7_ratio,147,guten,deslocamento,"Imageabilidade entre 5,5 e 7","Imageabilidade entre 5,5 e 7"
+all_metrics,149,guten,indefinite_pronoun_ratio,148,guten,deslocamento,Ratio of Indefinite Pronouns,Ratio of Indefinite Pronouns
+all_metrics,150,guten,indefinite_pronouns_diversity,149,guten,deslocamento,Indefinite Pronouns Diversity,Indefinite Pronouns Diversity
+all_metrics,151,guten,medium_long_sentence_ratio,150,guten,deslocamento,Long Sentences Rate,Long Sentences Rate
+all_metrics,152,guten,max_noun_phrase,151,guten,deslocamento,Maximum Noun Phrase,Maximum Noun Phrase
+all_metrics,153,guten,mean_noun_phrase,152,guten,deslocamento,Mean Noun Phrase,Mean Noun Phrase
+all_metrics,154,guten,medium_short_sentence_ratio,153,guten,deslocamento,Medium Sentences Rate,Medium Sentences Rate
+all_metrics,155,guten,min_noun_phrase,154,guten,deslocamento,Minimum Noun Phrase,Minimum Noun Phrase
+all_metrics,156,guten,noun_diversity,155,guten,deslocamento,Noun Diversity Ratio,Noun Diversity Ratio
+all_metrics,157,guten,nouns_max,156,guten,deslocamento,Nouns Max,Nouns Max
+all_metrics,158,guten,nouns_min,157,guten,deslocamento,Nouns Min,Nouns Min
+all_metrics,159,guten,nouns_standard_deviation,158,guten,deslocamento,Nouns Standard Deviation,Nouns Standard Deviation
+all_metrics,160,guten,oblique_pronouns_ratio,159,guten,deslocamento,Ratio of Oblique Pronouns to All Pronouns,Ratio of Oblique Pronouns to All Pronouns
+all_metrics,161,guten,preposition_diversity,160,guten,deslocamento,Preposition Diversity,Preposition Diversity
+all_metrics,162,guten,pronoun_diversity,161,guten,deslocamento,Pronoun Diversity Ratio,Pronoun Diversity Ratio
+all_metrics,163,guten,pronouns_max,162,guten,deslocamento,Pronouns Max,Pronouns Max
+all_metrics,164,guten,pronouns_min,163,guten,deslocamento,Pronouns Min,Pronouns Min
+all_metrics,165,guten,pronouns_standard_deviation,164,guten,deslocamento,Pronouns Standard Deviation,Pronouns Standard Deviation
+all_metrics,166,guten,punctuation_diversity,165,guten,deslocamento,Punctuation Diversity Ratio,Punctuation Diversity Ratio
+all_metrics,167,guten,punctuation_ratio,166,guten,deslocamento,Punctuation Ratio,Punctuation Ratio
+all_metrics,168,guten,sentence_length_max,167,guten,deslocamento,Sentence Length Max,Sentence Length Max
+all_metrics,169,guten,sentence_length_min,168,guten,deslocamento,Sentence Length Min,Sentence Length Min
+all_metrics,170,guten,sentence_length_standard_deviation,169,guten,deslocamento,Sentence Length Standard Deviation,Sentence Length Standard Deviation
+all_metrics,171,guten,short_sentence_ratio,170,guten,deslocamento,Short Sentences Rate,Short Sentences Rate
+all_metrics,172,guten,std_noun_phrase,171,guten,deslocamento,Std Noun Phrase,Std Noun Phrase
+all_metrics,173,guten,subtitles,172,guten,deslocamento,Number of Subtitles,Number of Subtitles
+all_metrics,174,guten,dialog_pronoun_ratio,173,guten,deslocamento,Pronouns that Delimits a Talk to Reader,Pronouns that Delimits a Talk to Reader
+all_metrics,175,guten,verb_diversity,174,guten,deslocamento,Verb Diversity Ratio,Verb Diversity Ratio
+all_metrics,176,guten,verbs_max,175,guten,deslocamento,Verbs Max,Verbs Max
+all_metrics,177,guten,verbs_min,176,guten,deslocamento,Verbs Min,Verbs Min
+all_metrics,178,guten,verbs_standard_deviation,177,guten,deslocamento,Verbs Standard Deviation,Verbs Standard Deviation
+all_metrics,179,guten,long_sentence_ratio,178,guten,deslocamento,Very Long Sentences Rate,Very Long Sentences Rate
+all_metrics,180,guten_palavras,indicative_condition_ratio,179,guten_palavras,deslocamento,Ratio of Indicative Condition Mood,Ratio of Indicative Condition Mood
+all_metrics,181,guten_palavras,indicative_future_ratio,180,guten_palavras,deslocamento,Ratio of Indicative Future mood,Ratio of Indicative Future mood
+all_metrics,182,guten_palavras,indicative_imperfect_ratio,181,guten_palavras,deslocamento,Ratio of Indicative Imperfect Mood,Ratio of Indicative Imperfect Mood
+all_metrics,183,guten_palavras,indicative_preterite_perfect_ratio,182,guten_palavras,deslocamento,Ratio of Indicative Preterite Perfect Mood,Ratio of Indicative Preterite Perfect Mood
+all_metrics,184,guten_palavras,indicative_pluperfect_ratio,183,guten_palavras,deslocamento,Ratio of Indicative Pluperfect Mood,Ratio of Indicative Pluperfect Mood
+all_metrics,185,guten_palavras,indicative_present_ratio,184,guten_palavras,deslocamento,Ratio of Indicative Present Mood,Ratio of Indicative Present Mood
+all_metrics,186,guten_palavras,infinite_subordinate_clauses,185,guten_palavras,deslocamento,Ratio of Infinite Subordinate Clauses per Number of Clauses,Ratio of Infinite Subordinate Clauses per Number of Clauses
+all_metrics,187,guten_palavras,named_entity_ratio_sentence,186,guten_palavras,deslocamento,Named Entity Ratio on Sentences,Named Entity Ratio on Sentences
+all_metrics,188,guten_palavras,named_entity_ratio_text,187,guten_palavras,deslocamento,Named Entity Ratio on Text,Named Entity Ratio on Text
+all_metrics,189,guten_palavras,non_svo_ratio,188,guten_palavras,deslocamento,Ratio of not SVO clauses to all clauses,Ratio of not SVO clauses to all clauses
+all_metrics,190,guten_palavras,postponed_subject_ratio,189,guten_palavras,deslocamento,Postponed Subject Ratio,Postponed Subject Ratio
+all_metrics,191,guten_palavras,relative_pronouns_ratio,190,guten_palavras,deslocamento,Ratio of Relative Pronouns to all Pronouns,Ratio of Relative Pronouns to all Pronouns
+all_metrics,192,guten_palavras,relative_pronouns_diversity_ratio,191,guten_palavras,deslocamento,Relative Pronouns Diversity,Relative Pronouns Diversity
+all_metrics,193,guten_palavras,subjunctive_future_ratio,192,guten_palavras,deslocamento,Ratio of Future Imperfect mood,Ratio of Future Imperfect mood
+all_metrics,194,guten_palavras,subjunctive_imperfect_ratio,193,guten_palavras,deslocamento,Ratio of Subjunctive Imperfect mood,Ratio of Subjunctive Imperfect mood
+all_metrics,195,guten_palavras,subjunctive_present_ratio,194,guten_palavras,deslocamento,Ratio of Subjunctive Present mood,Ratio of Subjunctive Present mood
+all_metrics,196,guten_palavras,subordinate_clauses,195,guten_palavras,deslocamento,Ratio of Subordinate Clauses per Number of Clauses,Ratio of Subordinate Clauses per Number of Clauses
+all_metrics,197,guten_palavras,temporal_adjunct_ratio,196,guten_palavras,deslocamento,Ratio of Temporal Adjuncts to All Adjuncts,Ratio of Temporal Adjuncts to All Adjuncts
+all_metrics,198,guten_palavras,adverbs_before_main_verb_ratio,197,guten_palavras,deslocamento,Ratio of Adverbs Before Main Verb,Ratio of Adverbs Before Main Verb
+all_metrics,199,guten_palavras,verbal_time_moods_diversity,198,guten_palavras,deslocamento,Diversity of verbal time and mode inflections,Diversity of verbal time and mode inflections
+all_metrics,200,extra,ratio_function_to_content_words,199,extra,deslocamento,Ratio of function words to content words,Ratio of function words to content words
+nilc_metrics,1,basic_counts,adjective_ratio,1,basic_counts,preservada,Adjective Ratio,Adjective Ratio
+nilc_metrics,2,basic_counts,adverbs,2,basic_counts,preservada,Adverb Ratio,Adverb Ratio
+nilc_metrics,3,basic_counts,content_words,3,basic_counts,preservada,Content word Ratio,Content word Ratio
+nilc_metrics,4,basic_counts,flesch,4,basic_counts,preservada,Flesch index,Flesch index
+nilc_metrics,5,basic_counts,function_words,5,basic_counts,preservada,Function word Ratio,Function word Ratio
+nilc_metrics,6,basic_counts,sentences_per_paragraph,6,basic_counts,preservada,Mean sentences per paragraph,Mean sentences per paragraph
+nilc_metrics,7,basic_counts,syllables_per_content_word,7,basic_counts,preservada,Mean syllables per content word,Mean syllables per content word
+nilc_metrics,8,basic_counts,words_per_sentence,8,basic_counts,preservada,Mean words per sentence,Mean words per sentence
+nilc_metrics,9,basic_counts,noun_ratio,9,basic_counts,preservada,Noun Ratio,Noun Ratio
+nilc_metrics,10,basic_counts,paragraphs,10,basic_counts,preservada,Number of Paragraphs,Number of Paragraphs
+nilc_metrics,11,basic_counts,sentences,11,basic_counts,preservada,Number of Sentences,Number of Sentences
+nilc_metrics,12,basic_counts,words,12,basic_counts,preservada,Number of Words,Number of Words
+nilc_metrics,13,basic_counts,pronoun_ratio,13,basic_counts,preservada,Pronoun Ratio,Pronoun Ratio
+nilc_metrics,14,basic_counts,verbs,14,basic_counts,preservada,Verb Ratio,Verb Ratio
+nilc_metrics,15,logic_operators,logic_operators,15,logic_operators,preservada,Logic operators Ratio,Logic operators Ratio
+nilc_metrics,16,logic_operators,and_ratio,16,logic_operators,preservada,Ratio of ANDs,Ratio of ANDs
+nilc_metrics,17,logic_operators,if_ratio,17,logic_operators,preservada,Ratio of IFs,Ratio of IFs
+nilc_metrics,18,logic_operators,or_ratio,18,logic_operators,preservada,Ratio of ORs,Ratio of ORs
+nilc_metrics,19,logic_operators,negation_ratio,19,logic_operators,preservada,Ratio of negations,Ratio of negations
+nilc_metrics,20,cw_frequencies,cw_freq,20,cw_frequencies,preservada,Mean content words frequency,Mean content words frequency
+nilc_metrics,21,cw_frequencies,cw_freq_brwac,21,cw_frequencies,preservada,Mean content words frequency in brWaC,Mean content words frequency in brWaC
+nilc_metrics,22,cw_frequencies,cw_freq_bra,22,cw_frequencies,preservada,Mean content words frequency in corpus Brasileiro,Mean content words frequency in corpus Brasileiro
+nilc_metrics,23,cw_frequencies,min_cw_freq,23,cw_frequencies,preservada,Mean minimum among content words frequencies,Mean minimum among content words frequencies
+nilc_metrics,24,cw_frequencies,min_cw_freq_brwac,24,cw_frequencies,preservada,Mean minimum among content words frequencies in brWaC,Mean minimum among content words frequencies in brWaC
+nilc_metrics,25,cw_frequencies,min_freq_brwac,25,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in brWaC,Mean minimum among all words frequencies in brWaC
+nilc_metrics,26,cw_frequencies,min_cw_freq_bra,26,cw_frequencies,preservada,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among content words frequencies in corpus Brasileiro
+nilc_metrics,27,cw_frequencies,min_freq_bra,27,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among all words frequencies in corpus Brasileiro
+nilc_metrics,28,cw_frequencies,freq_brwac,28,cw_frequencies,preservada,Mean words frequency in brWaC,Mean words frequency in brWaC
+nilc_metrics,29,cw_frequencies,freq_bra,29,cw_frequencies,preservada,Mean words frequency in corpus Brasileiro,Mean words frequency in corpus Brasileiro
+nilc_metrics,30,hypernyms,hypernyms_verbs,30,hypernyms,preservada,Mean number of Wordnet.Br hypernyms per verb,Mean number of Wordnet.Br hypernyms per verb
+nilc_metrics,31,tokens,brunet,31,tokens,preservada,Brunet Index,Brunet Index
+nilc_metrics,32,tokens,honore,32,tokens,preservada,Honore Statistic,Honore Statistic
+nilc_metrics,33,tokens,personal_pronouns,33,tokens,preservada,Personal pronouns Ratio,Personal pronouns Ratio
+nilc_metrics,34,tokens,ttr,34,tokens,preservada,Type to token ratio,Type to token ratio
+nilc_metrics,35,connectives,conn_ratio,35,connectives,preservada,Connectives Ratio,Connectives Ratio
+nilc_metrics,36,connectives,add_neg_conn_ratio,36,connectives,preservada,Ratio of additive negative connectives,Ratio of additive negative connectives
+nilc_metrics,37,connectives,add_pos_conn_ratio,37,connectives,preservada,Ratio of additive positive connectives,Ratio of additive positive connectives
+nilc_metrics,38,connectives,cau_neg_conn_ratio,38,connectives,preservada,Ratio of causal negative connectives,Ratio of causal negative connectives
+nilc_metrics,39,connectives,cau_pos_conn_ratio,39,connectives,preservada,Ratio of causal positive connectives,Ratio of causal positive connectives
+nilc_metrics,40,connectives,log_neg_conn_ratio,40,connectives,preservada,Ratio of logical negative connectives,Ratio of logical negative connectives
+nilc_metrics,41,connectives,log_pos_conn_ratio,41,connectives,preservada,Ratio of logical positive connectives,Ratio of logical positive connectives
+nilc_metrics,42,connectives,tmp_neg_conn_ratio,42,connectives,preservada,Ratio of temporal negative connectives,Ratio of temporal negative connectives
+nilc_metrics,43,connectives,tmp_pos_conn_ratio,43,connectives,preservada,Ratio of temporal positive connectives,Ratio of temporal positive connectives
+nilc_metrics,44,ambiguity,adjectives_ambiguity,44,ambiguity,preservada,Mean number of TEP senses for adjectives,Mean number of TEP senses for adjectives
+nilc_metrics,45,ambiguity,adverbs_ambiguity,45,ambiguity,preservada,Mean number of TEP senses for adverbs,Mean number of TEP senses for adverbs
+nilc_metrics,46,ambiguity,nouns_ambiguity,46,ambiguity,preservada,Mean number of TEP senses for nouns,Mean number of TEP senses for nouns
+nilc_metrics,47,ambiguity,verbs_ambiguity,47,ambiguity,preservada,Mean number of TEP senses for verbs,Mean number of TEP senses for verbs
+nilc_metrics,48,syntax,yngve,48,syntax,preservada,Yngve Complexity,Yngve Complexity
+nilc_metrics,49,syntax,frazier,49,syntax,preservada,Frazier Complexity,Frazier Complexity
+nilc_metrics,50,syntax,dep_distance,50,syntax,preservada,Dependency Distance,Dependency Distance
+nilc_metrics,51,syntax,cross_entropy,51,syntax,preservada,Cross Entropy,Cross Entropy
+nilc_metrics,52,semantic_density,content_density,52,semantic_density,preservada,Content Words per Funcional Words,Content Words per Funcional Words
+nilc_metrics,53,constituents,words_before_main_verb,53,constituents,preservada,Mean words before main verb of sentences,Mean words before main verb of sentences
+nilc_metrics,54,anaphoras,adjacent_refs,54,anaphoras,preservada,Ratio of candidates to anaphoric reference in adjacente sentences,Ratio of candidates to anaphoric reference in adjacente sentences
+nilc_metrics,55,anaphoras,anaphoric_refs,55,anaphoras,preservada,Ratio of candidates to anaphoric reference in five previous sentences,Ratio of candidates to anaphoric reference in five previous sentences
+nilc_metrics,56,coreference,adj_arg_ovl,56,coreference,preservada,Ratio of adjacent argument overlap,Ratio of adjacent argument overlap
+nilc_metrics,57,coreference,arg_ovl,57,coreference,preservada,Ratio of argument overlap to all sentence pairs,Ratio of argument overlap to all sentence pairs
+nilc_metrics,58,coreference,adj_stem_ovl,58,coreference,preservada,Ratio of adjacent stem overlap,Ratio of adjacent stem overlap
+nilc_metrics,59,coreference,stem_ovl,59,coreference,preservada,Ratio of stem overlap to all sentence pairs,Ratio of stem overlap to all sentence pairs
+nilc_metrics,60,coreference,adj_cw_ovl,60,coreference,preservada,Ratio of adjacent content word overlap,Ratio of adjacent content word overlap
+nilc_metrics,61,lsa,lsa_adj_mean,61,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
+nilc_metrics,62,lsa,lsa_adj_std,62,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
+nilc_metrics,63,lsa,lsa_all_mean,63,lsa,preservada,LSA sentence all mean,LSA sentence all mean
+nilc_metrics,64,lsa,lsa_all_std,64,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
+nilc_metrics,65,lsa,lsa_paragraph_mean,65,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
+nilc_metrics,66,lsa,lsa_paragraph_std,66,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
+nilc_metrics,67,lsa,lsa_givenness_mean,67,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean
+nilc_metrics,68,lsa,lsa_givenness_std,68,lsa,preservada,LSA sentence givenness std,LSA sentence givenness std
+nilc_metrics,69,lsa,lsa_span_mean,69,lsa,preservada,LSA sentence span mean,LSA sentence span mean
+nilc_metrics,70,lsa,lsa_span_std,70,lsa,preservada,LSA sentence span std,LSA sentence span std
+nilc_metrics,71,aic,first_person_pronouns,71,aic,preservada,Ratio of First Person Pronouns,Ratio of First Person Pronouns
+nilc_metrics,72,aic,second_person_pronouns,72,aic,preservada,Ratio of Second Person Pronouns,Ratio of Second Person Pronouns
+nilc_metrics,73,aic,simple_word_ratio,73,aic,preservada,Ratio of Simple Words,Ratio of Simple Words
+nilc_metrics,74,aic,third_person_pronouns,74,aic,preservada,Ratio of Third Person Pronouns,Ratio of Third Person Pronouns
+nilc_metrics,75,aic_palavras,adjunct_per_clause,75,aic_palavras,preservada,Mean of Adverbial Adjunct Per Clause,Mean of Adverbial Adjunct Per Clause
+nilc_metrics,76,aic_palavras,apposition_per_clause,76,aic_palavras,preservada,Mean Apposition Per Clause,Mean Apposition Per Clause
+nilc_metrics,77,aic_palavras,aux_plus_PCP_per_sentence,77,aic_palavras,preservada,Ratio of Auxiliary Verbs Followed by Participles,Ratio of Auxiliary Verbs Followed by Participles
+nilc_metrics,78,aic_palavras,clauses_per_sentence,78,aic_palavras,preservada,Mean Clauses Per Sentence,Mean Clauses Per Sentence
+nilc_metrics,79,aic_palavras,coordinate_conjunctions_per_clauses,79,aic_palavras,preservada,Ratio of Coordinate Conjunctions per Clauses,Ratio of Coordinate Conjunctions per Clauses
+nilc_metrics,80,aic_palavras,ratio_coordinate_conjunctions,80,aic_palavras,preservada,Ratio of Coordinate Conjunctions per Number of Conjunctions,Ratio of Coordinate Conjunctions per Number of Conjunctions
+nilc_metrics,81,aic_palavras,first_person_possessive_pronouns,81,aic_palavras,preservada,Ratio of First Person Possessive Pronouns,Ratio of First Person Possessive Pronouns
+nilc_metrics,82,aic_palavras,gerund_verbs,82,aic_palavras,preservada,Ratio of Gerund Verbs,Ratio of Gerund Verbs
+nilc_metrics,83,aic_palavras,infinitive_verbs,83,aic_palavras,preservada,Ratio of Infinitive Verbs,Ratio of Infinitive Verbs
+nilc_metrics,84,aic_palavras,inflected_verbs,84,aic_palavras,preservada,Ratio of Inflected Verbs,Ratio of Inflected Verbs
+nilc_metrics,85,aic_palavras,non-inflected_verbs,85,aic_palavras,preservada,Ratio of Non Inflected Verbs,Ratio of Non Inflected Verbs
+nilc_metrics,86,aic_palavras,participle_verbs,86,aic_palavras,preservada,Ratio of Participle Verbs,Ratio of Participle Verbs
+nilc_metrics,87,aic_palavras,passive_ratio,87,aic_palavras,preservada,Ratio of Passive Clauses,Ratio of Passive Clauses
+nilc_metrics,88,aic_palavras,prepositions_per_clause,88,aic_palavras,preservada,Mean Prepositions Per Clause,Mean Prepositions Per Clause
+nilc_metrics,89,aic_palavras,prepositions_per_sentence,89,aic_palavras,preservada,Mean of Prepositions Per Sentence,Mean of Prepositions Per Sentence
+nilc_metrics,90,aic_palavras,relative_clauses,90,aic_palavras,preservada,Mean of Relative Clauses,Mean of Relative Clauses
+nilc_metrics,91,aic_palavras,second_person_possessive_pronouns,91,aic_palavras,preservada,Ratio of Second Person Possessive Pronouns,Ratio of Second Person Possessive Pronouns
+nilc_metrics,92,aic_palavras,sentences_with_five_clauses,92,aic_palavras,preservada,Ratio of Sentences With Five Clauses,Ratio of Sentences With Five Clauses
+nilc_metrics,93,aic_palavras,sentences_with_four_clauses,93,aic_palavras,preservada,Ratio of Sentences With Four Clauses,Ratio of Sentences With Four Clauses
+nilc_metrics,94,aic_palavras,sentences_with_one_clause,94,aic_palavras,preservada,Ratio of Sentences With One Clause,Ratio of Sentences With One Clause
+nilc_metrics,95,aic_palavras,sentences_with_seven_more_clauses,95,aic_palavras,preservada,Ratio of Sentences With Seven More Clauses,Ratio of Sentences With Seven More Clauses
+nilc_metrics,96,aic_palavras,sentences_with_six_clauses,96,aic_palavras,preservada,Ratio of Sentences With Six Clauses,Ratio of Sentences With Six Clauses
+nilc_metrics,97,aic_palavras,sentences_with_three_clauses,97,aic_palavras,preservada,Ratio of Sentences With Three Clauses,Ratio of Sentences With Three Clauses
+nilc_metrics,98,aic_palavras,sentences_with_two_clauses,98,aic_palavras,preservada,Ratio of Sentences With Two Clauses,Ratio of Sentences With Two Clauses
+nilc_metrics,99,aic_palavras,sentences_with_zero_clause,99,aic_palavras,preservada,Ratio of Sentences With Zero Clause,Ratio of Sentences With Zero Clause
+nilc_metrics,100,aic_palavras,ratio_subordinate_conjunctions,100,aic_palavras,preservada,Ratio of Subordinate Conjunctions per Number of Conjunctions,Ratio of Subordinate Conjunctions per Number of Conjunctions
+nilc_metrics,101,aic_palavras,third_person_possessive_pronouns,101,aic_palavras,preservada,Ratio of Third Person Possessive Pronouns,Ratio of Third Person Possessive Pronouns
+nilc_metrics,102,liwc,negative_words,102,liwc,preservada,Ratio of Negative Words of LIWC Dictionary,Ratio of Negative Words of LIWC Dictionary
+nilc_metrics,103,liwc,positive_words,103,liwc,preservada,Ratio of Positive Words of LIWC Dictionary,Ratio of Positive Words of LIWC Dictionary
+nilc_metrics,104,guten,abstract_nouns_ratio,104,guten,preservada,Ratio of Abstract Nouns to Words,Ratio of Abstract Nouns to Words
+nilc_metrics,105,guten,demonstrative_pronoun_ratio,105,guten,preservada,Ratio of candidates of demonstrative pronouns to anaphoric reference in adjacente sentences,Ratio of candidates of demonstrative pronouns to anaphoric reference in adjacente sentences
+nilc_metrics,106,guten,coreference_pronoun_ratio,106,guten,preservada,Ratio of candidates of personal pronouns to anaphoric reference in adjacente sentences,Ratio of candidates of personal pronouns to anaphoric reference in adjacente sentences
+nilc_metrics,107,guten,adjective_diversity_ratio,107,guten,preservada,Adjective Diversity,Adjective Diversity
+nilc_metrics,108,guten,adjectives_max,108,guten,preservada,Adjectives Max,Adjectives Max
+nilc_metrics,109,guten,adjectives_min,109,guten,preservada,Adjectives Min,Adjectives Min
+nilc_metrics,110,guten,adjectives_standard_deviation,110,guten,preservada,Adjectives Standard Deviation,Adjectives Standard Deviation
+nilc_metrics,111,guten,adverbs_diversity_ratio,111,guten,preservada,Adverbs Diversity,Adverbs Diversity
+nilc_metrics,112,guten,adverbs_max,112,guten,preservada,Adverbs Max,Adverbs Max
+nilc_metrics,113,guten,adverbs_min,113,guten,preservada,Adverbs Min,Adverbs Min
+nilc_metrics,114,guten,adverbs_standard_deviation,114,guten,preservada,Adverbs Standard Deviation,Adverbs Standard Deviation
+nilc_metrics,115,guten,concretude_mean,115,guten,preservada,Concretude Mean,Concretude Mean
+nilc_metrics,116,guten,concretude_std,116,guten,preservada,Concretude Std,Concretude Std
+nilc_metrics,117,guten,concretude_1_25_ratio,117,guten,preservada,"Concretude entre 1 e 2,5","Concretude entre 1 e 2,5"
+nilc_metrics,118,guten,concretude_25_4_ratio,118,guten,preservada,"Concretude entre 2,5 e 4","Concretude entre 2,5 e 4"
+nilc_metrics,119,guten,concretude_4_55_ratio,119,guten,preservada,"Concretude entre 4 e 5,5","Concretude entre 4 e 5,5"
+nilc_metrics,120,guten,concretude_55_7_ratio,120,guten,preservada,"Concretude entre 5,5 e 7","Concretude entre 5,5 e 7"
+nilc_metrics,121,guten,content_density,52,semantic_density,posição redundante removida,Content Words per Funcional Words,Content Words per Funcional Words
+nilc_metrics,122,guten,content_word_diversity,121,guten,deslocamento,Content Word Diversity Ratio,Content Word Diversity Ratio
+nilc_metrics,123,guten,content_words_ambiguity,122,guten,deslocamento,Content Words Ambiguity,Content Words Ambiguity
+nilc_metrics,124,guten,content_word_max,123,guten,deslocamento,Content Word Max,Content Word Max
+nilc_metrics,125,guten,content_word_min,124,guten,deslocamento,Content Word Min,Content Word Min
+nilc_metrics,126,guten,content_word_standard_deviation,125,guten,deslocamento,Content Word Standard Deviation,Content Word Standard Deviation
+nilc_metrics,127,guten,dalechall_adapted,126,guten,deslocamento,DaleChall,DaleChall
+nilc_metrics,128,guten,easy_conjunctions_ratio,127,guten,deslocamento,Easy Conjunctions,Easy Conjunctions
+nilc_metrics,129,guten,familiaridade_mean,128,guten,deslocamento,Familiaridade Mean,Familiaridade Mean
+nilc_metrics,130,guten,familiaridade_std,129,guten,deslocamento,Familiaridade Std,Familiaridade Std
+nilc_metrics,131,guten,familiaridade_1_25_ratio,130,guten,deslocamento,"Familiaridade entre 1 e 2,5","Familiaridade entre 1 e 2,5"
+nilc_metrics,132,guten,familiaridade_25_4_ratio,131,guten,deslocamento,"Familiaridade entre 2,5 e 4","Familiaridade entre 2,5 e 4"
+nilc_metrics,133,guten,familiaridade_4_55_ratio,132,guten,deslocamento,"Familiaridade entre 4 e 5,5","Familiaridade entre 4 e 5,5"
+nilc_metrics,134,guten,familiaridade_55_7_ratio,133,guten,deslocamento,"Familiaridade entre 5,5 e 7","Familiaridade entre 5,5 e 7"
+nilc_metrics,135,guten,function_word_diversity,134,guten,deslocamento,Function Word Diversity Ratio,Function Word Diversity Ratio
+nilc_metrics,136,guten,gunning_fox,135,guten,deslocamento,Gunning Fox,Gunning Fox
+nilc_metrics,137,guten,hard_conjunctions_ratio,136,guten,deslocamento,Hard Conjunctions,Hard Conjunctions
+nilc_metrics,138,guten,idade_aquisicao_mean,137,guten,deslocamento,Idade Aquisicao Mean,Idade Aquisicao Mean
+nilc_metrics,139,guten,idade_aquisicao_std,138,guten,deslocamento,Idade Aquisicao Std,Idade Aquisicao Std
+nilc_metrics,140,guten,idade_aquisicao_1_25_ratio,139,guten,deslocamento,"Idade Aquisicao entre 1 e 2,5","Idade Aquisicao entre 1 e 2,5"
+nilc_metrics,141,guten,idade_aquisicao_25_4_ratio,140,guten,deslocamento,"Idade Aquisicao entre 2,5 e 4","Idade Aquisicao entre 2,5 e 4"
+nilc_metrics,142,guten,idade_aquisicao_4_55_ratio,141,guten,deslocamento,"Idade Aquisicao entre 4 e 5,5","Idade Aquisicao entre 4 e 5,5"
+nilc_metrics,143,guten,idade_aquisicao_55_7_ratio,142,guten,deslocamento,"Idade Aquisicao entre 5,5 e 7","Idade Aquisicao entre 5,5 e 7"
+nilc_metrics,144,guten,imageabilidade_mean,143,guten,deslocamento,Imageabilidade Mean,Imageabilidade Mean
+nilc_metrics,145,guten,imageabilidade_std,144,guten,deslocamento,Imageabilidade Std,Imageabilidade Std
+nilc_metrics,146,guten,imageabilidade_1_25_ratio,145,guten,deslocamento,"Imageabilidade entre 1 e 2,5","Imageabilidade entre 1 e 2,5"
+nilc_metrics,147,guten,imageabilidade_25_4_ratio,146,guten,deslocamento,"Imageabilidade entre 2,5 e 4","Imageabilidade entre 2,5 e 4"
+nilc_metrics,148,guten,imageabilidade_4_55_ratio,147,guten,deslocamento,"Imageabilidade entre 4 e 5,5","Imageabilidade entre 4 e 5,5"
+nilc_metrics,149,guten,imageabilidade_55_7_ratio,148,guten,deslocamento,"Imageabilidade entre 5,5 e 7","Imageabilidade entre 5,5 e 7"
+nilc_metrics,150,guten,indefinite_pronoun_ratio,149,guten,deslocamento,Ratio of Indefinite Pronouns,Ratio of Indefinite Pronouns
+nilc_metrics,151,guten,indefinite_pronouns_diversity,150,guten,deslocamento,Indefinite Pronouns Diversity,Indefinite Pronouns Diversity
+nilc_metrics,152,guten,medium_long_sentence_ratio,151,guten,deslocamento,Long Sentences Rate,Long Sentences Rate
+nilc_metrics,153,guten,max_noun_phrase,152,guten,deslocamento,Maximum Noun Phrase,Maximum Noun Phrase
+nilc_metrics,154,guten,mean_noun_phrase,153,guten,deslocamento,Mean Noun Phrase,Mean Noun Phrase
+nilc_metrics,155,guten,medium_short_sentence_ratio,154,guten,deslocamento,Medium Sentences Rate,Medium Sentences Rate
+nilc_metrics,156,guten,min_noun_phrase,155,guten,deslocamento,Minimum Noun Phrase,Minimum Noun Phrase
+nilc_metrics,157,guten,noun_diversity,156,guten,deslocamento,Noun Diversity Ratio,Noun Diversity Ratio
+nilc_metrics,158,guten,nouns_max,157,guten,deslocamento,Nouns Max,Nouns Max
+nilc_metrics,159,guten,nouns_min,158,guten,deslocamento,Nouns Min,Nouns Min
+nilc_metrics,160,guten,nouns_standard_deviation,159,guten,deslocamento,Nouns Standard Deviation,Nouns Standard Deviation
+nilc_metrics,161,guten,oblique_pronouns_ratio,160,guten,deslocamento,Ratio of Oblique Pronouns to All Pronouns,Ratio of Oblique Pronouns to All Pronouns
+nilc_metrics,162,guten,preposition_diversity,161,guten,deslocamento,Preposition Diversity,Preposition Diversity
+nilc_metrics,163,guten,pronoun_diversity,162,guten,deslocamento,Pronoun Diversity Ratio,Pronoun Diversity Ratio
+nilc_metrics,164,guten,pronouns_max,163,guten,deslocamento,Pronouns Max,Pronouns Max
+nilc_metrics,165,guten,pronouns_min,164,guten,deslocamento,Pronouns Min,Pronouns Min
+nilc_metrics,166,guten,pronouns_standard_deviation,165,guten,deslocamento,Pronouns Standard Deviation,Pronouns Standard Deviation
+nilc_metrics,167,guten,punctuation_diversity,166,guten,deslocamento,Punctuation Diversity Ratio,Punctuation Diversity Ratio
+nilc_metrics,168,guten,punctuation_ratio,167,guten,deslocamento,Punctuation Ratio,Punctuation Ratio
+nilc_metrics,169,guten,sentence_length_max,168,guten,deslocamento,Sentence Length Max,Sentence Length Max
+nilc_metrics,170,guten,sentence_length_min,169,guten,deslocamento,Sentence Length Min,Sentence Length Min
+nilc_metrics,171,guten,sentence_length_standard_deviation,170,guten,deslocamento,Sentence Length Standard Deviation,Sentence Length Standard Deviation
+nilc_metrics,172,guten,short_sentence_ratio,171,guten,deslocamento,Short Sentences Rate,Short Sentences Rate
+nilc_metrics,173,guten,std_noun_phrase,172,guten,deslocamento,Std Noun Phrase,Std Noun Phrase
+nilc_metrics,174,guten,subtitles,173,guten,deslocamento,Number of Subtitles,Number of Subtitles
+nilc_metrics,175,guten,dialog_pronoun_ratio,174,guten,deslocamento,Pronouns that Delimits a Talk to Reader,Pronouns that Delimits a Talk to Reader
+nilc_metrics,176,guten,verb_diversity,175,guten,deslocamento,Verb Diversity Ratio,Verb Diversity Ratio
+nilc_metrics,177,guten,verbs_max,176,guten,deslocamento,Verbs Max,Verbs Max
+nilc_metrics,178,guten,verbs_min,177,guten,deslocamento,Verbs Min,Verbs Min
+nilc_metrics,179,guten,verbs_standard_deviation,178,guten,deslocamento,Verbs Standard Deviation,Verbs Standard Deviation
+nilc_metrics,180,guten,long_sentence_ratio,179,guten,deslocamento,Very Long Sentences Rate,Very Long Sentences Rate
+nilc_metrics,181,guten_palavras,indicative_condition_ratio,180,guten_palavras,deslocamento,Ratio of Indicative Condition Mood,Ratio of Indicative Condition Mood
+nilc_metrics,182,guten_palavras,indicative_future_ratio,181,guten_palavras,deslocamento,Ratio of Indicative Future mood,Ratio of Indicative Future mood
+nilc_metrics,183,guten_palavras,indicative_imperfect_ratio,182,guten_palavras,deslocamento,Ratio of Indicative Imperfect Mood,Ratio of Indicative Imperfect Mood
+nilc_metrics,184,guten_palavras,indicative_preterite_perfect_ratio,183,guten_palavras,deslocamento,Ratio of Indicative Preterite Perfect Mood,Ratio of Indicative Preterite Perfect Mood
+nilc_metrics,185,guten_palavras,indicative_pluperfect_ratio,184,guten_palavras,deslocamento,Ratio of Indicative Pluperfect Mood,Ratio of Indicative Pluperfect Mood
+nilc_metrics,186,guten_palavras,indicative_present_ratio,185,guten_palavras,deslocamento,Ratio of Indicative Present Mood,Ratio of Indicative Present Mood
+nilc_metrics,187,guten_palavras,infinite_subordinate_clauses,186,guten_palavras,deslocamento,Ratio of Infinite Subordinate Clauses per Number of Clauses,Ratio of Infinite Subordinate Clauses per Number of Clauses
+nilc_metrics,188,guten_palavras,named_entity_ratio_sentence,187,guten_palavras,deslocamento,Named Entity Ratio on Sentences,Named Entity Ratio on Sentences
+nilc_metrics,189,guten_palavras,named_entity_ratio_text,188,guten_palavras,deslocamento,Named Entity Ratio on Text,Named Entity Ratio on Text
+nilc_metrics,190,guten_palavras,non_svo_ratio,189,guten_palavras,deslocamento,Ratio of not SVO clauses to all clauses,Ratio of not SVO clauses to all clauses
+nilc_metrics,191,guten_palavras,postponed_subject_ratio,190,guten_palavras,deslocamento,Postponed Subject Ratio,Postponed Subject Ratio
+nilc_metrics,192,guten_palavras,relative_pronouns_ratio,191,guten_palavras,deslocamento,Ratio of Relative Pronouns to all Pronouns,Ratio of Relative Pronouns to all Pronouns
+nilc_metrics,193,guten_palavras,relative_pronouns_diversity_ratio,192,guten_palavras,deslocamento,Relative Pronouns Diversity,Relative Pronouns Diversity
+nilc_metrics,194,guten_palavras,subjunctive_future_ratio,193,guten_palavras,deslocamento,Ratio of Future Imperfect mood,Ratio of Future Imperfect mood
+nilc_metrics,195,guten_palavras,subjunctive_imperfect_ratio,194,guten_palavras,deslocamento,Ratio of Subjunctive Imperfect mood,Ratio of Subjunctive Imperfect mood
+nilc_metrics,196,guten_palavras,subjunctive_present_ratio,195,guten_palavras,deslocamento,Ratio of Subjunctive Present mood,Ratio of Subjunctive Present mood
+nilc_metrics,197,guten_palavras,subordinate_clauses,196,guten_palavras,deslocamento,Ratio of Subordinate Clauses per Number of Clauses,Ratio of Subordinate Clauses per Number of Clauses
+nilc_metrics,198,guten_palavras,temporal_adjunct_ratio,197,guten_palavras,deslocamento,Ratio of Temporal Adjuncts to All Adjuncts,Ratio of Temporal Adjuncts to All Adjuncts
+nilc_metrics,199,guten_palavras,adverbs_before_main_verb_ratio,198,guten_palavras,deslocamento,Ratio of Adverbs Before Main Verb,Ratio of Adverbs Before Main Verb
+nilc_metrics,200,guten_palavras,verbal_time_moods_diversity,199,guten_palavras,deslocamento,Diversity of verbal time and mode inflections,Diversity of verbal time and mode inflections
+nilc_metrics,201,extra,ratio_function_to_content_words,200,extra,deslocamento,Ratio of function words to content words,Ratio of function words to content words
+no_palavras_metrics,1,basic_counts,adjective_ratio,1,basic_counts,preservada,Adjective Ratio,Adjective Ratio
+no_palavras_metrics,2,basic_counts,adverbs,2,basic_counts,preservada,Adverb Ratio,Adverb Ratio
+no_palavras_metrics,3,basic_counts,content_words,3,basic_counts,preservada,Content word Ratio,Content word Ratio
+no_palavras_metrics,4,basic_counts,flesch,4,basic_counts,preservada,Flesch index,Flesch index
+no_palavras_metrics,5,basic_counts,function_words,5,basic_counts,preservada,Function word Ratio,Function word Ratio
+no_palavras_metrics,6,basic_counts,sentences_per_paragraph,6,basic_counts,preservada,Mean sentences per paragraph,Mean sentences per paragraph
+no_palavras_metrics,7,basic_counts,syllables_per_content_word,7,basic_counts,preservada,Mean syllables per content word,Mean syllables per content word
+no_palavras_metrics,8,basic_counts,words_per_sentence,8,basic_counts,preservada,Mean words per sentence,Mean words per sentence
+no_palavras_metrics,9,basic_counts,noun_ratio,9,basic_counts,preservada,Noun Ratio,Noun Ratio
+no_palavras_metrics,10,basic_counts,paragraphs,10,basic_counts,preservada,Number of Paragraphs,Number of Paragraphs
+no_palavras_metrics,11,basic_counts,sentences,11,basic_counts,preservada,Number of Sentences,Number of Sentences
+no_palavras_metrics,12,basic_counts,words,12,basic_counts,preservada,Number of Words,Number of Words
+no_palavras_metrics,13,basic_counts,pronoun_ratio,13,basic_counts,preservada,Pronoun Ratio,Pronoun Ratio
+no_palavras_metrics,14,basic_counts,verbs,14,basic_counts,preservada,Verb Ratio,Verb Ratio
+no_palavras_metrics,15,logic_operators,logic_operators,15,logic_operators,preservada,Logic operators Ratio,Logic operators Ratio
+no_palavras_metrics,16,logic_operators,and_ratio,16,logic_operators,preservada,Ratio of ANDs,Ratio of ANDs
+no_palavras_metrics,17,logic_operators,if_ratio,17,logic_operators,preservada,Ratio of IFs,Ratio of IFs
+no_palavras_metrics,18,logic_operators,or_ratio,18,logic_operators,preservada,Ratio of ORs,Ratio of ORs
+no_palavras_metrics,19,logic_operators,negation_ratio,19,logic_operators,preservada,Ratio of negations,Ratio of negations
+no_palavras_metrics,20,cw_frequencies,cw_freq,20,cw_frequencies,preservada,Mean content words frequency,Mean content words frequency
+no_palavras_metrics,21,cw_frequencies,cw_freq_brwac,21,cw_frequencies,preservada,Mean content words frequency in brWaC,Mean content words frequency in brWaC
+no_palavras_metrics,22,cw_frequencies,cw_freq_bra,22,cw_frequencies,preservada,Mean content words frequency in corpus Brasileiro,Mean content words frequency in corpus Brasileiro
+no_palavras_metrics,23,cw_frequencies,min_cw_freq,23,cw_frequencies,preservada,Mean minimum among content words frequencies,Mean minimum among content words frequencies
+no_palavras_metrics,24,cw_frequencies,min_cw_freq_brwac,24,cw_frequencies,preservada,Mean minimum among content words frequencies in brWaC,Mean minimum among content words frequencies in brWaC
+no_palavras_metrics,25,cw_frequencies,min_freq_brwac,25,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in brWaC,Mean minimum among all words frequencies in brWaC
+no_palavras_metrics,26,cw_frequencies,min_cw_freq_bra,26,cw_frequencies,preservada,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among content words frequencies in corpus Brasileiro
+no_palavras_metrics,27,cw_frequencies,min_freq_bra,27,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among all words frequencies in corpus Brasileiro
+no_palavras_metrics,28,cw_frequencies,freq_brwac,28,cw_frequencies,preservada,Mean words frequency in brWaC,Mean words frequency in brWaC
+no_palavras_metrics,29,cw_frequencies,freq_bra,29,cw_frequencies,preservada,Mean words frequency in corpus Brasileiro,Mean words frequency in corpus Brasileiro
+no_palavras_metrics,30,hypernyms,hypernyms_verbs,30,hypernyms,preservada,Mean number of Wordnet.Br hypernyms per verb,Mean number of Wordnet.Br hypernyms per verb
+no_palavras_metrics,31,tokens,brunet,31,tokens,preservada,Brunet Index,Brunet Index
+no_palavras_metrics,32,tokens,honore,32,tokens,preservada,Honore Statistic,Honore Statistic
+no_palavras_metrics,33,tokens,personal_pronouns,33,tokens,preservada,Personal pronouns Ratio,Personal pronouns Ratio
+no_palavras_metrics,34,tokens,ttr,34,tokens,preservada,Type to token ratio,Type to token ratio
+no_palavras_metrics,35,connectives,conn_ratio,35,connectives,preservada,Connectives Ratio,Connectives Ratio
+no_palavras_metrics,36,connectives,add_neg_conn_ratio,36,connectives,preservada,Ratio of additive negative connectives,Ratio of additive negative connectives
+no_palavras_metrics,37,connectives,add_pos_conn_ratio,37,connectives,preservada,Ratio of additive positive connectives,Ratio of additive positive connectives
+no_palavras_metrics,38,connectives,cau_neg_conn_ratio,38,connectives,preservada,Ratio of causal negative connectives,Ratio of causal negative connectives
+no_palavras_metrics,39,connectives,cau_pos_conn_ratio,39,connectives,preservada,Ratio of causal positive connectives,Ratio of causal positive connectives
+no_palavras_metrics,40,connectives,log_neg_conn_ratio,40,connectives,preservada,Ratio of logical negative connectives,Ratio of logical negative connectives
+no_palavras_metrics,41,connectives,log_pos_conn_ratio,41,connectives,preservada,Ratio of logical positive connectives,Ratio of logical positive connectives
+no_palavras_metrics,42,connectives,tmp_neg_conn_ratio,42,connectives,preservada,Ratio of temporal negative connectives,Ratio of temporal negative connectives
+no_palavras_metrics,43,connectives,tmp_pos_conn_ratio,43,connectives,preservada,Ratio of temporal positive connectives,Ratio of temporal positive connectives
+no_palavras_metrics,44,ambiguity,adjectives_ambiguity,44,ambiguity,preservada,Mean number of TEP senses for adjectives,Mean number of TEP senses for adjectives
+no_palavras_metrics,45,ambiguity,adverbs_ambiguity,45,ambiguity,preservada,Mean number of TEP senses for adverbs,Mean number of TEP senses for adverbs
+no_palavras_metrics,46,ambiguity,nouns_ambiguity,46,ambiguity,preservada,Mean number of TEP senses for nouns,Mean number of TEP senses for nouns
+no_palavras_metrics,47,ambiguity,verbs_ambiguity,47,ambiguity,preservada,Mean number of TEP senses for verbs,Mean number of TEP senses for verbs
+no_palavras_metrics,48,syntax,yngve,48,syntax,preservada,Yngve Complexity,Yngve Complexity
+no_palavras_metrics,49,syntax,frazier,49,syntax,preservada,Frazier Complexity,Frazier Complexity
+no_palavras_metrics,50,syntax,dep_distance,50,syntax,preservada,Dependency Distance,Dependency Distance
+no_palavras_metrics,51,syntax,cross_entropy,51,syntax,preservada,Cross Entropy,Cross Entropy
+no_palavras_metrics,52,semantic_density,content_density,52,semantic_density,preservada,Content Words per Funcional Words,Content Words per Funcional Words
+no_palavras_metrics,53,anaphoras,adjacent_refs,53,anaphoras,preservada,Ratio of candidates to anaphoric reference in adjacente sentences,Ratio of candidates to anaphoric reference in adjacente sentences
+no_palavras_metrics,54,anaphoras,anaphoric_refs,54,anaphoras,preservada,Ratio of candidates to anaphoric reference in five previous sentences,Ratio of candidates to anaphoric reference in five previous sentences
+no_palavras_metrics,55,coreference,adj_arg_ovl,55,coreference,preservada,Ratio of adjacent argument overlap,Ratio of adjacent argument overlap
+no_palavras_metrics,56,coreference,arg_ovl,56,coreference,preservada,Ratio of argument overlap to all sentence pairs,Ratio of argument overlap to all sentence pairs
+no_palavras_metrics,57,coreference,adj_stem_ovl,57,coreference,preservada,Ratio of adjacent stem overlap,Ratio of adjacent stem overlap
+no_palavras_metrics,58,coreference,stem_ovl,58,coreference,preservada,Ratio of stem overlap to all sentence pairs,Ratio of stem overlap to all sentence pairs
+no_palavras_metrics,59,coreference,adj_cw_ovl,59,coreference,preservada,Ratio of adjacent content word overlap,Ratio of adjacent content word overlap
+no_palavras_metrics,60,lsa,lsa_adj_mean,60,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
+no_palavras_metrics,61,lsa,lsa_adj_std,61,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
+no_palavras_metrics,62,lsa,lsa_all_mean,62,lsa,preservada,LSA sentence all mean,LSA sentence all mean
+no_palavras_metrics,63,lsa,lsa_all_std,63,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
+no_palavras_metrics,64,lsa,lsa_paragraph_mean,64,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
+no_palavras_metrics,65,lsa,lsa_paragraph_std,65,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
+no_palavras_metrics,66,lsa,lsa_givenness_mean,66,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean
+no_palavras_metrics,67,lsa,lsa_givenness_std,67,lsa,preservada,LSA sentence givenness std,LSA sentence givenness std
+no_palavras_metrics,68,lsa,lsa_span_mean,68,lsa,preservada,LSA sentence span mean,LSA sentence span mean
+no_palavras_metrics,69,lsa,lsa_span_std,69,lsa,preservada,LSA sentence span std,LSA sentence span std
+no_palavras_metrics,70,aic,first_person_pronouns,70,aic,preservada,Ratio of First Person Pronouns,Ratio of First Person Pronouns
+no_palavras_metrics,71,aic,second_person_pronouns,71,aic,preservada,Ratio of Second Person Pronouns,Ratio of Second Person Pronouns
+no_palavras_metrics,72,aic,simple_word_ratio,72,aic,preservada,Ratio of Simple Words,Ratio of Simple Words
+no_palavras_metrics,73,aic,third_person_pronouns,73,aic,preservada,Ratio of Third Person Pronouns,Ratio of Third Person Pronouns
+no_palavras_metrics,74,liwc,negative_words,74,liwc,preservada,Ratio of Negative Words of LIWC Dictionary,Ratio of Negative Words of LIWC Dictionary
+no_palavras_metrics,75,liwc,positive_words,75,liwc,preservada,Ratio of Positive Words of LIWC Dictionary,Ratio of Positive Words of LIWC Dictionary
+no_palavras_metrics,76,guten,abstract_nouns_ratio,76,guten,preservada,Ratio of Abstract Nouns to Words,Ratio of Abstract Nouns to Words
+no_palavras_metrics,77,guten,demonstrative_pronoun_ratio,77,guten,preservada,Ratio of candidates of demonstrative pronouns to anaphoric reference in adjacente sentences,Ratio of candidates of demonstrative pronouns to anaphoric reference in adjacente sentences
+no_palavras_metrics,78,guten,coreference_pronoun_ratio,78,guten,preservada,Ratio of candidates of personal pronouns to anaphoric reference in adjacente sentences,Ratio of candidates of personal pronouns to anaphoric reference in adjacente sentences
+no_palavras_metrics,79,guten,adjective_diversity_ratio,79,guten,preservada,Adjective Diversity,Adjective Diversity
+no_palavras_metrics,80,guten,adjectives_max,80,guten,preservada,Adjectives Max,Adjectives Max
+no_palavras_metrics,81,guten,adjectives_min,81,guten,preservada,Adjectives Min,Adjectives Min
+no_palavras_metrics,82,guten,adjectives_standard_deviation,82,guten,preservada,Adjectives Standard Deviation,Adjectives Standard Deviation
+no_palavras_metrics,83,guten,adverbs_diversity_ratio,83,guten,preservada,Adverbs Diversity,Adverbs Diversity
+no_palavras_metrics,84,guten,adverbs_max,84,guten,preservada,Adverbs Max,Adverbs Max
+no_palavras_metrics,85,guten,adverbs_min,85,guten,preservada,Adverbs Min,Adverbs Min
+no_palavras_metrics,86,guten,adverbs_standard_deviation,86,guten,preservada,Adverbs Standard Deviation,Adverbs Standard Deviation
+no_palavras_metrics,87,guten,concretude_mean,87,guten,preservada,Concretude Mean,Concretude Mean
+no_palavras_metrics,88,guten,concretude_std,88,guten,preservada,Concretude Std,Concretude Std
+no_palavras_metrics,89,guten,concretude_1_25_ratio,89,guten,preservada,"Concretude entre 1 e 2,5","Concretude entre 1 e 2,5"
+no_palavras_metrics,90,guten,concretude_25_4_ratio,90,guten,preservada,"Concretude entre 2,5 e 4","Concretude entre 2,5 e 4"
+no_palavras_metrics,91,guten,concretude_4_55_ratio,91,guten,preservada,"Concretude entre 4 e 5,5","Concretude entre 4 e 5,5"
+no_palavras_metrics,92,guten,concretude_55_7_ratio,92,guten,preservada,"Concretude entre 5,5 e 7","Concretude entre 5,5 e 7"
+no_palavras_metrics,93,guten,content_density,52,semantic_density,posição redundante removida,Content Words per Funcional Words,Content Words per Funcional Words
+no_palavras_metrics,94,guten,content_word_diversity,93,guten,deslocamento,Content Word Diversity Ratio,Content Word Diversity Ratio
+no_palavras_metrics,95,guten,content_words_ambiguity,94,guten,deslocamento,Content Words Ambiguity,Content Words Ambiguity
+no_palavras_metrics,96,guten,content_word_max,95,guten,deslocamento,Content Word Max,Content Word Max
+no_palavras_metrics,97,guten,content_word_min,96,guten,deslocamento,Content Word Min,Content Word Min
+no_palavras_metrics,98,guten,content_word_standard_deviation,97,guten,deslocamento,Content Word Standard Deviation,Content Word Standard Deviation
+no_palavras_metrics,99,guten,dalechall_adapted,98,guten,deslocamento,DaleChall,DaleChall
+no_palavras_metrics,100,guten,easy_conjunctions_ratio,99,guten,deslocamento,Easy Conjunctions,Easy Conjunctions
+no_palavras_metrics,101,guten,familiaridade_mean,100,guten,deslocamento,Familiaridade Mean,Familiaridade Mean
+no_palavras_metrics,102,guten,familiaridade_std,101,guten,deslocamento,Familiaridade Std,Familiaridade Std
+no_palavras_metrics,103,guten,familiaridade_1_25_ratio,102,guten,deslocamento,"Familiaridade entre 1 e 2,5","Familiaridade entre 1 e 2,5"
+no_palavras_metrics,104,guten,familiaridade_25_4_ratio,103,guten,deslocamento,"Familiaridade entre 2,5 e 4","Familiaridade entre 2,5 e 4"
+no_palavras_metrics,105,guten,familiaridade_4_55_ratio,104,guten,deslocamento,"Familiaridade entre 4 e 5,5","Familiaridade entre 4 e 5,5"
+no_palavras_metrics,106,guten,familiaridade_55_7_ratio,105,guten,deslocamento,"Familiaridade entre 5,5 e 7","Familiaridade entre 5,5 e 7"
+no_palavras_metrics,107,guten,function_word_diversity,106,guten,deslocamento,Function Word Diversity Ratio,Function Word Diversity Ratio
+no_palavras_metrics,108,guten,gunning_fox,107,guten,deslocamento,Gunning Fox,Gunning Fox
+no_palavras_metrics,109,guten,hard_conjunctions_ratio,108,guten,deslocamento,Hard Conjunctions,Hard Conjunctions
+no_palavras_metrics,110,guten,idade_aquisicao_mean,109,guten,deslocamento,Idade Aquisicao Mean,Idade Aquisicao Mean
+no_palavras_metrics,111,guten,idade_aquisicao_std,110,guten,deslocamento,Idade Aquisicao Std,Idade Aquisicao Std
+no_palavras_metrics,112,guten,idade_aquisicao_1_25_ratio,111,guten,deslocamento,"Idade Aquisicao entre 1 e 2,5","Idade Aquisicao entre 1 e 2,5"
+no_palavras_metrics,113,guten,idade_aquisicao_25_4_ratio,112,guten,deslocamento,"Idade Aquisicao entre 2,5 e 4","Idade Aquisicao entre 2,5 e 4"
+no_palavras_metrics,114,guten,idade_aquisicao_4_55_ratio,113,guten,deslocamento,"Idade Aquisicao entre 4 e 5,5","Idade Aquisicao entre 4 e 5,5"
+no_palavras_metrics,115,guten,idade_aquisicao_55_7_ratio,114,guten,deslocamento,"Idade Aquisicao entre 5,5 e 7","Idade Aquisicao entre 5,5 e 7"
+no_palavras_metrics,116,guten,imageabilidade_mean,115,guten,deslocamento,Imageabilidade Mean,Imageabilidade Mean
+no_palavras_metrics,117,guten,imageabilidade_std,116,guten,deslocamento,Imageabilidade Std,Imageabilidade Std
+no_palavras_metrics,118,guten,imageabilidade_1_25_ratio,117,guten,deslocamento,"Imageabilidade entre 1 e 2,5","Imageabilidade entre 1 e 2,5"
+no_palavras_metrics,119,guten,imageabilidade_25_4_ratio,118,guten,deslocamento,"Imageabilidade entre 2,5 e 4","Imageabilidade entre 2,5 e 4"
+no_palavras_metrics,120,guten,imageabilidade_4_55_ratio,119,guten,deslocamento,"Imageabilidade entre 4 e 5,5","Imageabilidade entre 4 e 5,5"
+no_palavras_metrics,121,guten,imageabilidade_55_7_ratio,120,guten,deslocamento,"Imageabilidade entre 5,5 e 7","Imageabilidade entre 5,5 e 7"
+no_palavras_metrics,122,guten,indefinite_pronoun_ratio,121,guten,deslocamento,Ratio of Indefinite Pronouns,Ratio of Indefinite Pronouns
+no_palavras_metrics,123,guten,indefinite_pronouns_diversity,122,guten,deslocamento,Indefinite Pronouns Diversity,Indefinite Pronouns Diversity
+no_palavras_metrics,124,guten,medium_long_sentence_ratio,123,guten,deslocamento,Long Sentences Rate,Long Sentences Rate
+no_palavras_metrics,125,guten,max_noun_phrase,124,guten,deslocamento,Maximum Noun Phrase,Maximum Noun Phrase
+no_palavras_metrics,126,guten,mean_noun_phrase,125,guten,deslocamento,Mean Noun Phrase,Mean Noun Phrase
+no_palavras_metrics,127,guten,medium_short_sentence_ratio,126,guten,deslocamento,Medium Sentences Rate,Medium Sentences Rate
+no_palavras_metrics,128,guten,min_noun_phrase,127,guten,deslocamento,Minimum Noun Phrase,Minimum Noun Phrase
+no_palavras_metrics,129,guten,noun_diversity,128,guten,deslocamento,Noun Diversity Ratio,Noun Diversity Ratio
+no_palavras_metrics,130,guten,nouns_max,129,guten,deslocamento,Nouns Max,Nouns Max
+no_palavras_metrics,131,guten,nouns_min,130,guten,deslocamento,Nouns Min,Nouns Min
+no_palavras_metrics,132,guten,nouns_standard_deviation,131,guten,deslocamento,Nouns Standard Deviation,Nouns Standard Deviation
+no_palavras_metrics,133,guten,oblique_pronouns_ratio,132,guten,deslocamento,Ratio of Oblique Pronouns to All Pronouns,Ratio of Oblique Pronouns to All Pronouns
+no_palavras_metrics,134,guten,preposition_diversity,133,guten,deslocamento,Preposition Diversity,Preposition Diversity
+no_palavras_metrics,135,guten,pronoun_diversity,134,guten,deslocamento,Pronoun Diversity Ratio,Pronoun Diversity Ratio
+no_palavras_metrics,136,guten,pronouns_max,135,guten,deslocamento,Pronouns Max,Pronouns Max
+no_palavras_metrics,137,guten,pronouns_min,136,guten,deslocamento,Pronouns Min,Pronouns Min
+no_palavras_metrics,138,guten,pronouns_standard_deviation,137,guten,deslocamento,Pronouns Standard Deviation,Pronouns Standard Deviation
+no_palavras_metrics,139,guten,punctuation_diversity,138,guten,deslocamento,Punctuation Diversity Ratio,Punctuation Diversity Ratio
+no_palavras_metrics,140,guten,punctuation_ratio,139,guten,deslocamento,Punctuation Ratio,Punctuation Ratio
+no_palavras_metrics,141,guten,sentence_length_max,140,guten,deslocamento,Sentence Length Max,Sentence Length Max
+no_palavras_metrics,142,guten,sentence_length_min,141,guten,deslocamento,Sentence Length Min,Sentence Length Min
+no_palavras_metrics,143,guten,sentence_length_standard_deviation,142,guten,deslocamento,Sentence Length Standard Deviation,Sentence Length Standard Deviation
+no_palavras_metrics,144,guten,short_sentence_ratio,143,guten,deslocamento,Short Sentences Rate,Short Sentences Rate
+no_palavras_metrics,145,guten,std_noun_phrase,144,guten,deslocamento,Std Noun Phrase,Std Noun Phrase
+no_palavras_metrics,146,guten,subtitles,145,guten,deslocamento,Number of Subtitles,Number of Subtitles
+no_palavras_metrics,147,guten,dialog_pronoun_ratio,146,guten,deslocamento,Pronouns that Delimits a Talk to Reader,Pronouns that Delimits a Talk to Reader
+no_palavras_metrics,148,guten,verb_diversity,147,guten,deslocamento,Verb Diversity Ratio,Verb Diversity Ratio
+no_palavras_metrics,149,guten,verbs_max,148,guten,deslocamento,Verbs Max,Verbs Max
+no_palavras_metrics,150,guten,verbs_min,149,guten,deslocamento,Verbs Min,Verbs Min
+no_palavras_metrics,151,guten,verbs_standard_deviation,150,guten,deslocamento,Verbs Standard Deviation,Verbs Standard Deviation
+no_palavras_metrics,152,guten,long_sentence_ratio,151,guten,deslocamento,Very Long Sentences Rate,Very Long Sentences Rate
+no_palavras_metrics,153,extra,ratio_function_to_content_words,152,extra,deslocamento,Ratio of function words to content words,Ratio of function words to content words
+sentence_metrics,1,basic_counts,adjective_ratio,1,basic_counts,preservada,Adjective Ratio,Adjective Ratio
+sentence_metrics,2,basic_counts,adverbs,2,basic_counts,preservada,Adverb Ratio,Adverb Ratio
+sentence_metrics,3,basic_counts,content_words,3,basic_counts,preservada,Content word Ratio,Content word Ratio
+sentence_metrics,4,basic_counts,flesch,4,basic_counts,preservada,Flesch index,Flesch index
+sentence_metrics,5,basic_counts,function_words,5,basic_counts,preservada,Function word Ratio,Function word Ratio
+sentence_metrics,6,basic_counts,sentences_per_paragraph,6,basic_counts,preservada,Mean sentences per paragraph,Mean sentences per paragraph
+sentence_metrics,7,basic_counts,syllables_per_content_word,7,basic_counts,preservada,Mean syllables per content word,Mean syllables per content word
+sentence_metrics,8,basic_counts,words_per_sentence,8,basic_counts,preservada,Mean words per sentence,Mean words per sentence
+sentence_metrics,9,basic_counts,noun_ratio,9,basic_counts,preservada,Noun Ratio,Noun Ratio
+sentence_metrics,10,basic_counts,paragraphs,10,basic_counts,preservada,Number of Paragraphs,Number of Paragraphs
+sentence_metrics,11,basic_counts,sentences,11,basic_counts,preservada,Number of Sentences,Number of Sentences
+sentence_metrics,12,basic_counts,words,12,basic_counts,preservada,Number of Words,Number of Words
+sentence_metrics,13,basic_counts,pronoun_ratio,13,basic_counts,preservada,Pronoun Ratio,Pronoun Ratio
+sentence_metrics,14,basic_counts,verbs,14,basic_counts,preservada,Verb Ratio,Verb Ratio
+sentence_metrics,15,logic_operators,logic_operators,15,logic_operators,preservada,Logic operators Ratio,Logic operators Ratio
+sentence_metrics,16,logic_operators,and_ratio,16,logic_operators,preservada,Ratio of ANDs,Ratio of ANDs
+sentence_metrics,17,logic_operators,if_ratio,17,logic_operators,preservada,Ratio of IFs,Ratio of IFs
+sentence_metrics,18,logic_operators,or_ratio,18,logic_operators,preservada,Ratio of ORs,Ratio of ORs
+sentence_metrics,19,logic_operators,negation_ratio,19,logic_operators,preservada,Ratio of negations,Ratio of negations
+sentence_metrics,20,tokens,brunet,20,tokens,preservada,Brunet Index,Brunet Index
+sentence_metrics,21,tokens,honore,21,tokens,preservada,Honore Statistic,Honore Statistic
+sentence_metrics,22,tokens,personal_pronouns,22,tokens,preservada,Personal pronouns Ratio,Personal pronouns Ratio
+sentence_metrics,23,tokens,ttr,23,tokens,preservada,Type to token ratio,Type to token ratio
+sentence_metrics,24,connectives,conn_ratio,24,connectives,preservada,Connectives Ratio,Connectives Ratio
+sentence_metrics,25,connectives,add_neg_conn_ratio,25,connectives,preservada,Ratio of additive negative connectives,Ratio of additive negative connectives
+sentence_metrics,26,connectives,add_pos_conn_ratio,26,connectives,preservada,Ratio of additive positive connectives,Ratio of additive positive connectives
+sentence_metrics,27,connectives,cau_neg_conn_ratio,27,connectives,preservada,Ratio of causal negative connectives,Ratio of causal negative connectives
+sentence_metrics,28,connectives,cau_pos_conn_ratio,28,connectives,preservada,Ratio of causal positive connectives,Ratio of causal positive connectives
+sentence_metrics,29,connectives,log_neg_conn_ratio,29,connectives,preservada,Ratio of logical negative connectives,Ratio of logical negative connectives
+sentence_metrics,30,connectives,log_pos_conn_ratio,30,connectives,preservada,Ratio of logical positive connectives,Ratio of logical positive connectives
+sentence_metrics,31,connectives,tmp_neg_conn_ratio,31,connectives,preservada,Ratio of temporal negative connectives,Ratio of temporal negative connectives
+sentence_metrics,32,connectives,tmp_pos_conn_ratio,32,connectives,preservada,Ratio of temporal positive connectives,Ratio of temporal positive connectives
+sentence_metrics,33,ambiguity,adjectives_ambiguity,33,ambiguity,preservada,Mean number of TEP senses for adjectives,Mean number of TEP senses for adjectives
+sentence_metrics,34,ambiguity,adverbs_ambiguity,34,ambiguity,preservada,Mean number of TEP senses for adverbs,Mean number of TEP senses for adverbs
+sentence_metrics,35,ambiguity,nouns_ambiguity,35,ambiguity,preservada,Mean number of TEP senses for nouns,Mean number of TEP senses for nouns
+sentence_metrics,36,ambiguity,verbs_ambiguity,36,ambiguity,preservada,Mean number of TEP senses for verbs,Mean number of TEP senses for verbs
+sentence_metrics,37,syntax,frazier,37,syntax,preservada,Frazier Complexity,Frazier Complexity
+sentence_metrics,38,syntax,dep_distance,38,syntax,preservada,Dependency Distance,Dependency Distance
+sentence_metrics,39,aic,first_person_pronouns,39,aic,preservada,Ratio of First Person Pronouns,Ratio of First Person Pronouns
+sentence_metrics,40,aic,second_person_pronouns,40,aic,preservada,Ratio of Second Person Pronouns,Ratio of Second Person Pronouns
+sentence_metrics,41,aic,simple_word_ratio,41,aic,preservada,Ratio of Simple Words,Ratio of Simple Words
+sentence_metrics,42,aic,third_person_pronouns,42,aic,preservada,Ratio of Third Person Pronouns,Ratio of Third Person Pronouns
+sentence_metrics,43,aic_palavras,adjunct_per_clause,43,aic_palavras,preservada,Mean of Adverbial Adjunct Per Clause,Mean of Adverbial Adjunct Per Clause
+sentence_metrics,44,aic_palavras,apposition_per_clause,44,aic_palavras,preservada,Mean Apposition Per Clause,Mean Apposition Per Clause
+sentence_metrics,45,aic_palavras,aux_plus_PCP_per_sentence,45,aic_palavras,preservada,Ratio of Auxiliary Verbs Followed by Participles,Ratio of Auxiliary Verbs Followed by Participles
+sentence_metrics,46,aic_palavras,clauses_per_sentence,46,aic_palavras,preservada,Mean Clauses Per Sentence,Mean Clauses Per Sentence
+sentence_metrics,47,aic_palavras,coordinate_conjunctions_per_clauses,47,aic_palavras,preservada,Ratio of Coordinate Conjunctions per Clauses,Ratio of Coordinate Conjunctions per Clauses
+sentence_metrics,48,aic_palavras,ratio_coordinate_conjunctions,48,aic_palavras,preservada,Ratio of Coordinate Conjunctions per Number of Conjunctions,Ratio of Coordinate Conjunctions per Number of Conjunctions
+sentence_metrics,49,aic_palavras,first_person_possessive_pronouns,49,aic_palavras,preservada,Ratio of First Person Possessive Pronouns,Ratio of First Person Possessive Pronouns
+sentence_metrics,50,aic_palavras,gerund_verbs,50,aic_palavras,preservada,Ratio of Gerund Verbs,Ratio of Gerund Verbs
+sentence_metrics,51,aic_palavras,infinitive_verbs,51,aic_palavras,preservada,Ratio of Infinitive Verbs,Ratio of Infinitive Verbs
+sentence_metrics,52,aic_palavras,inflected_verbs,52,aic_palavras,preservada,Ratio of Inflected Verbs,Ratio of Inflected Verbs
+sentence_metrics,53,aic_palavras,non-inflected_verbs,53,aic_palavras,preservada,Ratio of Non Inflected Verbs,Ratio of Non Inflected Verbs
+sentence_metrics,54,aic_palavras,participle_verbs,54,aic_palavras,preservada,Ratio of Participle Verbs,Ratio of Participle Verbs
+sentence_metrics,55,aic_palavras,passive_ratio,55,aic_palavras,preservada,Ratio of Passive Clauses,Ratio of Passive Clauses
+sentence_metrics,56,aic_palavras,prepositions_per_clause,56,aic_palavras,preservada,Mean Prepositions Per Clause,Mean Prepositions Per Clause
+sentence_metrics,57,aic_palavras,prepositions_per_sentence,57,aic_palavras,preservada,Mean of Prepositions Per Sentence,Mean of Prepositions Per Sentence
+sentence_metrics,58,aic_palavras,relative_clauses,58,aic_palavras,preservada,Mean of Relative Clauses,Mean of Relative Clauses
+sentence_metrics,59,aic_palavras,second_person_possessive_pronouns,59,aic_palavras,preservada,Ratio of Second Person Possessive Pronouns,Ratio of Second Person Possessive Pronouns
+sentence_metrics,60,aic_palavras,sentences_with_five_clauses,60,aic_palavras,preservada,Ratio of Sentences With Five Clauses,Ratio of Sentences With Five Clauses
+sentence_metrics,61,aic_palavras,sentences_with_four_clauses,61,aic_palavras,preservada,Ratio of Sentences With Four Clauses,Ratio of Sentences With Four Clauses
+sentence_metrics,62,aic_palavras,sentences_with_one_clause,62,aic_palavras,preservada,Ratio of Sentences With One Clause,Ratio of Sentences With One Clause
+sentence_metrics,63,aic_palavras,sentences_with_seven_more_clauses,63,aic_palavras,preservada,Ratio of Sentences With Seven More Clauses,Ratio of Sentences With Seven More Clauses
+sentence_metrics,64,aic_palavras,sentences_with_six_clauses,64,aic_palavras,preservada,Ratio of Sentences With Six Clauses,Ratio of Sentences With Six Clauses
+sentence_metrics,65,aic_palavras,sentences_with_three_clauses,65,aic_palavras,preservada,Ratio of Sentences With Three Clauses,Ratio of Sentences With Three Clauses
+sentence_metrics,66,aic_palavras,sentences_with_two_clauses,66,aic_palavras,preservada,Ratio of Sentences With Two Clauses,Ratio of Sentences With Two Clauses
+sentence_metrics,67,aic_palavras,sentences_with_zero_clause,67,aic_palavras,preservada,Ratio of Sentences With Zero Clause,Ratio of Sentences With Zero Clause
+sentence_metrics,68,aic_palavras,ratio_subordinate_conjunctions,68,aic_palavras,preservada,Ratio of Subordinate Conjunctions per Number of Conjunctions,Ratio of Subordinate Conjunctions per Number of Conjunctions
+sentence_metrics,69,aic_palavras,third_person_possessive_pronouns,69,aic_palavras,preservada,Ratio of Third Person Possessive Pronouns,Ratio of Third Person Possessive Pronouns
+sentence_metrics,70,guten,abstract_nouns_ratio,70,guten,preservada,Ratio of Abstract Nouns to Words,Ratio of Abstract Nouns to Words
+sentence_metrics,71,guten,demonstrative_pronoun_ratio,71,guten,preservada,Ratio of candidates of demonstrative pronouns to anaphoric reference in adjacente sentences,Ratio of candidates of demonstrative pronouns to anaphoric reference in adjacente sentences
+sentence_metrics,72,guten,coreference_pronoun_ratio,72,guten,preservada,Ratio of candidates of personal pronouns to anaphoric reference in adjacente sentences,Ratio of candidates of personal pronouns to anaphoric reference in adjacente sentences
+sentence_metrics,73,guten,adjective_diversity_ratio,73,guten,preservada,Adjective Diversity,Adjective Diversity
+sentence_metrics,74,guten,adjectives_max,74,guten,preservada,Adjectives Max,Adjectives Max
+sentence_metrics,75,guten,adjectives_min,75,guten,preservada,Adjectives Min,Adjectives Min
+sentence_metrics,76,guten,adjectives_standard_deviation,76,guten,preservada,Adjectives Standard Deviation,Adjectives Standard Deviation
+sentence_metrics,77,guten,adverbs_diversity_ratio,77,guten,preservada,Adverbs Diversity,Adverbs Diversity
+sentence_metrics,78,guten,adverbs_max,78,guten,preservada,Adverbs Max,Adverbs Max
+sentence_metrics,79,guten,adverbs_min,79,guten,preservada,Adverbs Min,Adverbs Min
+sentence_metrics,80,guten,adverbs_standard_deviation,80,guten,preservada,Adverbs Standard Deviation,Adverbs Standard Deviation
+sentence_metrics,81,guten,concretude_mean,81,guten,preservada,Concretude Mean,Concretude Mean
+sentence_metrics,82,guten,concretude_std,82,guten,preservada,Concretude Std,Concretude Std
+sentence_metrics,83,guten,concretude_1_25_ratio,83,guten,preservada,"Concretude entre 1 e 2,5","Concretude entre 1 e 2,5"
+sentence_metrics,84,guten,concretude_25_4_ratio,84,guten,preservada,"Concretude entre 2,5 e 4","Concretude entre 2,5 e 4"
+sentence_metrics,85,guten,concretude_4_55_ratio,85,guten,preservada,"Concretude entre 4 e 5,5","Concretude entre 4 e 5,5"
+sentence_metrics,86,guten,concretude_55_7_ratio,86,guten,preservada,"Concretude entre 5,5 e 7","Concretude entre 5,5 e 7"
+sentence_metrics,87,guten,content_density,87,guten,preservada,Content Words per Funcional Words,Content Words per Funcional Words
+sentence_metrics,88,guten,content_word_diversity,88,guten,preservada,Content Word Diversity Ratio,Content Word Diversity Ratio
+sentence_metrics,89,guten,content_words_ambiguity,89,guten,preservada,Content Words Ambiguity,Content Words Ambiguity
+sentence_metrics,90,guten,content_word_max,90,guten,preservada,Content Word Max,Content Word Max
+sentence_metrics,91,guten,content_word_min,91,guten,preservada,Content Word Min,Content Word Min
+sentence_metrics,92,guten,content_word_standard_deviation,92,guten,preservada,Content Word Standard Deviation,Content Word Standard Deviation
+sentence_metrics,93,guten,dalechall_adapted,93,guten,preservada,DaleChall,DaleChall
+sentence_metrics,94,guten,easy_conjunctions_ratio,94,guten,preservada,Easy Conjunctions,Easy Conjunctions
+sentence_metrics,95,guten,familiaridade_mean,95,guten,preservada,Familiaridade Mean,Familiaridade Mean
+sentence_metrics,96,guten,familiaridade_std,96,guten,preservada,Familiaridade Std,Familiaridade Std
+sentence_metrics,97,guten,familiaridade_1_25_ratio,97,guten,preservada,"Familiaridade entre 1 e 2,5","Familiaridade entre 1 e 2,5"
+sentence_metrics,98,guten,familiaridade_25_4_ratio,98,guten,preservada,"Familiaridade entre 2,5 e 4","Familiaridade entre 2,5 e 4"
+sentence_metrics,99,guten,familiaridade_4_55_ratio,99,guten,preservada,"Familiaridade entre 4 e 5,5","Familiaridade entre 4 e 5,5"
+sentence_metrics,100,guten,familiaridade_55_7_ratio,100,guten,preservada,"Familiaridade entre 5,5 e 7","Familiaridade entre 5,5 e 7"
+sentence_metrics,101,guten,function_word_diversity,101,guten,preservada,Function Word Diversity Ratio,Function Word Diversity Ratio
+sentence_metrics,102,guten,gunning_fox,102,guten,preservada,Gunning Fox,Gunning Fox
+sentence_metrics,103,guten,hard_conjunctions_ratio,103,guten,preservada,Hard Conjunctions,Hard Conjunctions
+sentence_metrics,104,guten,idade_aquisicao_mean,104,guten,preservada,Idade Aquisicao Mean,Idade Aquisicao Mean
+sentence_metrics,105,guten,idade_aquisicao_std,105,guten,preservada,Idade Aquisicao Std,Idade Aquisicao Std
+sentence_metrics,106,guten,idade_aquisicao_1_25_ratio,106,guten,preservada,"Idade Aquisicao entre 1 e 2,5","Idade Aquisicao entre 1 e 2,5"
+sentence_metrics,107,guten,idade_aquisicao_25_4_ratio,107,guten,preservada,"Idade Aquisicao entre 2,5 e 4","Idade Aquisicao entre 2,5 e 4"
+sentence_metrics,108,guten,idade_aquisicao_4_55_ratio,108,guten,preservada,"Idade Aquisicao entre 4 e 5,5","Idade Aquisicao entre 4 e 5,5"
+sentence_metrics,109,guten,idade_aquisicao_55_7_ratio,109,guten,preservada,"Idade Aquisicao entre 5,5 e 7","Idade Aquisicao entre 5,5 e 7"
+sentence_metrics,110,guten,imageabilidade_mean,110,guten,preservada,Imageabilidade Mean,Imageabilidade Mean
+sentence_metrics,111,guten,imageabilidade_std,111,guten,preservada,Imageabilidade Std,Imageabilidade Std
+sentence_metrics,112,guten,imageabilidade_1_25_ratio,112,guten,preservada,"Imageabilidade entre 1 e 2,5","Imageabilidade entre 1 e 2,5"
+sentence_metrics,113,guten,imageabilidade_25_4_ratio,113,guten,preservada,"Imageabilidade entre 2,5 e 4","Imageabilidade entre 2,5 e 4"
+sentence_metrics,114,guten,imageabilidade_4_55_ratio,114,guten,preservada,"Imageabilidade entre 4 e 5,5","Imageabilidade entre 4 e 5,5"
+sentence_metrics,115,guten,imageabilidade_55_7_ratio,115,guten,preservada,"Imageabilidade entre 5,5 e 7","Imageabilidade entre 5,5 e 7"
+sentence_metrics,116,guten,indefinite_pronoun_ratio,116,guten,preservada,Ratio of Indefinite Pronouns,Ratio of Indefinite Pronouns
+sentence_metrics,117,guten,indefinite_pronouns_diversity,117,guten,preservada,Indefinite Pronouns Diversity,Indefinite Pronouns Diversity
+sentence_metrics,118,guten,medium_long_sentence_ratio,118,guten,preservada,Long Sentences Rate,Long Sentences Rate
+sentence_metrics,119,guten,max_noun_phrase,119,guten,preservada,Maximum Noun Phrase,Maximum Noun Phrase
+sentence_metrics,120,guten,mean_noun_phrase,120,guten,preservada,Mean Noun Phrase,Mean Noun Phrase
+sentence_metrics,121,guten,medium_short_sentence_ratio,121,guten,preservada,Medium Sentences Rate,Medium Sentences Rate
+sentence_metrics,122,guten,min_noun_phrase,122,guten,preservada,Minimum Noun Phrase,Minimum Noun Phrase
+sentence_metrics,123,guten,noun_diversity,123,guten,preservada,Noun Diversity Ratio,Noun Diversity Ratio
+sentence_metrics,124,guten,nouns_max,124,guten,preservada,Nouns Max,Nouns Max
+sentence_metrics,125,guten,nouns_min,125,guten,preservada,Nouns Min,Nouns Min
+sentence_metrics,126,guten,nouns_standard_deviation,126,guten,preservada,Nouns Standard Deviation,Nouns Standard Deviation
+sentence_metrics,127,guten,oblique_pronouns_ratio,127,guten,preservada,Ratio of Oblique Pronouns to All Pronouns,Ratio of Oblique Pronouns to All Pronouns
+sentence_metrics,128,guten,preposition_diversity,128,guten,preservada,Preposition Diversity,Preposition Diversity
+sentence_metrics,129,guten,pronoun_diversity,129,guten,preservada,Pronoun Diversity Ratio,Pronoun Diversity Ratio
+sentence_metrics,130,guten,pronouns_max,130,guten,preservada,Pronouns Max,Pronouns Max
+sentence_metrics,131,guten,pronouns_min,131,guten,preservada,Pronouns Min,Pronouns Min
+sentence_metrics,132,guten,pronouns_standard_deviation,132,guten,preservada,Pronouns Standard Deviation,Pronouns Standard Deviation
+sentence_metrics,133,guten,punctuation_diversity,133,guten,preservada,Punctuation Diversity Ratio,Punctuation Diversity Ratio
+sentence_metrics,134,guten,punctuation_ratio,134,guten,preservada,Punctuation Ratio,Punctuation Ratio
+sentence_metrics,135,guten,sentence_length_max,135,guten,preservada,Sentence Length Max,Sentence Length Max
+sentence_metrics,136,guten,sentence_length_min,136,guten,preservada,Sentence Length Min,Sentence Length Min
+sentence_metrics,137,guten,sentence_length_standard_deviation,137,guten,preservada,Sentence Length Standard Deviation,Sentence Length Standard Deviation
+sentence_metrics,138,guten,short_sentence_ratio,138,guten,preservada,Short Sentences Rate,Short Sentences Rate
+sentence_metrics,139,guten,std_noun_phrase,139,guten,preservada,Std Noun Phrase,Std Noun Phrase
+sentence_metrics,140,guten,subtitles,140,guten,preservada,Number of Subtitles,Number of Subtitles
+sentence_metrics,141,guten,dialog_pronoun_ratio,141,guten,preservada,Pronouns that Delimits a Talk to Reader,Pronouns that Delimits a Talk to Reader
+sentence_metrics,142,guten,verb_diversity,142,guten,preservada,Verb Diversity Ratio,Verb Diversity Ratio
+sentence_metrics,143,guten,verbs_max,143,guten,preservada,Verbs Max,Verbs Max
+sentence_metrics,144,guten,verbs_min,144,guten,preservada,Verbs Min,Verbs Min
+sentence_metrics,145,guten,verbs_standard_deviation,145,guten,preservada,Verbs Standard Deviation,Verbs Standard Deviation
+sentence_metrics,146,guten,long_sentence_ratio,146,guten,preservada,Very Long Sentences Rate,Very Long Sentences Rate
+sentence_metrics,147,guten_palavras,indicative_condition_ratio,147,guten_palavras,preservada,Ratio of Indicative Condition Mood,Ratio of Indicative Condition Mood
+sentence_metrics,148,guten_palavras,indicative_future_ratio,148,guten_palavras,preservada,Ratio of Indicative Future mood,Ratio of Indicative Future mood
+sentence_metrics,149,guten_palavras,indicative_imperfect_ratio,149,guten_palavras,preservada,Ratio of Indicative Imperfect Mood,Ratio of Indicative Imperfect Mood
+sentence_metrics,150,guten_palavras,indicative_preterite_perfect_ratio,150,guten_palavras,preservada,Ratio of Indicative Preterite Perfect Mood,Ratio of Indicative Preterite Perfect Mood
+sentence_metrics,151,guten_palavras,indicative_pluperfect_ratio,151,guten_palavras,preservada,Ratio of Indicative Pluperfect Mood,Ratio of Indicative Pluperfect Mood
+sentence_metrics,152,guten_palavras,indicative_present_ratio,152,guten_palavras,preservada,Ratio of Indicative Present Mood,Ratio of Indicative Present Mood
+sentence_metrics,153,guten_palavras,infinite_subordinate_clauses,153,guten_palavras,preservada,Ratio of Infinite Subordinate Clauses per Number of Clauses,Ratio of Infinite Subordinate Clauses per Number of Clauses
+sentence_metrics,154,guten_palavras,named_entity_ratio_sentence,154,guten_palavras,preservada,Named Entity Ratio on Sentences,Named Entity Ratio on Sentences
+sentence_metrics,155,guten_palavras,named_entity_ratio_text,155,guten_palavras,preservada,Named Entity Ratio on Text,Named Entity Ratio on Text
+sentence_metrics,156,guten_palavras,non_svo_ratio,156,guten_palavras,preservada,Ratio of not SVO clauses to all clauses,Ratio of not SVO clauses to all clauses
+sentence_metrics,157,guten_palavras,postponed_subject_ratio,157,guten_palavras,preservada,Postponed Subject Ratio,Postponed Subject Ratio
+sentence_metrics,158,guten_palavras,relative_pronouns_ratio,158,guten_palavras,preservada,Ratio of Relative Pronouns to all Pronouns,Ratio of Relative Pronouns to all Pronouns
+sentence_metrics,159,guten_palavras,relative_pronouns_diversity_ratio,159,guten_palavras,preservada,Relative Pronouns Diversity,Relative Pronouns Diversity
+sentence_metrics,160,guten_palavras,subjunctive_future_ratio,160,guten_palavras,preservada,Ratio of Future Imperfect mood,Ratio of Future Imperfect mood
+sentence_metrics,161,guten_palavras,subjunctive_imperfect_ratio,161,guten_palavras,preservada,Ratio of Subjunctive Imperfect mood,Ratio of Subjunctive Imperfect mood
+sentence_metrics,162,guten_palavras,subjunctive_present_ratio,162,guten_palavras,preservada,Ratio of Subjunctive Present mood,Ratio of Subjunctive Present mood
+sentence_metrics,163,guten_palavras,subordinate_clauses,163,guten_palavras,preservada,Ratio of Subordinate Clauses per Number of Clauses,Ratio of Subordinate Clauses per Number of Clauses
+sentence_metrics,164,guten_palavras,temporal_adjunct_ratio,164,guten_palavras,preservada,Ratio of Temporal Adjuncts to All Adjuncts,Ratio of Temporal Adjuncts to All Adjuncts
+sentence_metrics,165,guten_palavras,adverbs_before_main_verb_ratio,165,guten_palavras,preservada,Ratio of Adverbs Before Main Verb,Ratio of Adverbs Before Main Verb
+sentence_metrics,166,guten_palavras,verbal_time_moods_diversity,166,guten_palavras,preservada,Diversity of verbal time and mode inflections,Diversity of verbal time and mode inflections
+sentence_metrics,167,extra,ratio_function_to_content_words,167,extra,preservada,Ratio of function words to content words,Ratio of function words to content words
+ALL_METRICS,1,basic_counts,adjective_ratio,1,basic_counts,preservada,Adjective Ratio,Adjective Ratio
+ALL_METRICS,2,basic_counts,adverbs,2,basic_counts,preservada,Adverb Ratio,Adverb Ratio
+ALL_METRICS,3,basic_counts,content_words,3,basic_counts,preservada,Content word Ratio,Content word Ratio
+ALL_METRICS,4,basic_counts,flesch,4,basic_counts,preservada,Flesch index,Flesch index
+ALL_METRICS,5,basic_counts,function_words,5,basic_counts,preservada,Function word Ratio,Function word Ratio
+ALL_METRICS,6,basic_counts,sentences_per_paragraph,6,basic_counts,preservada,Mean sentences per paragraph,Mean sentences per paragraph
+ALL_METRICS,7,basic_counts,syllables_per_content_word,7,basic_counts,preservada,Mean syllables per content word,Mean syllables per content word
+ALL_METRICS,8,basic_counts,words_per_sentence,8,basic_counts,preservada,Mean words per sentence,Mean words per sentence
+ALL_METRICS,9,basic_counts,noun_ratio,9,basic_counts,preservada,Noun Ratio,Noun Ratio
+ALL_METRICS,10,basic_counts,paragraphs,10,basic_counts,preservada,Number of Paragraphs,Number of Paragraphs
+ALL_METRICS,11,basic_counts,sentences,11,basic_counts,preservada,Number of Sentences,Number of Sentences
+ALL_METRICS,12,basic_counts,words,12,basic_counts,preservada,Number of Words,Number of Words
+ALL_METRICS,13,basic_counts,pronoun_ratio,13,basic_counts,preservada,Pronoun Ratio,Pronoun Ratio
+ALL_METRICS,14,basic_counts,verbs,14,basic_counts,preservada,Verb Ratio,Verb Ratio
+ALL_METRICS,15,logic_operators,logic_operators,15,logic_operators,preservada,Logic operators Ratio,Logic operators Ratio
+ALL_METRICS,16,logic_operators,and_ratio,16,logic_operators,preservada,Ratio of ANDs,Ratio of ANDs
+ALL_METRICS,17,logic_operators,if_ratio,17,logic_operators,preservada,Ratio of IFs,Ratio of IFs
+ALL_METRICS,18,logic_operators,or_ratio,18,logic_operators,preservada,Ratio of ORs,Ratio of ORs
+ALL_METRICS,19,logic_operators,negation_ratio,19,logic_operators,preservada,Ratio of negations,Ratio of negations
+ALL_METRICS,20,cw_frequencies,cw_freq,20,cw_frequencies,preservada,Mean content words frequency,Mean content words frequency
+ALL_METRICS,21,cw_frequencies,cw_freq_brwac,21,cw_frequencies,preservada,Mean content words frequency in brWaC,Mean content words frequency in brWaC
+ALL_METRICS,22,cw_frequencies,cw_freq_bra,22,cw_frequencies,preservada,Mean content words frequency in corpus Brasileiro,Mean content words frequency in corpus Brasileiro
+ALL_METRICS,23,cw_frequencies,min_cw_freq,23,cw_frequencies,preservada,Mean minimum among content words frequencies,Mean minimum among content words frequencies
+ALL_METRICS,24,cw_frequencies,min_cw_freq_brwac,24,cw_frequencies,preservada,Mean minimum among content words frequencies in brWaC,Mean minimum among content words frequencies in brWaC
+ALL_METRICS,25,cw_frequencies,min_freq_brwac,25,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in brWaC,Mean minimum among all words frequencies in brWaC
+ALL_METRICS,26,cw_frequencies,min_cw_freq_bra,26,cw_frequencies,preservada,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among content words frequencies in corpus Brasileiro
+ALL_METRICS,27,cw_frequencies,min_freq_bra,27,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among all words frequencies in corpus Brasileiro
+ALL_METRICS,28,cw_frequencies,freq_brwac,28,cw_frequencies,preservada,Mean words frequency in brWaC,Mean words frequency in brWaC
+ALL_METRICS,29,cw_frequencies,freq_bra,29,cw_frequencies,preservada,Mean words frequency in corpus Brasileiro,Mean words frequency in corpus Brasileiro
+ALL_METRICS,30,hypernyms,hypernyms_verbs,30,hypernyms,preservada,Mean number of Wordnet.Br hypernyms per verb,Mean number of Wordnet.Br hypernyms per verb
+ALL_METRICS,31,tokens,brunet,31,tokens,preservada,Brunet Index,Brunet Index
+ALL_METRICS,32,tokens,honore,32,tokens,preservada,Honore Statistic,Honore Statistic
+ALL_METRICS,33,tokens,personal_pronouns,33,tokens,preservada,Personal pronouns Ratio,Personal pronouns Ratio
+ALL_METRICS,34,tokens,ttr,34,tokens,preservada,Type to token ratio,Type to token ratio
+ALL_METRICS,35,connectives,conn_ratio,35,connectives,preservada,Connectives Ratio,Connectives Ratio
+ALL_METRICS,36,connectives,add_neg_conn_ratio,36,connectives,preservada,Ratio of additive negative connectives,Ratio of additive negative connectives
+ALL_METRICS,37,connectives,add_pos_conn_ratio,37,connectives,preservada,Ratio of additive positive connectives,Ratio of additive positive connectives
+ALL_METRICS,38,connectives,cau_neg_conn_ratio,38,connectives,preservada,Ratio of causal negative connectives,Ratio of causal negative connectives
+ALL_METRICS,39,connectives,cau_pos_conn_ratio,39,connectives,preservada,Ratio of causal positive connectives,Ratio of causal positive connectives
+ALL_METRICS,40,connectives,log_neg_conn_ratio,40,connectives,preservada,Ratio of logical negative connectives,Ratio of logical negative connectives
+ALL_METRICS,41,connectives,log_pos_conn_ratio,41,connectives,preservada,Ratio of logical positive connectives,Ratio of logical positive connectives
+ALL_METRICS,42,connectives,tmp_neg_conn_ratio,42,connectives,preservada,Ratio of temporal negative connectives,Ratio of temporal negative connectives
+ALL_METRICS,43,connectives,tmp_pos_conn_ratio,43,connectives,preservada,Ratio of temporal positive connectives,Ratio of temporal positive connectives
+ALL_METRICS,44,ambiguity,adjectives_ambiguity,44,ambiguity,preservada,Mean number of TEP senses for adjectives,Mean number of TEP senses for adjectives
+ALL_METRICS,45,ambiguity,adverbs_ambiguity,45,ambiguity,preservada,Mean number of TEP senses for adverbs,Mean number of TEP senses for adverbs
+ALL_METRICS,46,ambiguity,nouns_ambiguity,46,ambiguity,preservada,Mean number of TEP senses for nouns,Mean number of TEP senses for nouns
+ALL_METRICS,47,ambiguity,verbs_ambiguity,47,ambiguity,preservada,Mean number of TEP senses for verbs,Mean number of TEP senses for verbs
+ALL_METRICS,48,syntax,cross_entropy,48,syntax,preservada,Cross Entropy,Cross Entropy
+ALL_METRICS,49,syntax,dep_distance,49,syntax,preservada,Dependency Distance,Dependency Distance
+ALL_METRICS,50,syntax,frazier,50,syntax,preservada,Frazier Complexity,Frazier Complexity
+ALL_METRICS,51,syntax,yngve,51,syntax,preservada,Yngve Complexity,Yngve Complexity
+ALL_METRICS,52,semantic_density,content_density,52,semantic_density,preservada,Content Words per Funcional Words,Content Words per Funcional Words
+ALL_METRICS,53,constituents,words_before_main_verb,53,constituents,preservada,Mean words before main verb of sentences,Mean words before main verb of sentences
+ALL_METRICS,54,anaphoras,adjacent_refs,54,anaphoras,preservada,Ratio of candidates to anaphoric reference in adjacente sentences,Ratio of candidates to anaphoric reference in adjacente sentences
+ALL_METRICS,55,anaphoras,anaphoric_refs,55,anaphoras,preservada,Ratio of candidates to anaphoric reference in five previous sentences,Ratio of candidates to anaphoric reference in five previous sentences
+ALL_METRICS,56,coreference,adj_arg_ovl,56,coreference,preservada,Ratio of adjacent argument overlap,Ratio of adjacent argument overlap
+ALL_METRICS,57,coreference,arg_ovl,57,coreference,preservada,Ratio of argument overlap to all sentence pairs,Ratio of argument overlap to all sentence pairs
+ALL_METRICS,58,coreference,adj_stem_ovl,58,coreference,preservada,Ratio of adjacent stem overlap,Ratio of adjacent stem overlap
+ALL_METRICS,59,coreference,stem_ovl,59,coreference,preservada,Ratio of stem overlap to all sentence pairs,Ratio of stem overlap to all sentence pairs
+ALL_METRICS,60,coreference,adj_cw_ovl,60,coreference,preservada,Ratio of adjacent content word overlap,Ratio of adjacent content word overlap
+ALL_METRICS,61,lsa,lsa_adj_mean,61,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
+ALL_METRICS,62,lsa,lsa_adj_std,62,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
+ALL_METRICS,63,lsa,lsa_all_mean,63,lsa,preservada,LSA sentence all mean,LSA sentence all mean
+ALL_METRICS,64,lsa,lsa_all_std,64,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
+ALL_METRICS,65,lsa,lsa_paragraph_mean,65,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
+ALL_METRICS,66,lsa,lsa_paragraph_std,66,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
+ALL_METRICS,67,lsa,lsa_givenness_mean,67,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean
+ALL_METRICS,68,lsa,lsa_givenness_std,68,lsa,preservada,LSA sentence givenness std,LSA sentence givenness std
+ALL_METRICS,69,lsa,lsa_span_mean,69,lsa,preservada,LSA sentence span mean,LSA sentence span mean
+ALL_METRICS,70,lsa,lsa_span_std,70,lsa,preservada,LSA sentence span std,LSA sentence span std
+ALL_METRICS,71,disfluencies,mean_disf,71,disfluencies,preservada,Mean number of disfluent words,Mean number of disfluent words
+ALL_METRICS,72,disfluencies,mean_empty,72,disfluencies,preservada,Mean number of empty words,Mean number of empty words
+ALL_METRICS,73,disfluencies,mean_pause,73,disfluencies,preservada,Mean pause duration,Mean pause duration
+ALL_METRICS,74,disfluencies,mean_short_pauses,74,disfluencies,preservada,Mean number of short pauses,Mean number of short pauses
+ALL_METRICS,75,disfluencies,mean_vowel,75,disfluencies,preservada,Mean number of vowel stretchings,Mean number of vowel stretchings
+ALL_METRICS,76,disfluencies,repetition,76,disfluencies,preservada,Ratio of repeated words,Ratio of repeated words
+ALL_METRICS,77,disfluencies,total_id,77,disfluencies,preservada,Total Idea Density,Total Idea Density
+CMP_METRICS,1,basic_counts,adjective_ratio,1,basic_counts,preservada,Adjective Ratio,Adjective Ratio
+CMP_METRICS,2,basic_counts,adverbs,2,basic_counts,preservada,Adverb Ratio,Adverb Ratio
+CMP_METRICS,3,basic_counts,content_words,3,basic_counts,preservada,Content word Ratio,Content word Ratio
+CMP_METRICS,4,basic_counts,flesch,4,basic_counts,preservada,Flesch index,Flesch index
+CMP_METRICS,5,basic_counts,function_words,5,basic_counts,preservada,Function word Ratio,Function word Ratio
+CMP_METRICS,6,basic_counts,sentences_per_paragraph,6,basic_counts,preservada,Mean sentences per paragraph,Mean sentences per paragraph
+CMP_METRICS,7,basic_counts,syllables_per_content_word,7,basic_counts,preservada,Mean syllables per content word,Mean syllables per content word
+CMP_METRICS,8,basic_counts,words_per_sentence,8,basic_counts,preservada,Mean words per sentence,Mean words per sentence
+CMP_METRICS,9,basic_counts,noun_ratio,9,basic_counts,preservada,Noun Ratio,Noun Ratio
+CMP_METRICS,10,basic_counts,paragraphs,10,basic_counts,preservada,Number of Paragraphs,Number of Paragraphs
+CMP_METRICS,11,basic_counts,sentences,11,basic_counts,preservada,Number of Sentences,Number of Sentences
+CMP_METRICS,12,basic_counts,words,12,basic_counts,preservada,Number of Words,Number of Words
+CMP_METRICS,13,basic_counts,pronoun_ratio,13,basic_counts,preservada,Pronoun Ratio,Pronoun Ratio
+CMP_METRICS,14,basic_counts,verbs,14,basic_counts,preservada,Verb Ratio,Verb Ratio
+CMP_METRICS,15,logic_operators,logic_operators,15,logic_operators,preservada,Logic operators Ratio,Logic operators Ratio
+CMP_METRICS,16,logic_operators,and_ratio,16,logic_operators,preservada,Ratio of ANDs,Ratio of ANDs
+CMP_METRICS,17,logic_operators,if_ratio,17,logic_operators,preservada,Ratio of IFs,Ratio of IFs
+CMP_METRICS,18,logic_operators,or_ratio,18,logic_operators,preservada,Ratio of ORs,Ratio of ORs
+CMP_METRICS,19,logic_operators,negation_ratio,19,logic_operators,preservada,Ratio of negations,Ratio of negations
+CMP_METRICS,20,cw_frequencies,cw_freq,20,cw_frequencies,preservada,Mean content words frequency,Mean content words frequency
+CMP_METRICS,21,cw_frequencies,cw_freq_brwac,21,cw_frequencies,preservada,Mean content words frequency in brWaC,Mean content words frequency in brWaC
+CMP_METRICS,22,cw_frequencies,cw_freq_bra,22,cw_frequencies,preservada,Mean content words frequency in corpus Brasileiro,Mean content words frequency in corpus Brasileiro
+CMP_METRICS,23,cw_frequencies,min_cw_freq,23,cw_frequencies,preservada,Mean minimum among content words frequencies,Mean minimum among content words frequencies
+CMP_METRICS,24,cw_frequencies,min_cw_freq_brwac,24,cw_frequencies,preservada,Mean minimum among content words frequencies in brWaC,Mean minimum among content words frequencies in brWaC
+CMP_METRICS,25,cw_frequencies,min_freq_brwac,25,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in brWaC,Mean minimum among all words frequencies in brWaC
+CMP_METRICS,26,cw_frequencies,min_cw_freq_bra,26,cw_frequencies,preservada,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among content words frequencies in corpus Brasileiro
+CMP_METRICS,27,cw_frequencies,min_freq_bra,27,cw_frequencies,nome corrigido,Mean minimum among content words frequencies in corpus Brasileiro,Mean minimum among all words frequencies in corpus Brasileiro
+CMP_METRICS,28,cw_frequencies,freq_brwac,28,cw_frequencies,preservada,Mean words frequency in brWaC,Mean words frequency in brWaC
+CMP_METRICS,29,cw_frequencies,freq_bra,29,cw_frequencies,preservada,Mean words frequency in corpus Brasileiro,Mean words frequency in corpus Brasileiro
+CMP_METRICS,30,hypernyms,hypernyms_verbs,30,hypernyms,preservada,Mean number of Wordnet.Br hypernyms per verb,Mean number of Wordnet.Br hypernyms per verb
+CMP_METRICS,31,tokens,personal_pronouns,31,tokens,preservada,Personal pronouns Ratio,Personal pronouns Ratio
+CMP_METRICS,32,tokens,ttr,32,tokens,preservada,Type to token ratio,Type to token ratio
+CMP_METRICS,33,constituents,words_before_main_verb,33,constituents,preservada,Mean words before main verb of sentences,Mean words before main verb of sentences
+CMP_METRICS,34,connectives,conn_ratio,34,connectives,preservada,Connectives Ratio,Connectives Ratio
+CMP_METRICS,35,connectives,add_neg_conn_ratio,35,connectives,preservada,Ratio of additive negative connectives,Ratio of additive negative connectives
+CMP_METRICS,36,connectives,add_pos_conn_ratio,36,connectives,preservada,Ratio of additive positive connectives,Ratio of additive positive connectives
+CMP_METRICS,37,connectives,cau_neg_conn_ratio,37,connectives,preservada,Ratio of causal negative connectives,Ratio of causal negative connectives
+CMP_METRICS,38,connectives,cau_pos_conn_ratio,38,connectives,preservada,Ratio of causal positive connectives,Ratio of causal positive connectives
+CMP_METRICS,39,connectives,log_neg_conn_ratio,39,connectives,preservada,Ratio of logical negative connectives,Ratio of logical negative connectives
+CMP_METRICS,40,connectives,log_pos_conn_ratio,40,connectives,preservada,Ratio of logical positive connectives,Ratio of logical positive connectives
+CMP_METRICS,41,connectives,tmp_neg_conn_ratio,41,connectives,preservada,Ratio of temporal negative connectives,Ratio of temporal negative connectives
+CMP_METRICS,42,connectives,tmp_pos_conn_ratio,42,connectives,preservada,Ratio of temporal positive connectives,Ratio of temporal positive connectives
+CMP_METRICS,43,ambiguity,adjectives_ambiguity,43,ambiguity,preservada,Mean number of TEP senses for adjectives,Mean number of TEP senses for adjectives
+CMP_METRICS,44,ambiguity,adverbs_ambiguity,44,ambiguity,preservada,Mean number of TEP senses for adverbs,Mean number of TEP senses for adverbs
+CMP_METRICS,45,ambiguity,nouns_ambiguity,45,ambiguity,preservada,Mean number of TEP senses for nouns,Mean number of TEP senses for nouns
+CMP_METRICS,46,ambiguity,verbs_ambiguity,46,ambiguity,preservada,Mean number of TEP senses for verbs,Mean number of TEP senses for verbs
+CMP_METRICS,47,coreference,adj_arg_ovl,47,coreference,preservada,Ratio of adjacent argument overlap,Ratio of adjacent argument overlap
+CMP_METRICS,48,coreference,arg_ovl,48,coreference,preservada,Ratio of argument overlap to all sentence pairs,Ratio of argument overlap to all sentence pairs
+CMP_METRICS,49,coreference,adj_stem_ovl,49,coreference,preservada,Ratio of adjacent stem overlap,Ratio of adjacent stem overlap
+CMP_METRICS,50,coreference,stem_ovl,50,coreference,preservada,Ratio of stem overlap to all sentence pairs,Ratio of stem overlap to all sentence pairs
+CMP_METRICS,51,coreference,adj_cw_ovl,51,coreference,preservada,Ratio of adjacent content word overlap,Ratio of adjacent content word overlap
+CMP_METRICS,52,anaphoras,adjacent_refs,52,anaphoras,preservada,Ratio of candidates to anaphoric reference in adjacente sentences,Ratio of candidates to anaphoric reference in adjacente sentences
+CMP_METRICS,53,anaphoras,anaphoric_refs,53,anaphoras,preservada,Ratio of candidates to anaphoric reference in five previous sentences,Ratio of candidates to anaphoric reference in five previous sentences
+CMP_METRICS,54,mean_noun_phrase,mean_noun_phrase,54,mean_noun_phrase,preservada,Mean Noun Phrase,Mean Noun Phrase
+NEW_METRICS,1,tokens,brunet,1,tokens,preservada,Brunet Index,Brunet Index
+NEW_METRICS,2,tokens,honore,2,tokens,preservada,Honore Statistic,Honore Statistic
+NEW_METRICS,3,syntax,cross_entropy,3,syntax,preservada,Cross Entropy,Cross Entropy
+NEW_METRICS,4,syntax,dep_distance,4,syntax,preservada,Dependency Distance,Dependency Distance
+NEW_METRICS,5,syntax,frazier,5,syntax,preservada,Frazier Complexity,Frazier Complexity
+NEW_METRICS,6,syntax,yngve,6,syntax,preservada,Yngve Complexity,Yngve Complexity
+NEW_METRICS,7,semantic_density,content_density,7,semantic_density,preservada,Content Words per Funcional Words,Content Words per Funcional Words
+NEW_METRICS,8,lsa,lsa_adj_mean,8,lsa,preservada,LSA sentence adjacent mean,LSA sentence adjacent mean
+NEW_METRICS,9,lsa,lsa_adj_std,9,lsa,preservada,LSA sentence adjacent std,LSA sentence adjacent std
+NEW_METRICS,10,lsa,lsa_all_mean,10,lsa,preservada,LSA sentence all mean,LSA sentence all mean
+NEW_METRICS,11,lsa,lsa_all_std,11,lsa,nome corrigido,LSA sentence all (within paragraph) std,LSA sentence all std
+NEW_METRICS,12,lsa,lsa_paragraph_mean,12,lsa,preservada,LSA paragraph adjacent mean,LSA paragraph adjacent mean
+NEW_METRICS,13,lsa,lsa_paragraph_std,13,lsa,preservada,LSA paragraph adjacent std,LSA paragraph adjacent std
+NEW_METRICS,14,lsa,lsa_givenness_mean,14,lsa,preservada,LSA sentence givenness mean,LSA sentence givenness mean
+NEW_METRICS,15,lsa,lsa_givenness_std,15,lsa,preservada,LSA sentence givenness std,LSA sentence givenness std
+NEW_METRICS,16,lsa,lsa_span_mean,16,lsa,preservada,LSA sentence span mean,LSA sentence span mean
+NEW_METRICS,17,lsa,lsa_span_std,17,lsa,preservada,LSA sentence span std,LSA sentence span std
+NEW_METRICS,18,disfluencies,mean_disf,18,disfluencies,preservada,Mean number of disfluent words,Mean number of disfluent words
+NEW_METRICS,19,disfluencies,mean_empty,19,disfluencies,preservada,Mean number of empty words,Mean number of empty words
+NEW_METRICS,20,disfluencies,mean_pause,20,disfluencies,preservada,Mean pause duration,Mean pause duration
+NEW_METRICS,21,disfluencies,mean_short_pauses,21,disfluencies,preservada,Mean number of short pauses,Mean number of short pauses
+NEW_METRICS,22,disfluencies,mean_vowel,22,disfluencies,preservada,Mean number of vowel stretchings,Mean number of vowel stretchings
+NEW_METRICS,23,disfluencies,repetition,23,disfluencies,preservada,Ratio of repeated words,Ratio of repeated words
+NEW_METRICS,24,disfluencies,total_id,24,disfluencies,preservada,Total Idea Density,Total Idea Density

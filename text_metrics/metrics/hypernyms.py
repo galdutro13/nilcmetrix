@@ -66,7 +66,7 @@ class HypernymsVerbs(base.Metric):
         verb_tokens = [token[0] for token in rp.tagged_words(t)
                        if rp.pos_tagger().tagset.is_verb(token)
                        or rp.pos_tagger().tagset.is_participle(token)]
-        verbs = [rp.db_helper().get_delaf_verb(verb) for verb in verb_tokens]
+        verbs = [rp.db_helper().get_delaf_verb(verb.lower()) for verb in verb_tokens]
         lemmas = [verb.lemma for verb in verbs if verb is not None]
         hyper = [rp.db_helper().get_hypernyms(lemma) for lemma in lemmas]
         hyper_levels = [lemma.hyper_levels for lemma in hyper

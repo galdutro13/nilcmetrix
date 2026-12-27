@@ -18,6 +18,7 @@
 from __future__ import unicode_literals, print_function, division
 from sys import argv
 import logging
+from os.path import join
 import text_metrics
 from text_metrics.utils import CorpusIterator
 from gensim.corpora import Dictionary, MmCorpus
@@ -52,42 +53,52 @@ dir_list = ['/home/andre/Develop/corpora/LacioWeb/proc/exatas',
             ]
 
 
-def build_dictionary():
-    corpus = CorpusIterator(dir_list=dir_list)
+OUTPUT_DIR = '/home/andre/Develop/corpora'
 
+
+def build_dictionary(corpus_dirs=None, output_dir=OUTPUT_DIR):
+    corpus = CorpusIterator(dir_list=dir_list if corpus_dirs is None else corpus_dirs)
     dictionary = Dictionary(corpus)
-
-    dictionary.save_as_text(
-        '/home/andre/Develop/corpora/lsamodel_wordids.txt.bz2')
-
+    dictionary.save_as_text(join(output_dir, 'lsamodel_wordids.txt.bz2'))
     dictionary.filter_extremes(no_below=10, no_above=0.1, keep_n=500000)
+    dest = join(output_dir, 'lsamodel_wordids_filtered.txt.bz2')
+    dictionary.save_as_text(dest)
+    return dest
 
-    dictionary.save_as_text(
-        '/home/andre/Develop/corpora/lsamodel_wordids_filtered.txt.bz2')
 
-
-def build_corpus(dictionary_path):
+def build_corpus(dictionary_path, corpus_dirs=None, output_dir=OUTPUT_DIR):
     dictionary = Dictionary.load_from_text(dictionary_path)
-    corpus = CorpusIterator(dir_list=dir_list, bow=True, dictionary=dictionary)
-    MmCorpus.serialize(
-        '/home/andre/Develop/corpora/lsamodel_bow.mm',
-        corpus, progress_cnt=10000)
+    corpus = CorpusIterator(dir_list=dir_list if corpus_dirs is None else corpus_dirs,
+                            bow=True, dictionary=dictionary)
+    dest = join(output_dir, 'lsamodel_bow.mm')
+    MmCorpus.serialize(dest, corpus, progress_cnt=10000)
+    return dest
 
 
-def apply_tfidf(dictionary_path, mm_corpus_path):
+def apply_tfidf(dictionary_path, mm_corpus_path, output_dir=OUTPUT_DIR):
     dictionary = Dictionary.load_from_text(dictionary_path)
     mm = MmCorpus(mm_corpus_path)
     tfidf = TfidfModel(mm, id2word=dictionary, normalize=True)
-    MmCorpus.serialize('/home/andre/Develop/corpora/lsamodel_tfidf.mm',
-                       tfidf[mm], progress_cnt=10000)
+    dest = join(output_dir, 'lsamodel_tfidf.mm')
+    MmCorpus.serialize(dest, tfidf[mm], progress_cnt=10000)
+    return dest
 
 
-def build_model(dictionary_path, mm_corpus_path):
+def build_model(dictionary_path, mm_corpus_path, output_dir=OUTPUT_DIR):
     dictionary = Dictionary.load_from_text(dictionary_path)
-    # Use the if-idf corpus here, not the original one.
     mm = MmCorpus(mm_corpus_path)
     lsi = lsimodel.LsiModel(corpus=mm, id2word=dictionary, num_topics=400)
-    lsi.save('/home/andre/Develop/corpora/lsamodel_lsi.model')
+    dest = join(output_dir, 'lsamodel_lsi.model')
+    lsi.save(dest)
+    return dest
+
+
+def build_all(corpus_dirs=None, output_dir=OUTPUT_DIR):
+    """Use the paths just written by each stage in the chosen output directory."""
+    dictionary = build_dictionary(corpus_dirs, output_dir)
+    bow = build_corpus(dictionary, corpus_dirs, output_dir)
+    weights = apply_tfidf(dictionary, bow, output_dir)
+    return build_model(dictionary, weights, output_dir)
 
 
 if __name__ == '__main__':
@@ -103,13 +114,4 @@ if __name__ == '__main__':
     elif argv[1] == 'build_model':
         build_model(argv[2], argv[3])
     elif argv[1] == 'all':
-        build_dictionary()
-        build_corpus(
-            '/home/andre/Develop/corpora/new/lsamodel_wordids_filtered.txt.bz2')
-        apply_tfidf(
-            '/home/andre/Develop/corpora/new/lsamodel_wordids_filtered.txt.bz2',
-            '/home/andre/Develop/corpora/new/lsamodel_bow.mm')
-        build_model(
-            '/home/andre/Develop/corpora/new/lsamodel_wordids_filtered.txt.bz2',
-            '/home/andre/Develop/corpora/new/lsamodel_tfidf.mm')
-
+        build_all()

@@ -21,6 +21,9 @@ from text_metrics.resource_pool import rp as default_rp
 from text_metrics.profiling import timed_block
 import numpy as np
 import codecs
+import csv
+import io
+import json
 import collections
 import logging
 from lxml import etree
@@ -100,6 +103,9 @@ class Text(object):
         #         content = ' '.join(content_tokens[:1000 + index + 1])
         #     content = ' '.join(content_tokens)
 
+        xml_root = None
+        if raw_as_xml and isinstance(content, etree._Element):
+            xml_root, content = content, ''
         # Set title.
         title = re.search('<title>.*?</title>', content)
         if title:
@@ -115,17 +121,43 @@ class Text(object):
             self.url = url.group(0)
         else:
             self.url = ''
+        if raw_as_xml:
+            if xml_root is None:
+                xml_root = etree.fromstring("<raw-content>{}</raw-content>".format(content))
+            self._read_speech(xml_root)
+        else:
+            self.raw_content = self._clean_content(content)
+        # Set revised content.
+        revised = False
+        if revised_content:
+            self.revised_content = revised_content
+            revised = True
+        elif revised_filepath:
+            with codecs.open(revised_filepath, mode='r', encoding=encoding) as revised_file:
+                self.revised_content = revised_file.read()
+            revised = True
+
+        if revised:
+            self.analysis_content = self._clean_content(self.revised_content)
+            self.subtitles = len(re.findall('<subtitle>.*?</subtitle>', self.revised_content, re.DOTALL))
+        else:
+            self.analysis_content = self.raw_content
+
+        self.paragraphs = [line.strip() for line in self.analysis_content.split('\n')
+                           if line and not line.isspace()]
+
+    @staticmethod
+    def _clean_content(content):
         # Set raw content.
-        expression = re.compile('''
-                  <(?P<name>.*)>.*?</(?P=name)>| # remove marcações <x>...</x>
-                  <.*?>|                   # remove marcações <x>
-                  \[...\]|                      # remove [...]
+        expression = re.compile(r'''
+                  <(?P<name>title|subtitle|url)>.*?</(?P=name)>|
+                  \[\.\.\.\]|                  # remove the literal omission marker
                   \(\)|                         # remove parêntese vazio ()
                   •|                            # remove o caracter •
                                 ''',
                                 re.VERBOSE | re.DOTALL)
 
-        self.raw_content = re.sub(expression, '', content)
+        content = re.sub(expression, '', content)
         replace_list = [
             #  ('“', '"'),
             ('“', ' “ '),
@@ -205,40 +237,31 @@ class Text(object):
             ('\xc2\xa0', '')    # remove BOM marks
         ]
         for old, new in replace_list:
-            self.raw_content = self.raw_content.replace(old, new)
-        while '\n\n' in self.raw_content:
-            self.raw_content = self.raw_content.replace('\n\n', '\n')
-        # Set revised content.
-        revised = False
-        if revised_content:
-            self.revised_content = revised_content
-            revised = True
-        elif revised_filepath:
-            with codecs.open(filepath, mode='r', encoding=encoding)\
-                    as revised_file:
-                self.revised_content = revised_file.read()
-            revised = True
+            content = content.replace(old, new)
+        while '\n\n' in content:
+            content = content.replace('\n\n', '\n')
+        return content
 
-        if revised and raw_as_xml:
-            # We need to reinterpret the raw content as XML.
-            tree = etree.fromstring("<raw-content>{}</raw-content>"
-                                    .format(self.raw_content))
+    def _read_speech(self, raw):
+        """Preserve the origin of each fragment, including text after a tag."""
+        self.meta['empty'] = list(raw.iter('empty'))
+        self.meta['disf'] = list(raw.iter('disf'))
 
-            empty_utterances = tree.findall('empty')
-            disf_utterances = tree.findall('disf')
+        def fragments(node, empty=None, disf=None):
+            if node.tag == 'empty':
+                empty = node
+            if node.tag == 'disf':
+                disf = node
+            if node.text:
+                yield self._clean_content(node.text.strip()), empty, disf
+            for child in node:
+                if isinstance(child.tag, str):
+                    yield from fragments(child, empty, disf)
+                if child.tail:
+                    yield self._clean_content(child.tail.strip()), empty, disf
 
-            self.meta['empty'] = empty_utterances
-            self.meta['disf'] = disf_utterances
-
-            raw_content = ' '.join([phrase.strip()
-                                    for phrase in tree.itertext()]).strip()
-
-            self.raw_content = raw_content
-
-        _content = self.revised_content if revised else self.raw_content
-
-        self.paragraphs = [line.strip() for line in _content.split('\n')
-                           if line and not line.isspace()]
+        self.speech_fragments = list(fragments(raw))
+        self.raw_content = ' '.join(s for s, _, _ in self.speech_fragments).strip()
 
     @staticmethod
     def load_xml(filepath):
@@ -252,23 +275,13 @@ class Text(object):
             for metadatum in xml_metadata:
                 metadata[metadatum.get('type')] = metadatum.text
 
-            empty_utterances = etext.find('raw-content').findall('empty')
-            disf_utterances = etext.find('raw-content').findall('disf')
-
-            metadata['empty'] = empty_utterances
-            metadata['disf'] = disf_utterances
-
-            raw = etext.find('raw-content')
-            raw_content = ' '.join([phrase.strip()
-                                    for phrase in raw.itertext()]).strip()
-
             revised = etext.find('revised-content')
             revised_content = '\n'.join(
                 [phrase.strip() for phrase in revised.itertext()]).strip()
 
-            text = Text(content=raw_content,
-                        revised_content=revised_content,
-                        **metadata)
+            raw = etext.find('raw-content')
+            text = Text(content=raw, revised_content=revised_content,
+                        raw_as_xml=True, **metadata)
             texts.append(text)
 
         return texts
@@ -334,6 +347,10 @@ class Category(object):
                         in inspect.getmembers(sys.modules[module])
                         if inspect.isclass(obj) and issubclass(obj, Metric)]
 
+    @staticmethod
+    def _result_value(value):
+        return round(value, 5)
+
     def values_for_text(self, text, rp=default_rp):
         """Calculate the value of each metric in a text and return it in a
         ResultSet.
@@ -349,7 +366,7 @@ class Category(object):
             try:
                 logger.info('Calculating metric %s.', m.name)
                 with timed_block("metric." + m.column_name):
-                    values.append((m, round(m.value_for_text(text), 5)))
+                    values.append((m, self._result_value(m.value_for_text(text, rp))))
             except ZeroDivisionError:
                 values.append((m, 0))
 
@@ -466,6 +483,20 @@ class MetricsSet(object):
                                      _metric.column_name,
                                      _metric.desc))
 
+    def metric_by_column(self, column_name):
+        """Return the registered instance for this exact column, independent of imports.
+
+        Raise KeyError for an unknown column and ValueError for an ambiguous
+        column in a custom set. Display names are not identifiers.
+        """
+        matches = [metric for category in self.categories for metric in category.metrics
+                   if metric.column_name == column_name]
+        if not matches:
+            raise KeyError(column_name)
+        if len(matches) != 1:
+            raise ValueError('ambiguous metric column: %s' % column_name)
+        return matches[0]
+
     def _set_categories_from_module(self, module):
         """Set self.categories as the list of Category subclasses
             declared in a module.
@@ -539,43 +570,59 @@ class ResultSet(collections.OrderedDict):
     def as_json(self, use_names=True, text_key='title'):
         """Return a JSON representation of this ResultSet."""
 
-        import json
-        return json.dumps(self.as_dict(use_names, text_key))
+        return json.dumps(self.as_dict(use_names, text_key), default=self._json_default)
+
+    @staticmethod
+    def _json_default(value):
+        if isinstance(value, set):
+            return sorted(value)
+        raise TypeError(f"Cannot serialize {type(value).__name__}")
+
+    @staticmethod
+    def _put(mapping, key, value, field):
+        if key in mapping:
+            raise ValueError(f"Duplicate {field} {key!r}. Use a unique key.")
+        mapping[key] = value
 
     def as_dict(self, use_names=True, text_key='title'):
-        """Return a dictionary representation, with the categories/metrics
-        names as keys.
-
-        :use_names: if True, use names as keys; otherwise,
-            use table/column names.
-        """
-
-        d = collections.OrderedDict()  # was d = {}
+        """Preserve the hierarchy. Batch keys must identify documents uniquely."""
+        result = collections.OrderedDict()
         for key, value in self.items():
             if isinstance(key, Text):
-                d[key.meta[text_key]] = value.as_dict(use_names, text_key)
+                label = key.meta[text_key]
+                field = text_key
+            else:
+                field = 'name' if use_names else (
+                    'table_name' if isinstance(key, Category) else 'column_name')
+                label = getattr(key, field)
+            if isinstance(value, ResultSet):
+                value = value.as_dict(use_names, text_key)
+            self._put(result, label, value, field)
+        return result
+
+    def _measurements(self):
+        """Yield category (optional), metric and result for one document."""
+        for key, value in self.items():
             if isinstance(key, Category):
-                attr = 'name' if use_names else 'table_name'
-                d[getattr(key, attr)] = value.as_dict(use_names, text_key)
-                # is_metric_dict = False
-            elif isinstance(key, Metric):
-                attr = 'name' if use_names else 'column_name'
-                d[getattr(key, attr)] = value
+                for metric, number in value.items():
+                    yield key, metric, number
+            else:
+                yield None, key, value
 
-        return d
+    def as_flat_dict(self, use_names=False, text_key='title'):
+        """Use column identifiers by default, or display names if requested.
 
-    def as_flat_dict(self, use_names=True, text_key='title'):
-        """Return a flat dictionary representation, with the metric values
-
-        :use_names: if True, use names as keys; otherwise,
-            use table/column names.
+        Batches retain an outer mapping indexed by the document's text_key.
         """
-
-        d = collections.OrderedDict()  # was d = {}
-        for category in self.keys():
-            for metric in self[category].keys():
-                d[metric.column_name] = self[category][metric]
-        return d
+        result = collections.OrderedDict()
+        if self._is_batch():
+            for text, row in self.items():
+                self._put(result, text.meta[text_key], row.as_flat_dict(use_names), text_key)
+        else:
+            field = 'name' if use_names else 'column_name'
+            for _, metric, value in self._measurements():
+                self._put(result, getattr(metric, field), value, field)
+        return result
 
     def as_table(self):
         """Return a string representation that uses tables to facilitate
@@ -601,7 +648,7 @@ class ResultSet(collections.OrderedDict):
         for key, value in self.items():
             if isinstance(key, Text):
                 table.add_row(['', ''])
-                table.add_row(['~ ' + key.title.upper() + ' ~',
+                table.add_row(['~ ' + str(key.meta.get('title') or key.title).upper() + ' ~',
                                '##################'])
                 table.add_row(['', ''])
 
@@ -617,123 +664,82 @@ class ResultSet(collections.OrderedDict):
 
         return table.get_string()
 
-    def _get_multi_text_arff_data(self, text_key='title'):
-        d = self.as_dict(use_names=False, text_key=text_key)
+    def _is_batch(self):
+        return isinstance(next(iter(self), None), Text)
 
-        # TODO: add all metadata that are strings.
-        attrs = [(text_key, 'STRING')]
+    def _matrix(self):
+        """Keep document order and never key positional data by a title."""
+        columns = None
+        rows = []
+        for result in self.values() if self._is_batch() else (self,):
+            names, values = [], []
+            for category, metric, value in result._measurements():
+                prefix = category.table_name + ':' if category is not None else ''
+                names.append(prefix + metric.column_name)
+                values.append(value)
+            if columns is None:
+                columns = names
+            elif columns != names:
+                raise ValueError("Inconsistent columns across documents")
+            rows.append(values)
+        return columns or [], rows
 
-        for cat, cvalues in list(d.values())[0].items():
-            for m, mvalue in cvalues.items():
-                attrs.append((cat + ':' + m, 'NUMERIC'))
+    def _labeled_rows(self, text_key, class_attr):
+        columns, rows = self._matrix()
+        for row in rows:
+            for i, value in enumerate(row):
+                if isinstance(value, (list, tuple, set, dict)):
+                    row[i] = json.dumps(value, ensure_ascii=False, default=self._json_default)
+        if self._is_batch():
+            columns = [text_key, *columns, class_attr]
+            rows = [[doc.meta[text_key], *values, doc.meta[class_attr]]
+                    for doc, values in zip(self, rows)]
+        return columns, rows
 
-        data = []
-        for title, tvalues in d.items():
-            curr_data = [('title', '"%s"' % title)]
-
-            for cat, cvalues in tvalues.items():
-                for m, mvalue in cvalues.items():
-                    curr_data.append((cat + ':' + m, mvalue))
-
-            data.append(curr_data)
-
-        return attrs, data
-
-    def _get_single_text_arff_data(self, text_key='title'):
-        d = self.as_dict(use_names=False, text_key=text_key)
-
-        attrs = []
-        for cat, cvalues in d.items():
-            for m in cvalues.keys():
-                attrs.append((cat + ':' + m, 'NUMERIC'))
-
-        if isinstance(list(self.keys())[0], Category):
-            data = []
-            for cat, cvalues in d.items():
-                for m, mvalue in cvalues.items():
-                    data.append((cat + ':' + m, mvalue))
-        else:
-            data = d.items()
-
-        return attrs, [data]
+    @staticmethod
+    def _arff_string(value):
+        """Quote strings according to Weka's ARFF escaping rules."""
+        escaped = (str(value).replace('\\', '\\\\').replace("'", "\\'")
+                   .replace('\r', '\\r').replace('\n', '\\n').replace('\t', '\\t'))
+        return "'" + escaped + "'"
 
     def as_arff(self, relation_name='corpus', text_key='title', class_attr='class'):
-        """Return a string representation in the Attribute-Relation File
-        Format (ARFF), suitable for use in tools such as Weka."""
+        """Return ARFF for a single result or a batch labeled by document."""
+        quote = self._arff_string
+        columns, rows = self._labeled_rows(text_key, class_attr)
+        types = ['NUMERIC'] * len(columns)
+        for i in range(len(columns)):
+            if self._is_batch() and i in (0, len(columns) - 1):
+                continue
+            if any(isinstance(row[i], str) for row in rows):
+                types[i] = 'STRING'
+                for row in rows:
+                    row[i] = quote(row[i])
+        if self._is_batch():
+            labels = dict.fromkeys(quote(row[-1]) for row in rows)
+            types[0] = 'STRING'
+            types[-1] = '{' + ','.join(labels) + '}'
+            for row in rows:
+                row[0], row[-1] = quote(row[0]), quote(row[-1])
 
-        from datetime import datetime
-
-        if isinstance(list(self.keys())[0], Text):
-            attrs, data = self._get_multi_text_arff_data(text_key)
-
-            # Add class information.
-
-            _texts = list(self.keys())
-
-            # Attribute
-            class_values = set()
-            for _text in _texts:
-                class_values.add(_text.meta[class_attr])
-            attrs.append((class_attr, '{%s}' % ','.join(class_values)))
-
-            # Values
-            for i, datum in enumerate(data):
-                datum.append((class_attr, _texts[i].meta[class_attr]))
-        else:
-            attrs, data = self._get_single_text_arff_data(text_key)
-
-        lines = ['%% File generated by Coh-Metrix-Dementia on %s' %
-                 str(datetime.now()),
-                 '@RELATION %s' % relation_name,
-                 '']
-
-        for attr_name, attr_type in attrs:
-            lines.append('@ATTRIBUTE %s %s' % (attr_name, attr_type))
-
-        lines.extend(['',
-                      '@DATA'])
-
-        for datum in data:
-            lines.append(','.join([str(v) for _, v in datum]))
-
+        lines = ['@RELATION ' + quote(relation_name), '']
+        for name, kind in zip(columns, types):
+            label = name if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_:]*', name) else quote(name)
+            lines.append(f'@ATTRIBUTE {label} {kind}')
+        lines.extend(['', '@DATA'])
+        lines.extend(','.join(map(str, row)) for row in rows)
         return '\n'.join(lines)
 
     def as_csv(self, text_key='title', class_attr='class'):
-        """Return a string representation in CSV format."""
-
-        if isinstance(list(self.keys())[0], Text):
-            attrs, data = self._get_multi_text_arff_data(text_key)
-
-            # Add class information.
-
-            _texts = list(self.keys())
-
-            # Attribute
-            class_values = set()
-            for _text in _texts:
-                class_values.add(_text.meta[class_attr])
-            attrs.append((class_attr, '{%s}' % ','.join(class_values)))
-
-            # Values
-            for i, datum in enumerate(data):
-                datum.append((class_attr, _texts[i].meta[class_attr]))
-        else:
-            attrs, data = self._get_single_text_arff_data(text_key)
-
-        lines = [','.join(attr_name for attr_name, _ in attrs)]
-
-        for datum in data:
-            lines.append(','.join([str(v) for _, v in datum]))
-
-        return '\n'.join(lines)
+        """Export fields without changing embedded quotes or line breaks."""
+        columns, rows = self._labeled_rows(text_key, class_attr)
+        buf = io.StringIO(newline='')
+        writer = csv.writer(buf)
+        writer.writerow(columns)
+        writer.writerows(rows)
+        return buf.getvalue().removesuffix('\r\n')
 
     def as_array(self, text_key='title'):
-        """Return a numpy.ndarray representing the data."""
-
-        if isinstance(list(self.keys())[0], Text):
-            _, data = self._get_multi_text_arff_data(text_key)
-        else:
-            _, data = self._get_single_text_arff_data(text_key)
-
-        return np.array([[value for _, value in line[1:]] for line in data],
-                        dtype=np.float64)
+        """Return one numeric row per document, excluding its metadata."""
+        _, rows = self._matrix()
+        return np.asarray(rows, dtype=np.float64)

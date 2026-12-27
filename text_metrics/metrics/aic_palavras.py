@@ -16,6 +16,7 @@
 
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
+from text_metrics.tools import flat as _flat
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.tools import pos_tagger
 import re
@@ -108,13 +109,8 @@ class CoordinateClausesPerClauses(base.Metric):
     column_name = 'coordinate_conjunctions_per_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        clauses = rp.num_clauses(t)
-        coordinate_conjunctions = flat.count(' KC ')
-        try:
-            return coordinate_conjunctions / clauses
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(w.pos == 'KC' for w in data.words), rp.num_clauses(t))
 
 
 class SentencesWithZeroClause(base.Metric):
@@ -162,16 +158,8 @@ class SentencesWithZeroClause(base.Metric):
     column_name = 'sentences_with_zero_clause'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        occurences = 0
-        for sentence in sentences:
-            if sentence.count(' V ') - sentence.count('<aux>') == 0:
-                occurences += 1
-        try:
-            return occurences / len(sentences)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(n == 0 for n in data.sentence_sizes()), len(data.sentences))
 
 
 class SentencesWithOneClause(base.Metric):
@@ -215,16 +203,8 @@ class SentencesWithOneClause(base.Metric):
     column_name = 'sentences_with_one_clause'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        occurrences = 0
-        for sentence in sentences:
-            if sentence.count(' V ') - sentence.count('<aux>') == 1:
-                occurrences += 1
-        try:
-            return occurrences / len(sentences)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(n == 1 for n in data.sentence_sizes()), len(data.sentences))
 
 
 class SentencesWithTwoClause(base.Metric):
@@ -271,16 +251,8 @@ class SentencesWithTwoClause(base.Metric):
     column_name = 'sentences_with_two_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        occurences = 0
-        for sentence in sentences:
-            if sentence.count(' V ') - sentence.count('<aux>') == 2:
-                occurences += 1
-        try:
-            return occurences / len(sentences)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(n == 2 for n in data.sentence_sizes()), len(data.sentences))
 
 
 class SentencesWithThreeClause(base.Metric):
@@ -330,16 +302,8 @@ class SentencesWithThreeClause(base.Metric):
     column_name = 'sentences_with_three_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        occurences = 0
-        for sentence in sentences:
-            if sentence.count(' V ') - sentence.count('<aux>') == 3:
-                occurences += 1
-        try:
-            return occurences / len(sentences)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(n == 3 for n in data.sentence_sizes()), len(data.sentences))
 
 
 class SentencesWithFourClause(base.Metric):
@@ -383,16 +347,8 @@ class SentencesWithFourClause(base.Metric):
     column_name = 'sentences_with_four_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        occurences = 0
-        for sentence in sentences:
-            if sentence.count(' V ') - sentence.count('<aux>') == 4:
-                occurences += 1
-        try:
-            return occurences / len(sentences)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(n == 4 for n in data.sentence_sizes()), len(data.sentences))
 
 
 class SentencesWithFiveClause(base.Metric):
@@ -437,16 +393,8 @@ class SentencesWithFiveClause(base.Metric):
     column_name = 'sentences_with_five_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        occurences = 0
-        for sentence in sentences:
-            if sentence.count(' V ') - sentence.count('<aux>') == 5:
-                occurences += 1
-        try:
-            return occurences / len(sentences)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(n == 5 for n in data.sentence_sizes()), len(data.sentences))
 
 
 class SentencesWithSixClause(base.Metric):
@@ -495,16 +443,8 @@ class SentencesWithSixClause(base.Metric):
     column_name = 'sentences_with_six_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        occurences = 0
-        for sentence in sentences:
-            if sentence.count(' V ') - sentence.count('<aux>') == 6:
-                occurences += 1
-        try:
-            return occurences / len(sentences)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(n == 6 for n in data.sentence_sizes()), len(data.sentences))
 
 
 class SentencesWithSevenMoreClause(base.Metric):
@@ -551,16 +491,8 @@ class SentencesWithSevenMoreClause(base.Metric):
     column_name = 'sentences_with_seven_more_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        occurences = 0
-        for sentence in sentences:
-            if sentence.count(' V ') - sentence.count('<aux>') >= 7:
-                occurences += 1
-        try:
-            return occurences / len(sentences)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(n >= 7 for n in data.sentence_sizes()), len(data.sentences))
 
 
 class ClausesPerSentece(base.Metric):
@@ -612,15 +544,8 @@ class ClausesPerSentece(base.Metric):
     column_name = 'clauses_per_sentence'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        mean = []
-        for sentence in sentences:
-            mean.append(sentence.count(' V ') - sentence.count('<aux>'))
-        try:
-            return sum(mean) / len(mean)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(data.clauses, len(data.sentences))
 
 
 class CoordinateConjunctions(base.Metric):
@@ -678,12 +603,9 @@ class CoordinateConjunctions(base.Metric):
     column_name = 'ratio_coordinate_conjunctions'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            conjuncoes = (flat.count(' KC ') + flat.count(' KS '))
-            return flat.count(' KC ') / conjuncoes
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        conjunctions = [w.pos for w in data.words if w.pos in ('KC', 'KS')]
+        return _flat.ratio(conjunctions.count('KC'), len(conjunctions))
 
 
 class SubordinateConjunctions(base.Metric):
@@ -730,12 +652,9 @@ class SubordinateConjunctions(base.Metric):
     column_name = 'ratio_subordinate_conjunctions'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            conjuncoes = (flat.count(' KC ') + flat.count(' KS '))
-            return flat.count(' KS ') / conjuncoes
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        conjunctions = [w.pos for w in data.words if w.pos in ('KC', 'KS')]
+        return _flat.ratio(conjunctions.count('KS'), len(conjunctions))
 
 
 class GerundVerbs(base.Metric):
@@ -778,11 +697,8 @@ class GerundVerbs(base.Metric):
     column_name = 'gerund_verbs'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return flat.count('V GER') / flat.count(' V ')
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum('GER' in w.features for w in data.verbs), len(data.verbs))
 
 
 class ParticipleVerbs(base.Metric):
@@ -827,11 +743,8 @@ class ParticipleVerbs(base.Metric):
     column_name = 'participle_verbs'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return flat.count('V PCP') / flat.count(' V ')
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum('PCP' in w.features for w in data.verbs), len(data.verbs))
 
 
 class InfinitiveVerbs(base.Metric):
@@ -874,11 +787,8 @@ class InfinitiveVerbs(base.Metric):
     column_name = 'infinitive_verbs'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return flat.count('V INF') / flat.count(' V ')
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum('INF' in w.features for w in data.verbs), len(data.verbs))
 
 
 class InflectedVerbs(base.Metric):
@@ -918,11 +828,8 @@ class InflectedVerbs(base.Metric):
     column_name = 'inflected_verbs'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return flat.count('VFIN') / flat.count(' V ')
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum('VFIN' in w.features for w in data.verbs), len(data.verbs))
 
 
 class PrepositionsPerSentence(base.Metric):
@@ -965,15 +872,8 @@ class PrepositionsPerSentence(base.Metric):
     column_name = 'prepositions_per_sentence'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-        preps = []
-        for sentence in sentences:
-            preps.append(sentence.count('PRP'))
-        try:
-            return sum(preps) / len(preps)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(w.pos == 'PRP' for w in data.words), len(data.sentences))
 
 
 class PrepositionsPerClause(base.Metric):
@@ -1017,12 +917,8 @@ class PrepositionsPerClause(base.Metric):
     column_name = 'prepositions_per_clause'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            verbos = (flat.count(' V ') - flat.count('<aux>'))
-            return flat.count('PRP') / verbos
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(w.pos == 'PRP' for w in data.words), data.clauses)
 
 
 class RelativeClauses(base.Metric):
@@ -1068,12 +964,8 @@ class RelativeClauses(base.Metric):
     column_name = 'relative_clauses'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            verbos = (flat.count(' V ') - flat.count('<aux>'))
-            return flat.count('<rel>') / verbos
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum('rel' in w.secondary for w in data.words), data.clauses)
 
 
 class AppositionPerClause(base.Metric):
@@ -1140,12 +1032,8 @@ class AppositionPerClause(base.Metric):
     column_name = 'apposition_per_clause'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            verbos = (flat.count(' V ') - flat.count('<aux>'))
-            return flat.count('APP') / verbos
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum('APP' in w.roles for w in data.words), data.clauses)
 
 
 class AdverbialAdjunctPerClause(base.Metric):
@@ -1194,13 +1082,8 @@ class AdverbialAdjunctPerClause(base.Metric):
     column_name = 'adjunct_per_clause'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            verbs = (flat.count(' V ') - flat.count('<aux>'))
-            count_advls = len(re.findall('@[<>]{0,1}ADVL', flat))
-            return count_advls / verbs
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(w.is_adjunct for w in data.words), data.clauses)
 
 
 class FirstPersonPossessivePronouns(base.Metric):
@@ -1246,24 +1129,8 @@ class FirstPersonPossessivePronouns(base.Metric):
     column_name = 'first_person_possessive_pronouns'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return sum(
-                [
-                    flat.count('<poss 1S>'),
-                    flat.count('<poss 1P>'),
-                ]
-            ) / sum(
-                [
-                    flat.count('<poss 1S>'),
-                    flat.count('<poss 1P>'),
-                    flat.count('<poss 2S>'),
-                    flat.count('<poss 2P>'),
-                    flat.count('<poss 3S>'),
-                    flat.count('<poss 3P>'),
-                ])
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return data.possessive_ratio(1)
 
 
 class SecondPersonPossessivePronouns(base.Metric):
@@ -1311,24 +1178,8 @@ class SecondPersonPossessivePronouns(base.Metric):
     column_name = 'second_person_possessive_pronouns'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return sum(
-                [
-                    flat.count('<poss 2S>'),
-                    flat.count('<poss 2P>'),
-                ]
-            ) / sum(
-                [
-                    flat.count('<poss 1S>'),
-                    flat.count('<poss 1P>'),
-                    flat.count('<poss 2S>'),
-                    flat.count('<poss 2P>'),
-                    flat.count('<poss 3S>'),
-                    flat.count('<poss 3P>'),
-                ])
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return data.possessive_ratio(2)
 
 
 class ThirdPersonPossessivePronouns(base.Metric):
@@ -1377,24 +1228,8 @@ class ThirdPersonPossessivePronouns(base.Metric):
     column_name = 'third_person_possessive_pronouns'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return sum(
-                [
-                    flat.count('<poss 3S>'),
-                    flat.count('<poss 3P>'),
-                ]
-            ) / sum(
-                [
-                    flat.count('<poss 1S>'),
-                    flat.count('<poss 1P>'),
-                    flat.count('<poss 2S>'),
-                    flat.count('<poss 2P>'),
-                    flat.count('<poss 3S>'),
-                    flat.count('<poss 3P>'),
-                ])
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return data.possessive_ratio(3)
 
 
 class AuxiliaryParticipleSentences(base.Metric):
@@ -1445,16 +1280,8 @@ class AuxiliaryParticipleSentences(base.Metric):
     column_name = 'aux_plus_PCP_per_sentence'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t).split('\n')
-        occurences = 0
-        for i in range(len(flat) - 1):
-            if flat[i].count('<aux>'):
-                if flat[i + 1].count('V PCP'):
-                    occurences += 1
-        try:
-            return occurences / (flat.count('</s>') - 1)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(1 for _ in data.participles_after_auxiliary()), len(data.sentences))
 
 
 
@@ -1515,17 +1342,8 @@ class PassiveClauses(base.Metric):
     column_name = 'passive_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        flat = flat.split('\n')
-        occurences = 0
-        for i in range(len(flat) - 1):
-            if flat[i].count('<aux>') and flat[i].count('[ser]'):
-                if flat[i + 1].count('V PCP'):
-                    occurences += 1
-        try:
-            return occurences / rp.num_clauses(t)
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        return _flat.ratio(sum(1 for _ in data.participles_after_auxiliary('ser')), rp.num_clauses(t))
 
 
 
@@ -1568,17 +1386,9 @@ class NonInflectedVerbs(base.Metric):
     column_name = 'non-inflected_verbs'
 
     def value_for_text(self, t, rp=default_rp):
-        flat = rp.palavras_flat(t)
-        try:
-            return sum(
-                [
-                    flat.count('V GER'),
-                    flat.count('V PCP'),
-                    flat.count('V INF')
-                ]
-            ) / flat.count(' V ')
-        except ZeroDivisionError:
-            return 0
+        data = _flat.read(rp.palavras_flat(t))
+        count = sum(bool(w.features.intersection(('GER', 'PCP', 'INF'))) for w in data.verbs)
+        return _flat.ratio(count, len(data.verbs))
 
 
 

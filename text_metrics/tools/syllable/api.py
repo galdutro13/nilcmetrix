@@ -79,3 +79,16 @@ class SyllableSeparator(object):
                 print('Accuracy: {0:.2f}%'.format(accuracy))
 
             return accuracy
+
+
+def run_cli(separator):
+    """Separate one word, or compare parallel files of words and divisions."""
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("word_or_path", help="word or file with one word per line")
+    parser.add_argument("reference", nargs="?", help="file with hyphenated syllables")
+    args = parser.parse_args()
+    if args.reference:
+        separator.test(args.word_or_path, args.reference)
+    else:
+        print(separator.separate(args.word_or_path))

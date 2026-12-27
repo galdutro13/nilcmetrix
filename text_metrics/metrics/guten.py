@@ -20,13 +20,15 @@ from nltk import ngrams
 import numpy as np
 
 from text_metrics import base
+from text_metrics.tools.aic import in_biderman
+from text_metrics.tools.stemmers import contextual_lemma
+from text_metrics.tools.conjuncoes_fund import conjunction_matches
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import ilen
-from text_metrics.tools import syllable_separator, pos_tagger
+from text_metrics.tools import syllable_separator
 from text_metrics.metrics.anaphoras import AnaphoricReferencesBase
 from text_metrics.metrics.ambiguity import get_meanings_count
 
-from itertools import filterfalse
 from itertools import chain
 import re
 
@@ -79,6 +81,7 @@ class ConcretudeMean(base.Metric):
     column_name = 'concretude_mean'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -129,6 +132,7 @@ class ConcretudeStd(base.Metric):
     column_name = 'concretude_std'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -206,6 +210,7 @@ class Concretude_1_25(base.Metric):
     column_name = 'concretude_1_25_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -288,6 +293,7 @@ class Concretude_25_4(base.Metric):
     column_name = 'concretude_25_4_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -425,6 +431,7 @@ class Concretude_4_55(base.Metric):
     column_name = 'concretude_4_55_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -508,6 +515,7 @@ class Concretude_55_7(base.Metric):
     column_name = 'concretude_55_7_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -516,7 +524,7 @@ class Concretude_55_7(base.Metric):
         for word in words:
             if word in rp.psicolinguistico():
                 total += 1
-                if rp.psicolinguistico()[word]['concretude'] >= 5.5 and rp.psicolinguistico()[word]['concretude'] < 7:
+                if rp.psicolinguistico()[word]['concretude'] >= 5.5 and rp.psicolinguistico()[word]['concretude'] <= 7:
                     count += 1
         try:
             return count / total
@@ -613,6 +621,7 @@ class ImageabilidadeMean(base.Metric):
     column_name = 'imageabilidade_mean'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -662,6 +671,7 @@ class ImageabilidadeStd(base.Metric):
     column_name = 'imageabilidade_std'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -751,6 +761,7 @@ class Imageabilidade_1_25(base.Metric):
     column_name = 'imageabilidade_1_25_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -843,6 +854,7 @@ class Imageabilidade_25_4(base.Metric):
     column_name = 'imageabilidade_25_4_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -983,6 +995,7 @@ class Imageabilidade_4_55(base.Metric):
     column_name = 'imageabilidade_4_55_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1072,6 +1085,7 @@ class Imageabilidade_55_7(base.Metric):
     column_name = 'imageabilidade_55_7_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1080,7 +1094,7 @@ class Imageabilidade_55_7(base.Metric):
         for word in words:
             if word in rp.psicolinguistico():
                 total += 1
-                if rp.psicolinguistico()[word]['imageabilidade'] >= 5.5 and rp.psicolinguistico()[word]['imageabilidade'] < 7:
+                if rp.psicolinguistico()[word]['imageabilidade'] >= 5.5 and rp.psicolinguistico()[word]['imageabilidade'] <= 7:
                     count += 1
         try:
             return count / total
@@ -1176,6 +1190,7 @@ class FamiliaridadeMean(base.Metric):
     column_name = 'familiaridade_mean'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1224,6 +1239,7 @@ class FamiliaridadeStd(base.Metric):
     column_name = 'familiaridade_std'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1300,6 +1316,7 @@ class Familiaridade_1_25(base.Metric):
     column_name = 'familiaridade_1_25_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1379,6 +1396,7 @@ class Familiaridade_25_4(base.Metric):
     column_name = 'familiaridade_25_4_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1512,6 +1530,7 @@ class Familiaridade_4_55(base.Metric):
     column_name = 'familiaridade_4_55_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1593,6 +1612,7 @@ class Familiaridade_55_7(base.Metric):
     column_name = 'familiaridade_55_7_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1601,7 +1621,7 @@ class Familiaridade_55_7(base.Metric):
         for word in words:
             if word in rp.psicolinguistico():
                 total += 1
-                if rp.psicolinguistico()[word]['familiaridade'] >= 5.5 and rp.psicolinguistico()[word]['familiaridade'] < 7:
+                if rp.psicolinguistico()[word]['familiaridade'] >= 5.5 and rp.psicolinguistico()[word]['familiaridade'] <= 7:
                     count += 1
         try:
             return count / total
@@ -1699,6 +1719,7 @@ class IdadeAquisicaoMean(base.Metric):
     column_name = 'idade_aquisicao_mean'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1749,6 +1770,7 @@ class IdadeAquisicaoStd(base.Metric):
     column_name = 'idade_aquisicao_std'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1827,6 +1849,7 @@ class IdadeAquisicao_1_25(base.Metric):
     column_name = 'idade_aquisicao_1_25_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -1910,6 +1933,7 @@ class IdadeAquisicao_25_4(base.Metric):
     column_name = 'idade_aquisicao_25_4_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -2045,6 +2069,7 @@ regional (6,24),
     column_name = 'idade_aquisicao_4_55_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -2125,6 +2150,7 @@ class IdadeAquisicao_55_7(base.Metric):
     column_name = 'idade_aquisicao_55_7_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_tokens = filter(pos_tagger.tagset.is_content_word, rp.tagged_words(t))
         words = [rp.stemmer().get_lemma(word, pos) for word, pos in content_tokens]
         words = [i for i in words if i]
@@ -2133,7 +2159,7 @@ class IdadeAquisicao_55_7(base.Metric):
         for word in words:
             if word in rp.psicolinguistico():
                 total += 1
-                if rp.psicolinguistico()[word]['idade_aquisicao'] >= 5.5 and rp.psicolinguistico()[word]['idade_aquisicao'] < 7:
+                if rp.psicolinguistico()[word]['idade_aquisicao'] >= 5.5 and rp.psicolinguistico()[word]['idade_aquisicao'] <= 7:
                     count += 1
         try:
             return count / total
@@ -2254,6 +2280,7 @@ class PrepositionDiversity(base.Metric):
     column_name = 'preposition_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         preps = filter(pos_tagger.tagset.is_preposition, words)
         preps = [p[0].lower() for p in preps]
@@ -2261,6 +2288,13 @@ class PrepositionDiversity(base.Metric):
             return rp.mattr(preps)
         else:
             return 0
+
+
+def _conjunction_ratio(t, rp, inventory):
+    sentences = rp.words_in_sents(t)
+    count = sum(1 for _ in conjunction_matches(sentences, inventory))
+    total = sum(map(len, sentences))
+    return count / total if total else 0
 
 
 class HardConjunctions(base.Metric):
@@ -2327,15 +2361,7 @@ class HardConjunctions(base.Metric):
     column_name = 'hard_conjunctions_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        conj = rp._conjuncoes_fund2()
-        lower = ' '.join([' '] + rp.lower_words(t) + [' '])
-        count = 0
-        for c in conj:
-            count += lower.count(' ' + c + ' ') #* len(c.split())
-        try:
-            return count / len(rp.all_words(t))
-        except ZeroDivisionError:
-            return 0
+        return _conjunction_ratio(t, rp, rp.conjuncoes_fund2())
 
 
 class EasyConjunctions(base.Metric):
@@ -2394,15 +2420,7 @@ class EasyConjunctions(base.Metric):
     column_name = 'easy_conjunctions_ratio'
 
     def value_for_text(self, t, rp=default_rp):
-        conj = rp._conjuncoes_fund1()
-        lower = ' '.join([' '] + rp.lower_words(t) + [' '])
-        count = 0
-        for c in conj:
-            count += lower.count(' ' + c + ' ') #* len(c.split())
-        try:
-            return count / len(rp.all_words(t))
-        except ZeroDivisionError:
-            return 0
+        return _conjunction_ratio(t, rp, rp.conjuncoes_fund1())
 
 
 # class DifficultWords25(base.Metric):
@@ -2638,6 +2656,7 @@ class IndefinitePronounsDiversity(base.Metric):
     column_name = 'indefinite_pronouns_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         nouns = filter(pos_tagger.tagset.is_pronoun, words)
         nouns = [n[0].lower() for n in nouns]
@@ -2692,6 +2711,7 @@ class IndefinitePronouns(base.Metric):
     column_name = 'indefinite_pronoun_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         nouns = filter(pos_tagger.tagset.is_pronoun, words)
         nouns = [n[0].lower() for n in nouns]
@@ -2750,10 +2770,11 @@ class AbstractNouns(base.Metric):
     column_name = 'abstract_nouns_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         words = rp.tagged_words(t)
         nouns = filter(pos_tagger.tagset.is_noun, words)
         sufixes = ['mento', 'ção', 'agem', 'ura', 'são', 'ncia', 'dela', 'ria']
-        match = [n for n in nouns for s in sufixes if n[0].endswith(s)]
+        match = [n for n in nouns for s in sufixes if n[0].lower().endswith(s)]
         return len(match) / len(words)
 
 
@@ -2892,68 +2913,57 @@ class ObliquePronounsRatio(base.Metric):
         lhes, me, mim, te, ti, se, si, ele, ela, eles, elas, nós, vós, conosco, convosco, comigo, contigo, consigo).
         Os pronomes oblíquos precedidos da preposição “com”, contraídos (comigo, contigo, etc.) ou não contraídos (com
         ele, com eles, etc.) podem ser também adjuntos adverbiais de companhia (ex: viajar conosco, viajar com eles).
-        Os pronomes oblíquos precedidos de preposição podem ser complemento nominal (ex: saudade de mim). A ambiguidade
-        funcional das formas: ele, ela, eles, elas, nós e vós é resolvida pela etiqueta PROPESS, pois os pronomes
-        pessoais do caso reto têm etiqueta específica (PROSUB). A ambiguidade funcional das formas o, a, os, as também
-        é tratada (elas podem ser artigos – ART e, no caso de “a”, até preposição – PREP). O “se” (que pode ser
-        conjunção – KC ou KS) também é desambiguizado, porém as funções do “se” pronome (índice de apassivação, de
-        indeterminação do sujeito, recíproco, reflexivo) não são discriminadas.
+        A etiqueta PROPESS não distingue sozinha todas as funções sintáticas.
 
-        **Forma de cálculo da métrica**: contam-se todas as ocorrências de pronomes que estejam na lista de pronomes
-        oblíquos e tenham a etiqueta “PROPESS”.
+        **Forma de cálculo da métrica**: entre os pronomes identificados, contam-se os oblíquos separados
+        com etiqueta PROPESS. Para ele, ela, eles, elas, nós e vós também se exige uma preposição imediatamente
+        anterior na mesma sentença. Clíticos ligados por hífen a um verbo acrescentam uma ocorrência tanto
+        ao numerador quanto ao denominador. A evidência verbal é a etiqueta V, VAUX ou PCP do token ou uma
+        análise verbal no DELAF para a parte anterior ao último hífen.
 
-        **Recursos de PLN utilizados durante o cálculo**: POS tagger nlpnet
-
-        **Limitações da métrica**: A etiqueta “PROPESS” não pega as formas contraídas dos pronomes oblíquos, mesmo que
-        essas formas estejam no léxico da métrica. As formas contraídas dos pronomes oblíquos são: dele, dela, deles,
-        delas, nele, nela, neles, nelas, comigo, contigo, consigo, conosco, convosco. Para capturar as formas contraídas
-        seria necessário usar o léxico e a etiqueta PREP+PROPESS.
-
-        **Crítica**:
+        **Limitações da métrica**: a análise local não resolve a função de “se”, a mesóclise ou toda
+        homografia. Formas contraídas com outras etiquetas não entram como oblíquos separados.
 
         **Projeto**: GUTEN
 
-        **Teste**: Ele não queria os créditos só para si: queria nos reconhecer como colaboradores valiosos. Nós ficamos
-        motivados com a atitude que ele teve conosco. Ao que tudo indica, ele se preocupa conosco.
-
-        **Contagens**: 10 pronomes (ele, si, nos, nós, ele, conosco, tudo, ele, se, conosco), 1 do caso oblíquo (nos),
-        sem considerar o “conosco”, que tagger não reconhece.
-
-        **Resultado Esperado**: 1/10 = 0,10
-
-        **Resultado Obtido**: 0,10
-
-        **Status**: correto
+        **Teste**: “Ela viu-o e chamou-o.” tem dois oblíquos em três pronomes.
     """
 
     name = 'Ratio of Oblique Pronouns to All Pronouns'
     column_name = 'oblique_pronouns_ratio'
 
-    def value_for_text(self, t, rp=default_rp):
+    _separate = frozenset("me te o a nos vos os as lhe lhes mim ti si se comigo contigo consigo "
+                          "conosco convosco".split())
+    _after_preposition = frozenset("ela ele elas eles nós vós".split())
+    _clitics = frozenset("me te o a os as no na nos nas lo la los las lhe lhes se vos".split())
 
-        ends = ['-me', '-te', '-o', '-no', '-lo', '-a', '-na', '-la', '-nos',
-                '-vos', '-os', '-nos', '-los', '-as', '-nas', '-las', '-lhe',
-                '-lhes']
-        atonos = ['me', 'te', 'o', 'a', 'nos', 'vos',
-                        'os', 'as', 'lhe', 'lhes']
-        pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
-        tagged = rp.tagged_words(t)
-        occurances = 0
-        for i in range(len(tagged) - 1):
-            # VERBO + "-me, -te, -o, -a, -na, -no, -la, -lo, -nos, -vos, -os, -nas, -nos, -las, -los, -as, -lhe, -lhes"
-            if True in [tagged[i][0].endswith(e) for e in ends]:
-                occurances += 1
-            # "me, te, o, a, nos, vos, os, as, lhe, lhes" + VERBO FLEXIONADO
-            elif tagged[i][0] in atonos:
-                if tagged[i+1][1] == 'V' and not tagged[i+1][0].endswith('r'):
-                    occurances += 1
-            # PREP + "ela, ele, nós, vós, eles, elas"
-            elif tagged[i][1] == 'PREP' and tagged[i+1][1] == 'PROPESS':
-                occurances += 1
-        try:
-            return occurances / ilen(pronouns)
-        except ZeroDivisionError:
-            return 0
+    @classmethod
+    def occurrences(cls, t, rp):
+        """Return (sentence, index) pairs for obliques and the pronoun count."""
+        tags = rp.pos_tagger().tagset
+        found = []
+        total = 0
+        for sentence in rp.tagged_sentences(t):
+            previous = None
+            for i, token in enumerate(sentence):
+                word, tag = token[0].lower(), token[1]
+                if tags.is_pronoun(token):
+                    total += 1
+                    if tag == 'PROPESS' and (word in cls._separate or
+                            (previous == 'PREP' and word in cls._after_preposition)):
+                        found.append((sentence, i))
+                elif '-' in word:
+                    verb, _, suffix = word.rpartition('-')
+                    if verb and suffix in cls._clitics and (
+                            tag in ('V', 'VAUX', 'PCP') or rp.db_helper().get_delaf_word(verb, 'V')):
+                        found.append((sentence, i))
+                        total += 1
+                previous = tag
+        return found, total
+
+    def value_for_text(self, t, rp=default_rp):
+        found, total = self.occurrences(t, rp)
+        return len(found) / total if total else 0
 
 
 class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
@@ -2984,7 +2994,9 @@ class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
         **Recursos de PLN utilizados durante o cálculo**: DELAF
 
         **Limitações da métrica**: se os candidatos a referente não estiverem no léxico DELAF ou se não tiverem o mesmo
-        número e grau do pronome demonstrativo, eles não serão reconhecidos, como é visto no primeiro teste.
+        número e gênero do pronome demonstrativo, eles não serão reconhecidos. “Tal” e “tais” admitem os dois
+        gêneros. “Naquilo” segue “aquilo”. As oito expressões com “mesmo” ou “próprio” são literais e incluem
+        o uso adjetivo em “a mesma rua”. Não se exige que a expressão substitua um nome.
 
         **Crítica**:
 
@@ -3043,7 +3055,7 @@ class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
                  r'^naqueles$': 'mp',
                  r'^naquela$': 'fs',
                  r'^naquelas$': 'fp',
-                 r'^naquilo$': 'sm',
+                 r'^naquilo$': 'ms',
                  r'^deste$': 'ms',
                  r'^destes$': 'mp',
                  r'^desta$': 'fs',
@@ -3067,8 +3079,8 @@ class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
                  r'^a própria$': 'fs',
                  r'^os próprios$': 'mp',
                  r'^as próprias$': 'fp',
-                 r'^tal$': 'sm',
-                 r'^tais$': 'sp',
+                 r'^tal$': 'as',
+                 r'^tais$': 'ap',
                  }
     name = '''Ratio of candidates of demonstrative pronouns to anaphoric
             reference in adjacente sentences'''
@@ -3076,6 +3088,17 @@ class AdjacentDemonstrativePronounAnaphoricReferences(AnaphoricReferencesBase):
 
     def __init__(self):
         super(AdjacentDemonstrativePronounAnaphoricReferences, self).__init__(nsentences=1)
+        # The demonstrative inventory consists only of anchored literals.
+        self._forms = {key[1:-1]: category for key, category in self.referents.items()}
+
+    def _categories(self, sentence):
+        previous = ''
+        for word, _ in sentence:
+            current = word.lower()
+            category = self._forms.get(current) or self._forms.get(previous + ' ' + current)
+            if category:
+                yield category
+            previous = current
 
 
 class ShortSentencesRate(base.Metric):
@@ -3579,11 +3602,8 @@ class ContentWordsAmbiguity(base.Metric):
                                     rp.pos_tagger().tagset.is_noun)
         verbs = get_meanings_count(rp, t, 'V', 'Verbo',
                                     rp.pos_tagger().tagset.is_verb)
-        total_words = len(adjectives) + len (adverbs) + len(nouns) + len(verbs)
-        try:
-            return (sum(adjectives) + sum(adverbs) + sum(nouns) + sum(verbs)) / total_words
-        except:
-            return 0
+        covered = adjectives + adverbs + nouns + verbs
+        return sum(covered) / len(covered) if covered else 0
 
 
 class AdjacentPersonalPronounAnaphoricReferences(AnaphoricReferencesBase):
@@ -3762,6 +3782,7 @@ class FunctionWordDiversity(base.Metric):
     column_name = 'function_word_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         function_words = filter(pos_tagger.tagset.is_function_word,
                                 rp.tagged_words(t))
         function_words = [i[0].lower() for i in function_words]
@@ -3771,6 +3792,19 @@ class FunctionWordDiversity(base.Metric):
             # return unique / len(function_words)
         except ZeroDivisionError:
             return 0
+
+
+def _sentence_statistic(t, rp, category, statistic):
+    """Measure each word proportion on the nonempty, nonpunctuation sentences."""
+    tagset = rp.pos_tagger().tagset
+    if category == 'adverb':
+        def belongs(token):
+            return _counts_as_adverb(token, tagset)
+    else:
+        belongs = getattr(tagset, 'is_' + category)
+    ratios = [sum(1 for word in sentence if belongs(word)) / len(sentence)
+              for sentence in rp.tagged_words_in_sents(t) if sentence]
+    return statistic(ratios) if ratios else 0
 
 
 class ContentWordsMin(base.Metric):
@@ -3824,10 +3858,7 @@ class ContentWordsMin(base.Metric):
     column_name = 'content_word_min'
 
     def value_for_text(self, t, rp=default_rp):
-        cw = [len(i) for i in rp.content_words(t)]
-        words = [len(i) for i in rp.tagged_sentences(t)]
-        result = [cw[i] / words[i] for i in range(len(cw))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'content_word', min)
 
 
 class ContentWordsMax(base.Metric):
@@ -3880,10 +3911,7 @@ class ContentWordsMax(base.Metric):
     column_name = 'content_word_max'
 
     def value_for_text(self, t, rp=default_rp):
-        cw = [len(i) for i in rp.content_words(t)]
-        words = [len(i) for i in rp.tagged_sentences(t)]
-        result = [cw[i] / words[i] for i in range(len(cw))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'content_word', max)
 
 
 class ContentWordsStandardDeviation(base.Metric):
@@ -3937,10 +3965,7 @@ class ContentWordsStandardDeviation(base.Metric):
     column_name = 'content_word_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        cw = [len(i) for i in rp.content_words(t)]
-        words = [len(i) for i in rp.tagged_sentences(t)]
-        result = [cw[i] / words[i] for i in range(len(cw))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'content_word', np.std)
 
 
 class ContentWordDiversity(base.Metric):
@@ -3989,6 +4014,7 @@ class ContentWordDiversity(base.Metric):
     column_name = 'content_word_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_words = filter(pos_tagger.tagset.is_content_word,
                                rp.tagged_words(t))
         content_words = [i[0].lower() for i in content_words]
@@ -4043,14 +4069,7 @@ class PronounsMin(base.Metric):
     column_name = 'pronouns_min'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        pronouns = [filter(pos_tagger.tagset.is_pronoun, i) for i in sents]
-        pronouns = [len(list(i)) for i in pronouns]
-
-        result = [pronouns[i] / sents_count[i] for i in range(len(pronouns))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'pronoun', min)
 
 
 class PronounsMax(base.Metric):
@@ -4096,14 +4115,7 @@ class PronounsMax(base.Metric):
     column_name = 'pronouns_max'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        pronouns = [filter(pos_tagger.tagset.is_pronoun, i) for i in sents]
-        pronouns = [len(list(i)) for i in pronouns]
-
-        result = [pronouns[i] / sents_count[i] for i in range(len(pronouns))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'pronoun', max)
 
 
 class PronounsStandardDeviation(base.Metric):
@@ -4149,14 +4161,7 @@ class PronounsStandardDeviation(base.Metric):
     column_name = 'pronouns_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        pronouns = [filter(pos_tagger.tagset.is_pronoun, i) for i in sents]
-        pronouns = [len(list(i)) for i in pronouns]
-
-        result = [pronouns[i] / sents_count[i] for i in range(len(pronouns))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'pronoun', np.std)
 
 
 class PronounDiversity(base.Metric):
@@ -4204,6 +4209,7 @@ class PronounDiversity(base.Metric):
     column_name = 'pronoun_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         pronouns = filter(pos_tagger.tagset.is_pronoun, rp.tagged_words(t))
         pronouns = [i[0].lower() for i in pronouns]
         # unique = len(set(pronouns))
@@ -4214,15 +4220,14 @@ class PronounDiversity(base.Metric):
             return 0
 
 
-def _counts_as_adverb(token):
+def _counts_as_adverb(token, tagset):
     """Whether a tagged token counts as an adverb for the adverbs_* metrics.
 
     One definition shared by adverbs, adverbs_diversity_ratio, adverbs_min,
     adverbs_max and adverbs_standard_deviation: an ADV/PREP+ADV tag, or a PDEN
     denotative word (só, também, ainda, ...).
     """
-    return (pos_tagger.tagset.is_adverb(token)
-            or pos_tagger.tagset.is_denotative_word(token))
+    return tagset.is_adverb(token) or tagset.is_denotative_word(token)
 
 
 class AdverbsMin(base.Metric):
@@ -4268,14 +4273,7 @@ class AdverbsMin(base.Metric):
     column_name = 'adverbs_min'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok))
-                   for i in sents]
-
-        result = [adverbs[i] / sents_count[i] for i in range(len(adverbs))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'adverb', min)
 
 
 class AdverbsMax(base.Metric):
@@ -4321,14 +4319,7 @@ class AdverbsMax(base.Metric):
     column_name = 'adverbs_max'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok))
-                   for i in sents]
-
-        result = [adverbs[i] / sents_count[i] for i in range(len(adverbs))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'adverb', max)
 
 
 class AdverbsStandardDeviation(base.Metric):
@@ -4374,14 +4365,7 @@ class AdverbsStandardDeviation(base.Metric):
     column_name = 'adverbs_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adverbs = [sum(1 for tok in i if _counts_as_adverb(tok))
-                   for i in sents]
-
-        result = [adverbs[i] / sents_count[i] for i in range(len(adverbs))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'adverb', np.std)
 
 
 class AdverbDiversity(base.Metric):
@@ -4426,8 +4410,9 @@ class AdverbDiversity(base.Metric):
     column_name = 'adverbs_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adverbs = [i[0].lower() for i in rp.tagged_words(t)
-                   if _counts_as_adverb(i)]
+                   if _counts_as_adverb(i, pos_tagger.tagset)]
         # unique = len(set(adverbs))
         try:
             return rp.mattr(adverbs)
@@ -4480,14 +4465,7 @@ class AdjectivesMin(base.Metric):
     column_name = 'adjectives_min'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adjectives = [filter(pos_tagger.tagset.is_adjective, i) for i in sents]
-        adjectives = [len(list(i)) for i in adjectives]
-
-        result = [adjectives[i] / sents_count[i] for i in range(len(adjectives))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'adjective', min)
 
 
 class AdjectivesMax(base.Metric):
@@ -4534,14 +4512,7 @@ class AdjectivesMax(base.Metric):
     column_name = 'adjectives_max'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adjectives = [filter(pos_tagger.tagset.is_adjective, i) for i in sents]
-        adjectives = [len(list(i)) for i in adjectives]
-
-        result = [adjectives[i] / sents_count[i] for i in range(len(adjectives))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'adjective', max)
 
 
 class AdjectivesStandardDeviation(base.Metric):
@@ -4588,14 +4559,7 @@ class AdjectivesStandardDeviation(base.Metric):
     column_name = 'adjectives_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        adjectives = [filter(pos_tagger.tagset.is_adjective, i) for i in sents]
-        adjectives = [len(list(i)) for i in adjectives]
-
-        result = [adjectives[i] / sents_count[i] for i in range(len(adjectives))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'adjective', np.std)
 
 
 class AdjectiveDiversity(base.Metric):
@@ -4640,6 +4604,7 @@ class AdjectiveDiversity(base.Metric):
     column_name = 'adjective_diversity_ratio'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         adjectives = filter(pos_tagger.tagset.is_adjective, rp.tagged_words(t))
         adjectives = [i[0].lower() for i in adjectives]
         # unique = len(set(adjectives))
@@ -4697,14 +4662,7 @@ class NounsMin(base.Metric):
     column_name = 'nouns_min'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        nouns = [filter(pos_tagger.tagset.is_noun, i) for i in sents]
-        nouns = [len(list(i)) for i in nouns]
-
-        result = [nouns[i] / sents_count[i] for i in range(len(nouns))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'noun', min)
 
 
 class NounsMax(base.Metric):
@@ -4754,14 +4712,7 @@ class NounsMax(base.Metric):
     column_name = 'nouns_max'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        nouns = [filter(pos_tagger.tagset.is_noun, i) for i in sents]
-        nouns = [len(list(i)) for i in nouns]
-
-        result = [nouns[i] / sents_count[i] for i in range(len(nouns))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'noun', max)
 
 
 class NounsStandardDeviation(base.Metric):
@@ -4811,14 +4762,7 @@ class NounsStandardDeviation(base.Metric):
     column_name = 'nouns_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        nouns = [filter(pos_tagger.tagset.is_noun, i) for i in sents]
-        nouns = [len(list(i)) for i in nouns]
-
-        result = [nouns[i] / sents_count[i] for i in range(len(nouns))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'noun', np.std)
 
 
 class NounDiversity(base.Metric):
@@ -4864,6 +4808,7 @@ class NounDiversity(base.Metric):
     column_name = 'noun_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         nouns = filter(pos_tagger.tagset.is_noun, rp.tagged_words(t))
         nouns = [i[0].lower() for i in nouns]
         # unique = len(set(nouns))
@@ -4917,14 +4862,7 @@ class VerbsMin(base.Metric):
     column_name = 'verbs_min'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        verbs = [filter(pos_tagger.tagset.is_verb, i) for i in sents]
-        verbs = [len(list(i)) for i in verbs]
-
-        result = [verbs[i] / sents_count[i] for i in range(len(verbs))]
-        return np.array(result).min()
+        return _sentence_statistic(t, rp, 'verb', min)
 
 
 class VerbsMax(base.Metric):
@@ -4970,14 +4908,7 @@ class VerbsMax(base.Metric):
     column_name = 'verbs_max'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        verbs = [filter(pos_tagger.tagset.is_verb, i) for i in sents]
-        verbs = [len(list(i)) for i in verbs]
-
-        result = [verbs[i] / sents_count[i] for i in range(len(verbs))]
-        return np.array(result).max()
+        return _sentence_statistic(t, rp, 'verb', max)
 
 
 class VerbsStandardDeviation(base.Metric):
@@ -5022,14 +4953,7 @@ class VerbsStandardDeviation(base.Metric):
     column_name = 'verbs_standard_deviation'
 
     def value_for_text(self, t, rp=default_rp):
-        sents = [list(filterfalse(pos_tagger.tagset.is_punctuation,
-                                  i)) for i in rp.tagged_sentences(t)]
-        sents_count = [len(i) for i in sents]
-        verbs = [filter(pos_tagger.tagset.is_verb, i) for i in sents]
-        verbs = [len(list(i)) for i in verbs]
-
-        result = [verbs[i] / sents_count[i] for i in range(len(verbs))]
-        return np.array(result).std()
+        return _sentence_statistic(t, rp, 'verb', np.std)
 
 
 class VerbDiversity(base.Metric):
@@ -5071,6 +4995,7 @@ class VerbDiversity(base.Metric):
     column_name = 'verb_diversity'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         verbs = [i[0].lower() for i in rp.tagged_words(t)
                  if pos_tagger.tagset.is_verb(i) or
                  pos_tagger.tagset.is_auxiliary_verb(i) or
@@ -5089,10 +5014,10 @@ class DaleChall(base.Metric):
 
         **Interpretação**: quanto maior o valor da métrica, maior a complexidade textual
 
-        **Descrição da métrica**: a fórmula de leiturabilidade de Dalechall adaptada combina a quantidade de palavras
-        não familiares com a quantidade média de palavras por sentença. A métrica tem uma equivalência com os níveis
-        escolares, conforme segue (Chall, Jeanne Sternlicht; Dale, Edgar (May 1, 1995). Readability revisited. ISBN 
-        1571290087):
+        A adaptação de Dale-Chall combina o percentual de palavras não familiares e a média de palavras por
+        sentença. As faixas abaixo são as da referência histórica de Chall e Dale (Readability Revisited, 1995,
+        ISBN 1571290087). Sua aplicação ao português brasileiro requer validação com leitores da população de
+        interesse.
 
         4,9 ou menos => nível 4 ou abaixo
         5,0 a 5,9 => níveis 5 – 6
@@ -5102,17 +5027,12 @@ class DaleChall(base.Metric):
         9,0 a 9,9 => níveis 13 – 15 (universitários)
         10 ou mais => nível 16 ou acima (graduados)
 
-        **Definição dos termos que aparecem na descrição da métrica**: palavras não familiares são aquelas que não
-        constam do vocabulário básico conhecido por alunos do quarto ano. Para fins desta métrica, foram utilizadas as
-        entradas do dicionário Biderman de palavras simples.
+        Cada palavra é familiar se a forma ou o lema contextual consta da lista de Biderman. As entradas com
+        maiúscula exigem a grafia da lista. Cada ocorrência é contada uma vez. A pontuação fica de fora.
 
-        **Forma de cálculo da métrica**: primeiro conta-se a quantidade de palavras de cada sentença, somam se as
-        quantidades e divide-se o resultado pela quantidade de sentenças do texto, para encontrar a média de palavras
-        por sentença; depois buscam-se todas as palavras do texto na lista de palavras simples e conta-se 1 a cada
-        palavra não encontrada na lista (o contador representa as palavras não familiares). Finalmente, usa-se a fórmula
-        a seguir para calcular a métrica:
-
-        (0.1579 * percentual de palavras não familiares) + (0.0496 * quantidade média de palavras por sentença) + 3.6365
+        Para N palavras, U desconhecidas e S sentenças, o percentual é P = 100 × U / N.
+        O índice é 0,1579 × P + 0,0496 × N / S, com acréscimo de 3,6365 somente se P > 5.
+        Sem palavras, o valor devolvido é zero.
 
         **Projeto**: GUTEN
 
@@ -5120,16 +5040,9 @@ class DaleChall(base.Metric):
         para a manutenção das escolas, por exemplo, e também precisamos valorizar o magistério - justifica a diretora do
         Departamento Pedagógico da SEC, Sonia Balzano.
 
-        **Contagens**: 38 palavras, 2 sentenças, média de 19 palavras por sentença, 19 palavras não contidas na lista de
-        palavras simples.
-
-        Temos 50% de palavras fora da lista de palavras simples
-
-        **Resultado Esperado**: (0.1579 * 0,5) + (0.0496 * 19) + 3.6365 = 4,658 (0,079+0,94+3,6365)
-
-        **Resultado Obtido**: 4,658
-
-        **Status**: correto
+        Com os recursos do projeto e a regra de forma ou lema, o texto tem 38 palavras em 2 sentenças.
+        Dez palavras são desconhecidas. O cálculo dá 0,1579 × (100 × 10 / 38) + 0,0496 × 19 + 3,6365 = 8,73416
+        após arredondamento. As 19 desconhecidas do exemplo histórico dariam P = 50 e índice 12,4739.
 
     """
 
@@ -5137,10 +5050,14 @@ class DaleChall(base.Metric):
     column_name = 'dalechall_adapted'
 
     def value_for_text(self, t, rp=default_rp):
-        sw = rp.simple_words()
-        words = rp.lower_words(t)
-        word_lemmas = [rp.stemmer().get_lemma(word) for word in words]
-        count = sum(1 for word in word_lemmas if word not in sw)
+        inventory = set(rp.simple_words())
+        stemmer = rp.stemmer()
+        words = rp.tagged_words(t)
+        if not words:
+            return 0
+        count = sum(not in_biderman(inventory, word, contextual_lemma(stemmer, word, tag),
+                                    accept_form=True)
+                    for word, tag in words)
         unfamiliar_words = count / len(words) * 100
         sentences = rp.sentences(t)
         words_sentence = len(words) / len(sentences)
@@ -5260,6 +5177,7 @@ class ContentDensity(base.Metric):
     column_name = 'content_density'
 
     def value_for_text(self, t, rp=default_rp):
+        pos_tagger = rp.pos_tagger()
         content_words = filter(pos_tagger.tagset.is_content_word,
                                rp.tagged_words(t))
         function_words = filter(pos_tagger.tagset.is_function_word,
@@ -5269,7 +5187,7 @@ class ContentDensity(base.Metric):
 
 # Single definition of "a punctuation sign", shared by PunctuationRatio and
 # PunctuationDiversity so the two metrics can never disagree on the same text.
-# Run with re.findall over t.raw_content; each match is one punctuation token.
+# Run with re.findall over t.analysis_content; each match is one punctuation token.
 #
 # Counted:   . , : ; ! ? ( )   reticências (..+)   travessão (—, –, or a hyphen
 #            flanked by whitespace, i.e. used as a dialogue dash).
@@ -5282,12 +5200,12 @@ class ContentDensity(base.Metric):
 #     matched via the \s-flanked alternation above.
 # This is raw-character counting; it is unrelated to the tag-based
 # tagset.is_punctuation() path (POS tag == 'PU'/'PUNCT') used elsewhere.
-_PUNCTUATION = re.compile('''
-                          \\.\\.+|         # ponto final e reticências
-                          \\s+\\-|\\-\\s+| # travessão escrito como hífen
-                          [.!(),:;?—–]     # demais pontuações
-                          ''',
-                          re.VERBOSE)
+_PUNCTUATION = re.compile(r'''
+                          \.{2,}|                    # one ellipsis
+                          (?<=\s)-|-(?=\s)|          # whitespace is not part of a dash
+                          (?<!\d)[.,]|[.,](?!\d)|    # except separators between digits
+                          [!():;?—–]
+                          ''', re.VERBOSE)
 
 
 class PunctuationRatio(base.Metric):
@@ -5338,7 +5256,7 @@ class PunctuationRatio(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         try:
-            return len(re.findall(_PUNCTUATION, t.raw_content)) /\
+            return len(re.findall(_PUNCTUATION, t.analysis_content)) /\
                 len(rp._all_tokens(t))
         except ZeroDivisionError:
             return 0
@@ -5393,7 +5311,7 @@ class PunctuationDiversity(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         try:
-            puncts = re.findall(_PUNCTUATION, t.raw_content)
+            puncts = re.findall(_PUNCTUATION, t.analysis_content)
             return rp.mattr(puncts)
             # return len(set(puncts)) / len(puncts)
         except ZeroDivisionError:
@@ -5658,7 +5576,9 @@ class GUTEN(base.Category):
     name = 'GUTEN'
     table_name = 'guten'
 
-    def __init__(self):
+    def __init__(self, *, include_content_density=True):
         super(GUTEN, self).__init__()
         self._set_metrics_from_module(__name__)
         self.metrics = [m for m in self.metrics if m.name != 'AnaphoricReferencesBase']
+        if not include_content_density:
+            self.metrics = [m for m in self.metrics if not isinstance(m, ContentDensity)]

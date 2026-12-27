@@ -53,3 +53,39 @@ tests/
   inputs/               # input texts (one .txt per case)
   goldens/              # JSON goldens, one per input by stem
 ```
+
+## Validation of the corrected results
+
+The baseline is `5416e43`. For each of the 12 texts with an input file,
+the baseline matched all 152 saved values. We reran the same inputs at
+each stage and changed only the 336 values with an identified cause.
+The independent calculations used the same models, lexical resources
+and linguistic annotations. All 1,824 calculations agreed with the
+public scores within the error from rounding to five decimal places.
+The suite's regression tolerances above have not changed.
+
+| Revision | Affected cells at that step | Explanation |
+| --- | ---: | --- |
+| `9350f4d` | 44 | brWaC aggregation, case and conjunction boundaries |
+| `a94401d` | 1 | DELAF gender and number in anaphora |
+| `2d7dbcc` | 33 | Content word proportions per sentence |
+| `2ee5dfc` | 247 | Lexical choices, word lists, senses and psycholinguistic scales |
+| `83e03e5` | 12 | Clitics, demonstratives and LSA pair population |
+| `420125b` | 3 | Preserving tokenization in LXParser |
+
+Four `hypernyms_verbs` cells changed at two steps, giving 340 step
+changes and 336 distinct changes. None of the other steps, through
+`a60531f`, changed the fixture scores. The unpaired
+`goldens/juridico_abstrato.json` is preserved as received. It cannot
+be validated without the missing input.
+
+The separate [controlled FLAT cases](flat_controls.json) cover the other
+48 columns. Their expected counts are independent of the current parser
+response. The suite exercises three field separators and both forms of
+sentence termination. It does not need access to PALAVRAS.
+
+The numerical tests in [test_lsa_precision.py](test_lsa_precision.py)
+cover two near-dependent sentence vectors whose exact span is a plane.
+They check the cosine for a vector in that plane and for a vector outside
+it, using both single- and double-precision inputs. The history-length
+boundary is covered separately in [test_lsa_boundaries.py](test_lsa_boundaries.py).

@@ -94,7 +94,7 @@ class MacMorphoTagSet(TagSet):
         [('se', 'KS')],
         [('não', 'ADV')],
         [('nem', 'KC')],
-        [('nenhum', ('PROAJD', 'PROSUB'))],
+        [('nenhum', ('PROADJ', 'PROSUB'))],
         [('nenhuma', ('PROADJ', 'PROSUB'))],
         [('nada', ('PROADJ', 'PROSUB'))],
         [('nunca', 'ADV')],

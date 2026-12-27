@@ -88,8 +88,7 @@ class CorpusIterator(object):
 
             with codecs.open(self._file_list[self._current],
                              encoding=self._encoding, mode='r') as infile:
-                content_lines = [line.strip().split(' ')
-                                 for line in infile.readlines()]
+                content_lines = [line.split() for line in infile]
                 content = list(chain.from_iterable(content_lines))\
                     if self._chain else content_lines
 
@@ -165,6 +164,8 @@ def matches(candidate, operator, ignore_pos=False):
 
     :returns: True if candidate matches operator; False otherwise.
     """
+    if len(candidate) != len(operator):
+        return False
     if ignore_pos:
         return [w for w, _ in candidate] == [w for w, _ in operator]
     else:

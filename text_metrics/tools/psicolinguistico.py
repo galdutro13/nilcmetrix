@@ -1,7 +1,11 @@
 from __future__ import unicode_literals, print_function, division
 from text_metrics.conf import config
 
-import math
+def _scale(value):
+    """Constrain regression predictions to the documented seven-point scale."""
+    score = float(value)
+    return min(max(score, 1.0), 7.0)
+
 
 def load_psicolinguistico():
     with open(config['PSICOLINGUISTICO'], 'r', encoding="utf-8") as fp:
@@ -10,8 +14,8 @@ def load_psicolinguistico():
     dic = {}
     for i in lines:
         dic[i[0]] = dict()
-        dic[i[0]]['concretude'] = float(i[3])
-        dic[i[0]]['familiaridade'] = float(i[4])
-        dic[i[0]]['imageabilidade'] = float(i[5])
-        dic[i[0]]['idade_aquisicao'] = float(i[6])
+        dic[i[0]]['concretude'] = _scale(i[3])
+        dic[i[0]]['familiaridade'] = _scale(i[4])
+        dic[i[0]]['imageabilidade'] = _scale(i[5])
+        dic[i[0]]['idade_aquisicao'] = _scale(i[6])
     return dic

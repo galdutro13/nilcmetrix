@@ -172,6 +172,16 @@
          answer[-1] = path_scores[-1].argmax()
          self.answer_score = path_scores[-1][answer[-1]]
          previous_tag = path_backtrack[-1][answer[-1]]
+@@ -924,3 +924,3 @@
+                                             self.word_window_size * self.target_dist_table.shape[1]))
+-        self.target_dist_offset = num_distances / 2
++        self.target_dist_offset = num_distances // 2
+         window_from = 0
+@@ -953,3 +953,3 @@
+                                           self.word_window_size * self.pred_dist_table.shape[1]))
+-        self.pred_dist_offset = num_distances / 2
++        self.pred_dist_offset = num_distances // 2
+         window_from = 0
 --- a/nlpnet/srl/srl_reader.py
 +++ b/nlpnet/srl/srl_reader.py
 @@ -403,7 +403,7 @@

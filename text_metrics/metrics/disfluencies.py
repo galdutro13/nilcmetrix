@@ -17,7 +17,7 @@
 
 from __future__ import unicode_literals, print_function, division
 import re
-import idd3
+from text_metrics.tools.dependency.ideas import proposition_counts
 from text_metrics import base
 from text_metrics.resource_pool import rp as default_rp
 
@@ -123,6 +123,19 @@ class MeanVowelStretchings(base.Metric):
         return len(stretchings) / len(words) if words else 0
 
 
+def _annotated_ratio(t, rp, name):
+    words = rp.raw_words(t)
+    if not words or not t.meta.get(name):
+        return 0
+    if hasattr(t, 'speech_fragments'):
+        index = 1 if name == 'empty' else 2
+        count = sum(row[index] is not None for row in rp.speech_words(t))
+    else:
+        # Support callers supplying annotations as metadata.
+        count = sum(len(rp.speech_tokens(' '.join(e.itertext()))) for e in t.meta[name])
+    return count / len(words)
+
+
 class MeanEmpty(base.Metric):
     """
         ## Número médio de palavras vazias
@@ -147,20 +160,7 @@ class MeanEmpty(base.Metric):
     column_name = 'mean_empty'
 
     def value_for_text(self, t, rp=default_rp):
-        if 'empty' not in t.meta:
-            return 0
-
-        words = rp.raw_words(t)
-
-        empty_length = []
-        for e in t.meta['empty']:
-            text = re.sub(r"\.\.\.", ' ', e.text, re.U)
-            text = re.sub(r'::', ' ', text, re.U)
-
-            empty_words = [w for w in text.split(' ') if w]
-            empty_length.append(len(empty_words))
-
-        return sum(empty_length) / len(words) if words else 0
+        return _annotated_ratio(t, rp, 'empty')
 
 
 class MeanDisf(base.Metric):
@@ -186,21 +186,7 @@ class MeanDisf(base.Metric):
     column_name = 'mean_disf'
 
     def value_for_text(self, t, rp=default_rp):
-        if 'disf' not in t.meta:
-            return 0
-
-        words = rp.raw_words(t)
-
-        disf_length = []
-        for e in t.meta['disf']:
-            text = re.sub(r"\.\.\.", ' ', e.text, re.U)
-            text = re.sub(r'::', ' ', text, re.U)
-
-            disf_words = [w for w in text.split(' ') if w]
-            print(disf_words)
-            disf_length.append(len(disf_words))
-
-        return sum(disf_length) / len(words) if words else 0
+        return _annotated_ratio(t, rp, 'disf')
 
 
 class Repetition(base.Metric):
@@ -232,20 +218,15 @@ class Repetition(base.Metric):
     def value_for_text(self, t, rp=default_rp):
         raw_words = rp.raw_words(t)
 
-        n_repeated_words = 0
-        i = 0
-        while i < len(raw_words):
-            run_length = 0
-            for j in range(i + 1, len(raw_words)):
-                if raw_words[j] == raw_words[i]:
-                    run_length += 1
-                else:
-                    break
-            n_repeated_words += run_length
-
-            i += run_length + 1
-
-        return n_repeated_words / len(raw_words) if raw_words else 0
+        if not raw_words:
+            return 0
+        # A boundary between utterances must not create or remove a pair.
+        marks = ([disf for _, _, disf in rp.speech_words(t)]
+                 if hasattr(t, 'speech_fragments') else [None] * len(raw_words))
+        repeats = sum(raw_words[i] == raw_words[i - 1]
+                      and (marks[i] is None or marks[i] is not marks[i - 1])
+                      for i in range(1, len(raw_words)))
+        return repeats / len(raw_words)
 
 
 class TotalIdeaDensity(base.Metric):
@@ -281,37 +262,16 @@ class TotalIdeaDensity(base.Metric):
         5. ficou brava, ela
 
         Portanto, há 5 proposições para 20 palavras, totalizando um valor
-        de densidade de ideias de 4 / 20 * 10 = 2,0.
+        de densidade de ideias de 5 / 20 * 10 = 2,5.
     """
 
     name = 'Total Idea Density'
     column_name = 'total_id'
 
     def value_for_text(self, t, rp=default_rp):
-        engine = rp.idd3_engine()
-        graphs = rp.dep_trees(t)
-        raw_words = rp.raw_words(t)
-
-        total_nprops = 0
-        for index in range(len(graphs)):
-            relations = []
-            for relation in graphs[index].nodes.values():
-                relations.append(idd3.Relation(**relation))
-
-            # print('Propositions:')
-            try:
-                engine.analyze(relations)
-                # for i, prop in enumerate(engine.props):
-                #     print(str(i + 1) + ' ' + str(prop))
-
-                n_props = len(engine.props)
-            except Exception as e:
-                n_props = 0
-
-            # print(len(sents[index]), n_props / len(sents[index]) )
-            total_nprops += n_props
-
-        return total_nprops / len(raw_words) if raw_words else 0
+        counts = proposition_counts(t, rp)
+        words = sum(size for _, size in counts)
+        return 10 * sum(n for n, _ in counts) / words if words else 0
 
 
 class Disfluencies(base.Category):

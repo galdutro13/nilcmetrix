@@ -21,6 +21,8 @@
 
 
 				<hr/>
+				<p><strong>Nota da revisão.</strong> Este manual preserva exemplos históricos. Para a versão corrigida, consulte <code>docs/definicoes-operacionais.md</code> e <code>docs/migracao.md</code> no repositório. Os resultados dependem das regras, dos léxicos e das anotações usados em cada versão.</p>
+				<hr/>
 				<h2>Índice</h2>
 				<hr/>
 				<br>
@@ -7104,7 +7106,7 @@
 				<br>
 				<br>(0.1579 * percentual de palavras não familiares) + (0.0496 * quantidade média de palavras por sentença) + 3.6365
 				<br>
-				<br>A métrica tem uma equivalência com os níveis escolares, conforme segue (Chall, Jeanne Sternlicht; Dale, Edgar (May 1, 1995). Readability revisited. ISBN 1571290087):<br>
+				<br>As faixas históricas de Chall e Dale (<i>Readability Revisited</i>, 1995, ISBN 1571290087) exigem validação específica para aplicação a leitores brasileiros.<br>
 				<br>
 				4,9 ou menos => nível 4 ou abaixo<br>
 				5,0 a 5,9 => níveis 5 – 6<br>
@@ -7116,17 +7118,17 @@
 				<br>
 				<b>Definição dos termos que aparecem na descrição da métrica</b>: "palavras não familiares" são aquelas que não constam do vocabulário básico conhecido por alunos do quarto ano. Para fins dessa métrica, foram utilizadas as entradas do Dicionário de Palavras Simples de Maria Tereza Biderman.<br>
 				<br>
-				<b>Limitações da métrica</b>: não há<br>
+				Cada ocorrência é familiar quando a forma ou o lema contextual consta da lista. As entradas com maiúscula exigem a grafia da lista. A pontuação fica de fora. A escolha do lema depende do etiquetador e do DELAF.<br>
 				<br>
 				<b>Teste</b>: Não podemos acrescentar nenhuma despesa a mais no nosso orçamento. Já não temos recursos suficientes para a manutenção das escolas, por exemplo, e também precisamos valorizar o magistério - justifica a diretora do Departamento Pedagógico da SEC, Sonia Balzano.<br>
 				<br>
-				<b>Contagens</b>: 38 palavras, 2 sentenças, média de 19 palavras por sentença, 19 palavras não contidas na lista de palavras simples.<br>
+				<b>Contagens</b>: 38 palavras em 2 sentenças, 19 palavras por sentença e 10 desconhecidas com os recursos do projeto.<br>
 				<br>
-				Temos 50% de palavras fora da lista de palavras simples<br>
+				O percentual de desconhecidas é 100 × 10 / 38, aproximadamente 26,32%. A contagem histórica de 19 desconhecidas daria 50% e índice 12,4739.<br>
 				<br>
-				<b>Resultado Esperado</b>: (0.1579 * 0,5) + (0.0496 * 19) + 3.6365 = 4,658 <br>
+				<b>Resultado Esperado</b>: 0,1579 × (100 × 10 / 38) + 0,0496 × 19 + 3,6365 ≈ 8,73416<br>
 				<br>
-				<b>Resultado Obtido</b>: 4,658<br>
+				<b>Resultado Obtido</b>: 8,73416<br>
 				<br>
 				<hr/>
 				<br>

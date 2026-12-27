@@ -706,10 +706,6 @@ func preProc(text string) string {
 	text = strings.Replace(text, "ù", "u", -1)
 	text = strings.Replace(text, "`", "\"", -1)
 	text = strings.Replace(text, "´", "\"", -1)
-
-	text = strings.Replace(text, " à ", "{{crase}}", -1)
-	text = strings.Replace(text, "à", "a", -1)
-	text = strings.Replace(text, "{{crase}}", " à ", -1)
 	return text
 }
 

@@ -17,6 +17,7 @@
 
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
+from text_metrics.tools import flat as _flat
 from text_metrics.resource_pool import rp as default_rp
 from text_metrics.utils import find_subtrees, ilen
 
@@ -160,69 +161,22 @@ class WordsBeforeMainVerb(base.Metric):
     column_name = 'words_before_main_verb'
 
     def value_for_text(self, t, rp=default_rp):
-
-        flat = rp.palavras_flat(t)
-        sentences = flat.split('</s>')[:-2]
-
-        total, nsents = 0, 0
-        for sentence in sentences:
-            count = 0
-            words = sentence.split("\n")
-            aux_found = False
-            for word in words:
-                if word != "" and not word.startswith("<") and not word.startswith("$"):
-                    if (word.find("<mv>") > 0 and word.find("VFIN") > 0
-                            and (word.find("@FS-STA") > 0 or word.find("@FS-QUE") > 0)):
-                        break
-
-                    if (word.find("<aux>") > 0 and word.find(" V ") > 0 and word.find("VFIN") > 0
-                            and word.find("@FS-STA") > 0):
-                        aux_found = True
-
-                    if aux_found and word.find("<mv>") > 0 and word.find(" V ") > 0:
-                        break
-
-                    count += 1
-            total += count
-            nsents += 1
-        return total / nsents
-        """
-        trees = rp.dep_trees(t)
-        words = rp.tagged_words_in_sents(t)
-
-        dep_tagset = rp.dep_parser().tagger.tagset
-        tagset = rp.pos_tagger().tagset
-
-        sent_scores = []
-        for tree, tagged_sent in zip(trees, words):
-            i_main_verb = 0
-
-            node_list = [node['rel'] for node in tree.nodes.values()]
-            if 'ROOT' not in node_list:
-                continue
-            # i_root = node_list.index('ROOT')
-
-            for node in tree.nodes.values():
-                if node['rel'] == 'ROOT':
-                    i_root = int(node['address'])
-
-            if dep_tagset.is_verb(
-                    ('', list(tree.nodes.values())[i_root]['tag'])):
-                # If the root of the dep. tree is a verb, use it.
-                i_main_verb = i_root - 1
+        data = _flat.read(rp.palavras_flat(t))
+        total = 0
+        for sentence in data.sentences:
+            auxiliary = False
+            for i, word in enumerate(sentence):
+                root = word.has_form('VFIN') and word.roles.intersection(('FS-STA', 'FS-QUE'))
+                if root and 'aux' in word.secondary:
+                    auxiliary = True
+                if word.pos == 'V' and 'mv' in word.secondary and (root or auxiliary):
+                    total += i  # Includes punctuation before the main verb.
+                    break
             else:
-                # Otherwise, use the first verb that is not in the gerund,
-                #   in the participle, or in the infinitive.
-                for i, token in enumerate(tagged_sent):
-                    if tagset.is_verb(token) \
-                            and token[0][-2:] not in ('do', 'ar', 'er', 'ir'):
-                        i_main_verb = i
-                        break
+                # Preserve the previous word count when no main verb was identified.
+                total += sum(bool(word.pos) for word in sentence)
+        return _flat.ratio(total, len(data.sentences))
 
-            sent_scores.append(i_main_verb)
-
-        return sum(sent_scores) / len(sent_scores) if sent_scores else 0
-        """
 
 class Constituents(base.Category):
     """"""

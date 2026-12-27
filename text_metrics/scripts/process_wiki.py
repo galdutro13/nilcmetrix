@@ -45,7 +45,7 @@ def process_file(args):
     sentences = chain.from_iterable(
         [senter.tokenize(p) for p in t.paragraphs])
 
-    tokens = [[word.lower() for word in word_tokenize(sent)
+    tokens = [[word.lower() for word in word_tokenize(sent, preserve_line=True)
                if word.lower() not in stopwords and word.isalpha()]
               for sent in sentences]
 
@@ -57,7 +57,7 @@ def process_file(args):
 
 def main(wiki_dir, out_dir, nworkers):
     def get_id(wiki_file):
-        regex = re.compile('wiki-(\d+)\.txt')
+        regex = re.compile(r'wiki-(\d+)\.txt')
         return int(regex.findall(wiki_file)[0])
 
     logger.info('Listing files...')

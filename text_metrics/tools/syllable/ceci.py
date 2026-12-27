@@ -25,8 +25,7 @@
 
 from __future__ import unicode_literals, print_function, division
 
-from .api import SyllableSeparator
-from sys import argv
+from .api import SyllableSeparator, run_cli
 
 
 class CECISyllableSeparator(SyllableSeparator):
@@ -53,6 +52,7 @@ class CECISyllableSeparator(SyllableSeparator):
         return int(t)
 
     def separate(self, word):
+        initial = word[0]
         if word[0] == 'à':
             has_crasis = True
             word = 'a' + word[1:]
@@ -122,7 +122,7 @@ class CECISyllableSeparator(SyllableSeparator):
             stop = (_le == len(word))
 
         if has_crasis:
-            result = 'à' + result[1:]
+            result = initial + result[1:]
 
         #result = result.replace(u' ', u'-')
         #result = result.replace(u'--', u' ')
@@ -130,7 +130,7 @@ class CECISyllableSeparator(SyllableSeparator):
         return result.strip().split(' ')
 
     def no_syllables(self, word):
-        if word[0] == u'à':
+        if word[0] in ('à', 'À'):
             word = u'a' + word[1:]
 
         word += u' '
@@ -223,8 +223,4 @@ class CECISyllableSeparator(SyllableSeparator):
 
 
 if __name__ == '__main__':
-    separator = CECISyllableSeparator()
-    if len(argv) == 1:
-        separator._test()
-    else:
-        print(separator.separate_syllables(argv[1]))
+    run_cli(CECISyllableSeparator())

@@ -3,7 +3,7 @@ import text_metrics
 import sys
 import time
 import json
-import os
+from text_metrics.results import save_json
 from datetime import datetime
 
 text = sys.argv[1]
@@ -38,14 +38,7 @@ if use_json:
 
     result_json = json.dumps(result_data, indent=2, ensure_ascii=False)
 
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"results/nilcmetrix_result_{timestamp}.json"
-    filepath = filename
-    
-    os.makedirs('results', exist_ok=True)
-
-    with open(filepath, 'w', encoding='utf-8') as f:
-        f.write(result_json)
+    filepath = save_json(result_json, datetime.now())
 
     print(f"Resultado salvo em: {filepath}")
     print(result_json)

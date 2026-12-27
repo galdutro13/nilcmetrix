@@ -88,21 +88,27 @@ class AnaphoricReferencesBase(base.Metric):
                         attrs = rp.db_helper().get_delaf_noun(token[0].lower())
                         if not attrs:
                             continue
-                        if category == 'ap':
-                            if attrs.morf in ('mp', 'fp'):
-                                curr_candidates.append(token[0])
-                        elif category == 'as':
-                            if attrs.morf in ('ms', 'fs'):
-                                curr_candidates.append(token[0])
-                        else:
-                            if attrs.morf == category:
-                                curr_candidates.append(token[0])
+                        # DELAF prefixes diminutives and augmentatives with D or A.
+                        morph = attrs.morf
+                        if morph and len(morph) == 3 and morph[0] in ('D', 'A'):
+                            morph = morph[1:]
+                        if (morph == category
+                                or category == 'ap' and morph in ('mp', 'fp')
+                                or category == 'as' and morph in ('ms', 'fs')):
+                            curr_candidates.append(token[0])
 
                 self.computed_categories[(i, category)] = curr_candidates
 
             candidates.extend(self.computed_categories[(i, category)])
 
         return candidates
+
+    def _categories(self, sentence):
+        for word, _ in sentence:
+            for ref, pattern in self.compiled_referents.items():
+                if pattern.match(word.lower()):
+                    yield self.referents[ref]
+                    break
 
     def value_for_text(self, t, rp=default_rp):
         tokens = rp.tagged_sentences(t)
@@ -116,14 +122,10 @@ class AnaphoricReferencesBase(base.Metric):
         for isent in range(1, len(tokens)):
             iprev_sents = range(max(isent - self.nsentences, 0), isent)
 
-            for token in tokens[isent]:
-                for ref, category in self.referents.items():
-                    if self.compiled_referents[ref].match(token[0].lower()):
-                        candidates = self.find_candidates(tokens, iprev_sents,
-                                                          category, rp)
-                        ncandidates += len(candidates)
-                        npronouns += 1
-                        break  # each token is at most one pronoun
+            for category in self._categories(tokens[isent]):
+                candidates = self.find_candidates(tokens, iprev_sents, category, rp)
+                ncandidates += len(candidates)
+                npronouns += 1
         return ncandidates / npronouns if npronouns else 0.0
 
 

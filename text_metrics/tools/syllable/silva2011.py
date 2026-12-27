@@ -22,10 +22,10 @@
 from __future__ import unicode_literals, print_function, division
 from .cases import case1, case2, case3, case4, case5, case6, case7, case8
 from .tonic import tonic_vowel
-from .api import SyllableSeparator
+from .api import SyllableSeparator, run_cli
 
 import re
-from sys import argv
+from typing import Literal, NamedTuple
 
 
 # Vowels
@@ -52,6 +52,12 @@ CN = ['m', 'n']
 C = ['lh', 'nh'] + CO + CF + CL + CN
 
 
+class Syllabification(NamedTuple):
+    """A list compatible with separate(), and the status of the rule pass."""
+    syllables: list[str]
+    status: Literal["ok", "indeterminate", "empty"]
+
+
 class Silva2011SyllableSeparator(SyllableSeparator):
     """This class implements the syllabic separation algorithm presented in
     the fourth chapther of the PhD thesis:
@@ -70,16 +76,30 @@ class Silva2011SyllableSeparator(SyllableSeparator):
         Returns:
         A list of strings, containing each syllable of the word.
         """
-        vowels = 'a|e|o|i|u|á|é|í|ó|ú|ã|õ|â|ê|ô|à|ü'
-        p = [match.start() for match in re.finditer(vowels, w, re.UNICODE)]
+        return self.separate_with_status(w).syllables
+
+    def separate_with_status(self, w):
+        """Distinguish a missing vowel nucleus from a one-syllable result.
+
+        With no supported vowel, keep the spelling as a single fallback item.
+        Errors in the rules propagate to the caller.
+        """
+        if w == "":
+            return Syllabification([], "empty")
+        original = w
+        w = w.lower()
+        if len(w) != len(original):
+            # Preserve offsets for letters which expand under Unicode casing.
+            w = ''.join(x.lower() if len(x.lower()) == 1 else x for x in original)
+        p = [i for i, letter in enumerate(w) if letter in V or letter in G]
+        if not p:
+            return Syllabification([original], "indeterminate")
+        if len(w) == 1:
+            return Syllabification([original], "ok")
         p0 = 0  # syllable start position
         pVt = tonic_vowel(w)  # tonic vowel position
         k = 0
-        c = 0  # Count hyfens
-
-        # Just to pass the Biderman test.
-        if len(w) == 1:
-            return [w]
+        c = 0  # inserted hyphens
 
         while p0 <= (len(w) - 1):
             # Rule 1:
@@ -88,15 +108,7 @@ class Silva2011SyllableSeparator(SyllableSeparator):
                     and not w[p[k]] in ['ã', 'õ']\
                     and w[p[k] + 1] in V\
                     and not w[p[k] + 1] in G:
-                # print "RULE 1"
-                if p[k] + 3 < len(w)\
-                        and w[p[k] + 2] == 's'\
-                        and p[k] + 3 == len(w):
-                    # print "RULE 1.1"
-                    return w
-                else:
-                    # print "RULE 1.2"
-                    w, p0, k, c, p, pVt = case1(w, p, p0, pVt, k, c)
+                w, p0, k, c, p, pVt = case1(w, p, p0, pVt, k, c)
 
             # Rule 2:
             elif p[k] + 3 < len(w)\
@@ -241,6 +253,7 @@ class Silva2011SyllableSeparator(SyllableSeparator):
                             and w[p[k] + 1] in ['a', 'e', 'o']
                             and w[p[k] + 2] in CN
                             and not w[p[k] + 3] in ['h', 's']
+                            and p[k] + 4 < len(w)
                             and w[p[k] + 4] in V + C):
                     # print "RULE 10.3"
                     if w[p[k] - 1:p[k] + 1] == "gu"\
@@ -575,7 +588,15 @@ class Silva2011SyllableSeparator(SyllableSeparator):
 
             p0 += 1
 
-        return w.split('-')
+        # Use the divisions, not the case-normalized spelling, as output.
+        source = original.replace('-', '')
+        start = 0
+        result = []
+        for part in w.split('-'):
+            if part:
+                result.append(source[start:start + len(part)])
+                start += len(part)
+        return Syllabification(result, "ok")
 
     def _test(self):
         import codecs
@@ -588,14 +609,19 @@ class Silva2011SyllableSeparator(SyllableSeparator):
             lines = content.split('\n')
             for line in lines:
                 word = line.split(',')[0]
+                if not word:
+                    continue
                 print('Testing word ' + word)
-                result = self.separate_syllables(word)
+                result = self.separate(word)
                 output_file.write(' '.join(result) + ' - '
                                   + str(len(result)) + ' silabas\n')
 
+
 if __name__ == '__main__':
+    import sys
+    from pathlib import Path
     separator = Silva2011SyllableSeparator()
-    if len(argv) == 1:
+    if len(sys.argv) == 1 and Path("test/biderman-UTF-8.txt").is_file():
         separator._test()
     else:
-        print(separator.separate(argv[1]))
+        run_cli(separator)

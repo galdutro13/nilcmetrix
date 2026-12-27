@@ -18,31 +18,43 @@
 from __future__ import unicode_literals, print_function, division
 from text_metrics import base
 from text_metrics.resource_pool import rp as default_rp
-from text_metrics.conf import config
-import codecs
+from functools import lru_cache
 import re
-from itertools import chain
+
+from text_metrics.tools.liwc import LETTER_SUFFIX
+
+
+@lru_cache(maxsize=8)
+def _dictionary_index(patterns):
+    """Index dictionary literals and prefixes. Keep other regexes for custom lists."""
+    exact, prefixes, other = set(), set(), []
+    for pattern in patterns:
+        wildcard = pattern.endswith(LETTER_SUFFIX)
+        stem = pattern[:-len(LETTER_SUFFIX)] if wildcard else pattern
+        stem = stem.replace(r"\-", "-")
+        if re.fullmatch(r"[\w-]+", stem):
+            (prefixes if wildcard else exact).add(stem.lower())
+        else:
+            other.append(re.compile(pattern, re.IGNORECASE))
+    return exact, prefixes, sorted({len(p) for p in prefixes}), other
 
 
 def count_regex_matches(strings, regexes):
-    """
-    Count how many `strings` are matched by any of the `regexes`.
+    """Count each token at most once per category, always as a whole word."""
+    exact, prefixes, lengths, other = _dictionary_index(tuple(regexes))
 
-    :param strings: List of strings to be matched.
-    :param regexes: List of regexes to match `strings` with.
-    :rtype: int.
-    """
-    #return sum(1 for s in strings
-    #             if any(re.fullmatch(r, s) for r in regexes))
-    all = ""
-    for s in strings:
-        all += s + "|"
-    ret = 0
-    for r in regexes:
-        matches = re.findall(r, all)
-        ret += len(matches)
+    def matches(token):
+        word = token.lower()
+        if word in exact:
+            return True
+        for size in lengths:
+            if size > len(word):
+                break
+            if word[:size] in prefixes and (size == len(word) or word[size:].isalpha()):
+                return True
+        return any(pattern.fullmatch(token) for pattern in other)
 
-    return ret
+    return sum(matches(word) for word in strings)
 
 
 class PositiveWords(base.Metric):
@@ -60,9 +72,10 @@ class PositiveWords(base.Metric):
         polaridade positiva no dicionário do LIWC; calcula-se a quantidade dessas palavras e divide-se o resultado pela
         quantidade de palavras do texto.
 
-        **Recursos de PLN utilizados durante o cálculo**: lista de palavras positivas do dicionário LWIC
+        **Recursos de PLN utilizados durante o cálculo**: lista de palavras positivas do dicionário LIWC
 
-        **Limitações da métrica**:
+        **Limitações da métrica**: a consulta ignora a caixa e conta uma ocorrência por palavra e
+        categoria. O curinga cobre letras, incluindo as acentuadas. A pontuação fica fora do cálculo.
 
         **Crítica**: como apenas palavras de conteúdo possuem polaridade, deveria haver uma pré-seleção das palavras
         de conteúdo antes de consultar a lista de palavras positivas. A divisão do resultado deveria ser pela quantidade
@@ -86,8 +99,8 @@ class PositiveWords(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         pos = rp.positive_words()
-        words = list(chain.from_iterable(rp.content_words(t)))
-        return count_regex_matches(words, pos) / len(words)
+        words = rp.all_words(t)
+        return count_regex_matches(words, pos) / len(words) if words else 0
 
 
 class NegativeWords(base.Metric):
@@ -105,9 +118,10 @@ class NegativeWords(base.Metric):
         polaridade negativa do dicionário do LIWC; calcula-se a quantidade dessas palavras e divide-se o resultado pela
         quantidade de palavras do texto.
 
-        **Recursos de PLN utilizados durante o cálculo**: lista de palavras negativas do dicionário LWIC
+        **Recursos de PLN utilizados durante o cálculo**: lista de palavras negativas do dicionário LIWC
 
-        **Limitações da métrica**:
+        **Limitações da métrica**: a consulta ignora a caixa e conta uma ocorrência por palavra e
+        categoria. O curinga cobre letras, incluindo as acentuadas. A pontuação fica fora do cálculo.
 
         **Crítica**: como apenas palavras de conteúdo possuem polaridade, deveria haver uma pré-seleção das palavras de
         conteúdo antes de consultar a lista de palavras negativas. A divisão do resultado deveria ser pela quantidade
@@ -117,7 +131,7 @@ class NegativeWords(base.Metric):
 
         **Teste**: Embora o celular seja lento, sua bateria é muito boa.
 
-        **Contagens**: 10 palavras, 2 palavras de polaridade negativa (lento),
+        **Contagens**: 10 palavras, 1 palavra de polaridade negativa (lento),
 
         **Resultado Esperado**: 0,10
 
@@ -131,8 +145,8 @@ class NegativeWords(base.Metric):
 
     def value_for_text(self, t, rp=default_rp):
         neg = rp.negative_words()
-        words = list(chain.from_iterable(rp.content_words(t)))
-        return count_regex_matches(words, neg) / len(words)
+        words = rp.all_words(t)
+        return count_regex_matches(words, neg) / len(words) if words else 0
 
 
 class LIWC(base.Category):

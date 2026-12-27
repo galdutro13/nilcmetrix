@@ -19,17 +19,30 @@ from __future__ import unicode_literals, print_function, division
 import text_metrics.resource_pool
 
 
+# Context is used only for consumers that formerly had no class filter.
+# Preserve explicit class filters requested by other metrics.
+_CONTEXT_POS = {
+    'V': 'V', 'VAUX': 'V', 'PCP': 'V', 'N': 'N', 'NPROP': 'N+Pr',
+    'ADJ': 'A', 'ADV': 'ADV', 'PREP+ADV': 'ADV',
+}
+
+
+def contextual_lemma(stemmer, word, tag):
+    return stemmer.get_lemma(word.lower(), _CONTEXT_POS.get(tag))
+
+
 class DelafStemmer(object):
 
     """Stemmer backed by the `delaf_words` Postgres table.
 
     Lemmas are deterministic given (word, pos), so results are memoized in a
-    process-wide dict to avoid redundant DB queries — every guten.py metric
+    per-stemmer dict to avoid redundant DB queries — every guten.py metric
     re-stems the same content-word list, which on natural text drives many
     tens of thousands of repeated lookups for the same handful of types.
     """
 
-    def __init__(self):
+    def __init__(self, helper=None):
+        self._helper = helper
         self._cache = {}
 
     def get_lemma(self, word, pos=None):
@@ -42,9 +55,9 @@ class DelafStemmer(object):
         if key in self._cache:
             return self._cache[key]
 
-        helper = text_metrics.resource_pool.rp.db_helper()
+        helper = self._helper if self._helper is not None else text_metrics.resource_pool.rp.db_helper()
         delaf_word = helper.get_delaf_word(word, pos)
-        if delaf_word is None:
+        if pos is not None and delaf_word is None:
             delaf_word = helper.get_delaf_word(word)
 
         lemma = delaf_word.lemma if delaf_word is not None else None

@@ -56,13 +56,14 @@ def process_file(args):
     sentences = chain.from_iterable(
         [senter.tokenize(p) for p in t.paragraphs])
 
-    tokens = [[word.lower() for word in word_tokenize(sent)
+    tokens = [[word.lower() for word in word_tokenize(sent, preserve_line=True)
                if word.lower() not in stopwords and word.isalpha()]
               for sent in sentences]
 
     filename = os.path.basename(in_file)
     dirname = os.path.basename(os.path.dirname(in_file))
 
+    os.makedirs(os.path.join(out_dir, dirname), exist_ok=True)
     with codecs.open(os.path.join(out_dir, dirname, filename),
                      encoding='utf-8', mode='w') as out_file:
         joined_sentences = '\n'.join([' '.join(sentence)
@@ -80,13 +81,12 @@ def main(in_dir, out_dir, nworkers):
                 in_files.append(os.path.join(dirpath, filename))
 
     logger.info('Found %d files in %s.', len(in_files), in_dir)
-    return
 
     working_list = [(in_file, i, len(in_files), out_dir)
                     for i, in_file in enumerate(in_files)]
 
-    pool = multiprocessing.Pool(nworkers)
-    pool.map(process_file, working_list)
+    with multiprocessing.Pool(nworkers) as pool:
+        pool.map(process_file, working_list)
 
     logger.info('Done processing directory %s.', in_dir)
 
