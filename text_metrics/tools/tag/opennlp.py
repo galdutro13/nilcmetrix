@@ -16,13 +16,10 @@
 # this program.  If not, see <http://www.gnu.org/licenses/>.
 
 from __future__ import unicode_literals, print_function, division
-import os
 from text_metrics.tools.tag.api import Tagger
 from nltk.tag.util import str2tuple
 from text_metrics.conf import config
-import codecs
 import subprocess
-import tempfile
 
 
 class OpenNLPTagger(Tagger):
@@ -41,46 +38,33 @@ class OpenNLPTagger(Tagger):
         self._encoding = 'utf-8'
 
     def tag_sents(self, sentences):
-        # Create a temporary input file.
-        fdesc, _input_file_path = tempfile.mkstemp(text=True)
-        os.close(fdesc)
-
-        # Write the sentences to the temporary input file.
-        with codecs.open(_input_file_path, mode='w', encoding=self._encoding)\
-                as _input_file:
-            _input = '\n'.join((' '.join(x) for x in sentences))
-            _input_file.write(_input)
-
-        with codecs.open(_input_file_path, mode='r', encoding=self._encoding)\
-                as _input_file:
-            # Run the tagger and get the output
-            p = subprocess.Popen(self._cmd, stdin=_input_file,
-                                 stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT)
-
-            result = p.communicate()
-
-        return_value = self._process_output(result[0].decode(self._encoding))
-        os.remove(_input_file_path)
-
-        return return_value
+        """Keep model diagnostics out of the data and verify each input position."""
+        sentences = [list(sentence) for sentence in sentences]
+        nonempty = [sentence for sentence in sentences if sentence]
+        if not nonempty:
+            return [[] for _ in sentences]
+        payload = '\n'.join(' '.join(sentence) for sentence in nonempty)
+        try:
+            result = subprocess.run(self._cmd, input=payload.encode(self._encoding),
+                                    capture_output=True, check=True)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise RuntimeError('OpenNLP failed to tag input') from exc
+        try:
+            pairs = self._process_output(result.stdout.decode(self._encoding))
+        except ValueError as exc:
+            raise RuntimeError('OpenNLP returned malformed output') from exc
+        if len(pairs) != len(nonempty):
+            raise RuntimeError(f'OpenNLP expected {len(nonempty)} sentences, got {len(pairs)}')
+        for words, tagged in zip(nonempty, pairs):
+            if [w for w, _ in tagged] != words or any(not tag for _, tag in tagged):
+                raise RuntimeError('OpenNLP returned incomplete or misaligned tags')
+        rows = iter(pairs)
+        return [next(rows) if sentence else [] for sentence in sentences]
 
     @property
     def _cmd(self):
         return [config[self._bin_conf], 'POSTagger', config[self._model_conf]]
 
     def _process_output(self, out):
-        # Ignore the first line, containing:
-        #       "Loading POS Tagger model ... done (x.xxxs)"
-        # , the last three lines, containing:
-        #       "Average: x sents/x
-        #        Total: x sents
-        #        Runtime: xs"
-        # and empty lines
-
-        lines = [line for line in out.split('\n') if line.strip()][1:-3]
-
-        def as_tuples(line):
-            return [str2tuple(token, sep='_') for token in line.split(' ')]
-
-        return [as_tuples(line) for line in lines]
+        return [[str2tuple(token, sep='_') for token in line.split()]
+                for line in out.splitlines() if line.strip()]
