@@ -1,0 +1,33 @@
+sha,assunto
+8580fbb6be549cdd20a0bcb9dee06bd2c95c9eae,"Preserve observations, metadata and unique numeric columns across exports"
+1eb5ddd3c519f76761658409b02998b69234f421,"Preserve revised inputs, utterance boundaries and supplied call options"
+210ee65c4fd43f668f84bbca03576133f34a92a7,"Keep taggers, parsers, lemmas and connective inventories scoped to the calling pool"
+d8f164a9abbb8af093bceeb2803288da14e0ec0a,Reserve unique JSON results and verify FLAT cache identity by exact analyzer input
+7caa3b4b3b24b3fc7af5a28c780cb3aa8336a12a,Use the selected analysis version and tokenize each Portuguese sentence once
+9350f4d3075df4b428ecdc67122033cf32ec502d,Preserve brWaC counts and match lexical entries at the correct positions
+a94401d5ee510a268f8d80b259ef293a08050723,"Respect speech person, complete operators, noun agreement and sign boundaries"
+2d7dbcc68b5168e01e6f04a8c67487d8b4b20aa3,Use word-based sentence statistics and preserve vectors at LSA boundaries
+2ee5dfc1ec70692161fcd2dc5fb907e423074e96,"Stabilize lexical choices and align LIWC, Biderman, TeP and psycholinguistic calculations"
+83e03e56edc34b32c73edbcf025b0bb8c2044243,"Use local clitic evidence, inflected demonstratives and the same LSA pair population"
+a0d9a99b6d3b28456bad0f9f26f6409f0398f384,Count temporal spans by occurrence with precise word and offset boundaries
+193b47611ea541e3c588fffab5d8e704a50eb6ae,"Interpret annotated fields, aligned adjuncts and directed clause roles in PALAVRAS metrics"
+420125b429f19aadf06429682b5d9b5b3782d0e4,Pass tokenized input to LXParser and verify complete analyzer responses before scoring
+55071ea9cc1f86755a436acd6b1bd3e640574e92,Preserve initial crasis and count accented uppercase syllables consistently
+31b6e36fff17fdc53f4f59ce73f0ebd175e01873,Preserve crasis in web input and require a complete finite ranking response (#39–41)
+b73b5060985efe3cc1cabdc7802fede117f948d5,"Validate historical script columns, preserve separators and retry partial batches (#29 #75)"
+736b5509eb78bcb4483bb2186de22723b8fb4115,Use the syllable separators’ public API in word and validation modes (#79)
+565131fff0ed4c8774bdba0ae013a23a5a8cb234,Advance through Silva vowel positions safely and report indeterminate splits (#55–57)
+f1c242266b00bf6b156e34699c77a63365367954,"Pin Portuguese IDD3, adapt NLTK graphs and count per ten revised words (#53)"
+e2d170be644813783d5291c30d506cd6de6f9ed5,Count adjective and contextual Biderman matches by token in Manual (#58 #59)
+2d4686106c9cbd2a3ebfeedbdb72afaa9fb44365,Keep inspection outputs typed and build independent local context windows (#30 #60 #62)
+98ca918e01eb723d7d2c0c6c7b893502a12496e6,Process PLN-BR batches and preserve document and dictionary boundaries through LSA (#49–52 #82)
+d52d1f256de8ecad0bdf9730b4b62ab92118100e,Resolve registered instances by exact column without changing package exports (#68)
+bab3f1facb74b433e6299d5eeaaf61ea11f0c325,Count whole discourse cues and reuse relative clauses in Manual and ManualPrint (#63–65)
+372633f2f507e466fd3ab06fdcf9a608c226971d,Read literal trailing backslashes in LXParser terminals without losing a tree (#42 #43)
+1b33656d0ce6b206758116b26386a36bcc634802,Record independently verified metric changes and exercise FLAT cache with complete fields
+ff49472609ed148d3a51dd29f014f866ec43d18e,Reserve non-colliding JSON files in all six command-line exporters (#38)
+41703c17bb462bbe654d1f1e3375b6a20f87243e,Build vendored NLPnet with Cython 3 and declare table and MaltParser dependencies
+ae4e2a1da276f06622daffa399d7303c9a5ca065,Keep the input regressions runnable on the pre-cache reference
+a60531fa3632b70a21de7496c92b24243386bbd7,Preserve LSA span projections through coefficient cancellation (#83)
+c1b850a68ce3b423c35399867473805c8dddd7b3,Document the observed Biderman counts and the percentage scale in Dale–Chall (#2)
+a0d1f264e12a2d1ae668ac39283bf40702597a84,Integra as correções da auditoria do NILC-Metrix (#84)
