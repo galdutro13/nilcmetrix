@@ -107,6 +107,50 @@ def test_initial_capital_entries_are_protected(data):
         assert DaleChall().value_for_text(Text("x"), p) == pytest.approx(.0496 if known else 19.4761)
 
 
+@pytest.mark.parametrize("current,original", [
+    ("aguentar", "agüentar"), ("assembleia", "assembléia"), ("boia", "bóia"),
+    ("centopeia", "centopéia"), ("cinquenta", "cinqüenta"), ("colmeia", "colméia"),
+    ("consequência", "conseqüência"), ("diarreia", "diarréia"), ("enjoo", "enjôo"),
+    ("frequência", "freqüência"), ("frequentar", "freqüentar"), ("frequente", "freqüente"),
+    ("frequentemente", "freqüentemente"), ("geleia", "geléia"), ("ideia", "idéia"),
+    ("jiboia", "jibóia"), ("joia", "jóia"), ("pinguim", "pingüim"),
+    ("plateia", "platéia"), ("sagui", "sagüi"), ("sequência", "seqüência"),
+    ("tranquilo", "tranqüilo"), ("traqueia", "traquéia"), ("voo", "vôo"),
+])
+def test_dale_v1_o_accepts_both_spellings_with_the_original_entry(current, original):
+    p = controlled([(current.upper(), "N"), (original, "N")], vocabulary=[original])
+    p.register("stemmer", lambda: SimpleNamespace(get_lemma=lambda w, pos: None))
+    assert DaleChall().value_for_text(Text("x"), p) == pytest.approx(.0496 * 2)
+
+
+def test_dale_v1_o_matches_contextual_lemma_without_changing_other_metrics():
+    p = controlled([("frequentavam", "V")])
+    inventory = ["freqüentar"]
+    p.register("simple_words", lambda: inventory)
+    p.register("stemmer", lambda: SimpleNamespace(
+        get_lemma=lambda w, pos: "frequentar" if pos == "V" else None))
+    t = Text("frequentavam")
+    assert DaleChall().value_for_text(t, p) == pytest.approx(.0496)
+    assert inventory == ["freqüentar"]
+    assert SimpleWords().value_for_text(t, p) == 0
+
+
+def test_dale_v1_o_requires_exact_entries_and_does_not_decompose_contractions():
+    tokens = [("ideia", "N"), ("heroi", "N"),
+              ("no", "PREP+ART"), ("pela", "PREP+ART")]
+    p = controlled(tokens, vocabulary=["Idéia", "herói", "em", "por", "o"])
+    p.register("stemmer", lambda: SimpleNamespace(get_lemma=lambda w, pos: None))
+    expected = .1579 * 100 + .0496 * len(tokens) + 3.6365
+    assert DaleChall().value_for_text(Text("x"), p) == pytest.approx(expected)
+
+
+def test_dale_v1_o_counts_each_occurrence_once_at_five_percent():
+    tokens = [("ideia", "N")] * 19 + [("outra", "ADJ")]
+    p = controlled(tokens, vocabulary=["idéia"])
+    p.register("stemmer", lambda: SimpleNamespace(get_lemma=lambda w, pos: w))
+    assert DaleChall().value_for_text(Text("x"), p) == pytest.approx(.1579 * 5 + .0496 * 20)
+
+
 def test_liwc_matches_one_whole_token_per_category():
     assert count_regex_matches(["descobriu", "feliz", "feliz"], ["ri", "riu", "feliz", "feliz.*"]) == 2
     assert count_regex_matches(["Paz", "pAz", "rapaz"], ["paz"]) == 2

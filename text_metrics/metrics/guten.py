@@ -5027,8 +5027,9 @@ class DaleChall(base.Metric):
         9,0 a 9,9 => níveis 13 – 15 (universitários)
         10 ou mais => nível 16 ou acima (graduados)
 
-        Cada palavra é familiar se a forma ou o lema contextual consta da lista de Biderman. As entradas com
-        maiúscula exigem a grafia da lista. Cada ocorrência é contada uma vez. A pontuação fica de fora.
+        Na versão V1-O, a forma ou o lema contextual pode corresponder à entrada de Biderman ou a uma
+        das 24 grafias atuais com entrada histórica na lista. As entradas com maiúscula exigem a grafia
+        da lista. Cada ocorrência conta uma vez, sem decompor contrações. A pontuação fica de fora.
 
         Para N palavras, U desconhecidas e S sentenças, o percentual é P = 100 × U / N.
         O índice é 0,1579 × P + 0,0496 × N / S, com acréscimo de 3,6365 somente se P > 5.
@@ -5049,8 +5050,38 @@ class DaleChall(base.Metric):
     name = 'DaleChall'
     column_name = 'dalechall_adapted'
 
+    # V1-O (#122): current spelling -> exact entry in the original inventory.
+    _SPELLING_ALIASES = {
+        "aguentar": "agüentar",
+        "assembleia": "assembléia",
+        "boia": "bóia",
+        "centopeia": "centopéia",
+        "cinquenta": "cinqüenta",
+        "colmeia": "colméia",
+        "consequência": "conseqüência",
+        "diarreia": "diarréia",
+        "enjoo": "enjôo",
+        "frequência": "freqüência",
+        "frequentar": "freqüentar",
+        "frequente": "freqüente",
+        "frequentemente": "freqüentemente",
+        "geleia": "geléia",
+        "ideia": "idéia",
+        "jiboia": "jibóia",
+        "joia": "jóia",
+        "pinguim": "pingüim",
+        "plateia": "platéia",
+        "sagui": "sagüi",
+        "sequência": "seqüência",
+        "tranquilo": "tranqüilo",
+        "traqueia": "traquéia",
+        "voo": "vôo",
+    }
+
     def value_for_text(self, t, rp=default_rp):
         inventory = set(rp.simple_words())
+        inventory.update(current for current, original in self._SPELLING_ALIASES.items()
+                         if original in inventory)
         stemmer = rp.stemmer()
         words = rp.tagged_words(t)
         if not words:

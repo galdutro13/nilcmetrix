@@ -89,3 +89,19 @@ cover two near-dependent sentence vectors whose exact span is a plane.
 They check the cosine for a vector in that plane and for a vector outside
 it, using both single- and double-precision inputs. The history-length
 boundary is covered separately in [test_lsa_boundaries.py](test_lsa_boundaries.py).
+
+### Dale-Chall V1-O
+
+[Issue #122](https://github.com/galdutro13/nilcmetrix/issues/122#issuecomment-8165159750)
+adds 24 spelling pairs to the local lookup in `dalechall_adapted`.
+Only two of the 1,824 reference values change relative to `784e77d`.
+
+| Input | Newly recognized form | Unknown words / total | V1 | V1-O |
+| --- | --- | --- | ---: | ---: |
+| `bone_uniforme` | ideia | 19 → 18 / 95 | 7.97250 | 7.80629 |
+| `cartomante_enredo` | tranquilo | 64 → 63 / 240 | 8.69745 | 8.63166 |
+
+Both remain above 5% unknown words. Each unrounded score drops by
+`15.79 / total_words`. The fixtures retain five decimal places.
+See [the lexical tests](test_lexical_rules.py) for the spelling pairs,
+lemma lookup, threshold, and isolation from other Biderman consumers.
